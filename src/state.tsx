@@ -22,7 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   currency: '₽',
   theme: 'dark',
   accent: 'amber',
-  startCapital: 9095535,
+  startCapital: 0,
   region: 'RU',
   autoRefreshSec: 60,
   adsHeader: 'СКУПАЮ [Вступайте в мой отряд]',
@@ -39,17 +39,17 @@ function defaultItems(): Item[] {
     name,
     buy,
     sell,
-    stock: 10,
+    stock: 0,
     lotSize: 100,
     auctionId: '',
     category: '',
   });
   return [
-    mk('Подарок «Огромный»', 16500, 18000),
-    mk('Подарок «Большой»', 7000, 9500),
-    mk('Подарок «Обычный»', 4000, 6000),
-    mk('Подарок «Маленький»', 3000, 6000),
-    mk('Подарок «Скромный»', 3000, 6000),
+    mk('Огромный подарок', 16500, 18000),
+    mk('Большой подарок', 7000, 9500),
+    mk('Обычный подарок', 4000, 6000),
+    mk('Маленький подарок', 3000, 6000),
+    mk('Скромный подарок', 3000, 6000),
   ];
 }
 

@@ -6,6 +6,15 @@ export function iconUrlFor(auctionId: string, category: string): string | null {
   return `https://raw.githubusercontent.com/EXBO-Studio/stalzone-database/main/ru/icons/${category}/${auctionId}.png`;
 }
 
+/** Встроенные иконки для дефолтных предметов (без ID аукциона) */
+const DEFAULT_ICONS: Record<string, string> = {
+  'Огромный подарок': '/icons/gift-huge.png',
+  'Большой подарок': '/icons/gift-big.png',
+  'Обычный подарок': '/icons/gift-common.png',
+  'Маленький подарок': '/icons/gift-small.png',
+  'Скромный подарок': '/icons/gift-modest.png',
+};
+
 interface Props {
   auctionId: string;
   category: string;
@@ -13,12 +22,15 @@ interface Props {
   size?: number;
 }
 
-/** Иконка предмета с фолбэком-заглушкой (первая буква названия) */
+/** Иконка предмета: база stalzone → встроенная иконка → заглушка (первая буква) */
 export default function ItemImg({ auctionId, category, name, size = 22 }: Props): ReactElement {
-  const url = iconUrlFor(auctionId, category);
-  const [err, setErr] = useState(false);
+  const remote = iconUrlFor(auctionId, category);
+  const local = DEFAULT_ICONS[name] ?? null;
+  const [remoteFailed, setRemoteFailed] = useState(false);
 
-  if (!url || err) {
+  const url = remoteFailed ? local : (remote ?? local);
+
+  if (!url) {
     return (
       <span
         className="item-ph"
@@ -38,7 +50,9 @@ export default function ItemImg({ auctionId, category, name, size = 22 }: Props)
       className="item-img"
       alt=""
       loading="lazy"
-      onError={() => setErr(true)}
+      onError={() => {
+        if (remote && !remoteFailed) setRemoteFailed(true);
+      }}
     />
   );
 }
