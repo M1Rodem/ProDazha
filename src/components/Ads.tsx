@@ -1,0 +1,194 @@
+import { useMemo, useState, type ReactElement } from 'react';
+import { useApp } from '../state';
+import { netPerUnit } from '../lib/calc';
+import { dot, money, roundForAds } from '../lib/format';
+import type { AdsRound, AdsSource } from '../types';
+import { writeText } from '@tauri-apps/plugin-clipboard-manager';
+import { Icon } from './Icon';
+
+export default function Ads(): ReactElement {
+  const { state, dispatch } = useApp();
+  const { items, settings } = state;
+  const cur = settings.currency;
+  const comm = settings.commission;
+  const [copied, setCopied] = useState('');
+  const [mode, setMode] = useState<'line' | 'perItem'>('line');
+
+  async function copy(text: string, key: string): Promise<void> {
+    try {
+      await writeText(text);
+      setCopied(key);
+      window.setTimeout(() => setCopied(''), 1200);
+    } catch {
+      setCopied('');
+    }
+  }
+
+  // ── строковый генератор: ЗАГОЛОВОК  16.000|7.000|...  ×N ──
+  const lineAd = useMemo(() => {
+    const src: AdsSource = settings.adsSource;
+    const round: AdsRound = settings.adsRound;
+    const prices = items
+      .filter((i) => i.buy > 0 || i.sell > 0)
+      .sort((a, b) =>
+        src === 'buy' ? b.buy - a.buy : src === 'sell' ? b.sell - a.sell : netPerUnit(b.sell, comm) - netPerUnit(a.sell, comm),
+      )
+      .map((i) => {
+        const raw =
+          src === 'buy' ? i.buy : src === 'sell' ? i.sell : netPerUnit(i.sell, comm);
+        return dot(roundForAds(raw, round));
+      });
+    const line = prices.join('|');
+    const rep = Math.max(1, Math.min(10, settings.adsRepeats));
+    return `${settings.adsHeader}   ${Array(rep).fill(line).join('   ')}`;
+  }, [items, settings.adsHeader, settings.adsRepeats, settings.adsSource, settings.adsRound, comm]);
+
+  // ── по-предметный режим ──
+  const rendered = useMemo(
+    () =>
+      items.map((i) => ({
+        id: i.id,
+        name: i.name,
+        text: settings.adTemplate
+          .replaceAll('{name}', i.name)
+          .replaceAll('{buy}', money(i.buy))
+          .replaceAll('{sell}', money(i.sell))
+          .replaceAll('{lot}', String(i.lotSize))
+          .replaceAll('{net}', money(netPerUnit(i.sell, comm)))
+          .replaceAll('{cur}', cur),
+      })),
+    [items, settings.adTemplate, comm, cur],
+  );
+
+  return (
+    <div className="page">
+      <div className="card">
+        <div className="card-head">
+          <div className="seg">
+            <button
+              className={`btn seg-btn ${mode === 'line' ? 'active' : ''}`}
+              onClick={() => setMode('line')}
+            >
+              Прайс-строка
+            </button>
+            <button
+              className={`btn seg-btn ${mode === 'perItem' ? 'active' : ''}`}
+              onClick={() => setMode('perItem')}
+            >
+              По предметам
+            </button>
+          </div>
+          {mode === 'line' ? (
+            <button className="btn btn-accent" onClick={() => void copy(lineAd, '__line')}>
+              <Icon name="copy" size={15} /> {copied === '__line' ? 'Скопировано ✓' : 'Копировать строку'}
+            </button>
+          ) : (
+            <button
+              className="btn btn-accent"
+              onClick={() => void copy(rendered.map((r) => `— ${r.name} —\n${r.text}`).join('\n\n'), '__all')}
+            >
+              <Icon name="copy" size={15} /> Копировать все
+            </button>
+          )}
+        </div>
+
+        {mode === 'line' && (
+          <>
+            <label className="fld">
+              <span>Заголовок (можно [вставлять отряд])</span>
+              <input
+                className="in"
+                value={settings.adsHeader}
+                onChange={(e) => dispatch({ type: 'updateSettings', patch: { adsHeader: e.target.value } })}
+              />
+            </label>
+            <div className="two-flds">
+              <label className="fld">
+                <span>Цены берём из</span>
+                <select
+                  className="in"
+                  value={settings.adsSource}
+                  onChange={(e) =>
+                    dispatch({ type: 'updateSettings', patch: { adsSource: e.target.value as AdsSource } })
+                  }
+                >
+                  <option value="buy">Закупка (СКУПАЮ)</option>
+                  <option value="sell">Продажа (ПРОДАЮ)</option>
+                  <option value="net">Чистыми после комиссии</option>
+                </select>
+              </label>
+              <label className="fld">
+                <span>Округление</span>
+                <select
+                  className="in"
+                  value={settings.adsRound}
+                  onChange={(e) =>
+                    dispatch({ type: 'updateSettings', patch: { adsRound: e.target.value as AdsRound } })
+                  }
+                >
+                  <option value="thousand">До тысяч (16.000)</option>
+                  <option value="hundred">До сотен (16.500)</option>
+                  <option value="exact">Точно (16.500)</option>
+                </select>
+              </label>
+              <label className="fld">
+                <span>Повторов строки</span>
+                <input
+                  className="in mono"
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={settings.adsRepeats}
+                  onChange={(e) =>
+                    dispatch({
+                      type: 'updateSettings',
+                      patch: { adsRepeats: Math.max(1, Math.min(10, Number(e.target.value) || 1)) },
+                    })
+                  }
+                />
+              </label>
+            </div>
+            <pre className="ad-text big">{lineAd}</pre>
+            <div className="hint muted">
+              Порядок цен — от дорогих к дешёвым. Заполняется из прайса автоматически.
+            </div>
+          </>
+        )}
+
+        {mode === 'perItem' && (
+          <>
+            <label className="fld">
+              <span>Шаблон по предмету</span>
+              <textarea
+                className="in ta"
+                rows={3}
+                value={settings.adTemplate}
+                onChange={(e) =>
+                  dispatch({ type: 'updateSettings', patch: { adTemplate: e.target.value } })
+                }
+              />
+            </label>
+            <div className="placeholders muted">
+              Плейсхолдеры: <code>{'{name}'}</code> имя, <code>{'{buy}'}</code> закупка,{' '}
+              <code>{'{sell}'}</code> продажа, <code>{'{lot}'}</code> лот, <code>{'{net}'}</code>{' '}
+              чистыми/шт, <code>{'{cur}'}</code> валюта
+            </div>
+            <div className="ads-grid">
+              {rendered.map((r) => (
+                <div className="card ad-card" key={r.id}>
+                  <div className="card-head">
+                    <div className="card-title">{r.name}</div>
+                    <button className="btn" onClick={() => void copy(r.text, r.id)}>
+                      <Icon name="copy" size={14} /> {copied === r.id ? 'Готово ✓' : 'Копировать'}
+                    </button>
+                  </div>
+                  <pre className="ad-text">{r.text}</pre>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

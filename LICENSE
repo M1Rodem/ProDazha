@@ -1,0 +1,46 @@
+# ProDazha — Source-Available License
+# Лицензия ProDazha — открытый исходный код с ограничениями
+
+Copyright (c) 2026 M1Rodem. All rights reserved.
+
+---
+
+## RU — краткий смысл лицензии
+
+1. **Разрешено**: изучать код, запускать приложение в личных целях, вносить изменения
+   для личного использования, присылать исправления и улучшения в этот репозиторий
+   (pull request'ы).
+2. **Запрещено без предварительного письменного разрешения правообладателя**:
+   - распространять оригинальные или изменённые сборки приложения (бинарники,
+     установщики, опубликованные копии репозитория или их зеркала);
+   - обходить, отключать или искажать механизмы лицензирования, подписки или
+     монетизации приложения;
+   - использовать код или приложение в коммерческих продуктах или сервисах.
+3. Самостоятельная сборка из открытого кода для личного использования не считается
+   распространением.
+4. Любое использование, не описанное выше, требует письменного согласия
+   правообладателя: https://github.com/M1Rodem
+
+ВЕС КОД ПРЕДОСТАВЛЯЕТСЯ «КАК ЕСТЬ», БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ. ПРАВООБЛАДАТЕЛЬ НЕ
+НЕСЁТ ОТВЕТСТВЕННОСТИ ЗА ЛЮБЫЕ УБЫТКИ, ВОЗНИКШИЕ В РЕЗУЛЬТАТЕ ИСПОЛЬЗОВАНИЯ
+ПРИЛОЖЕНИЯ.
+
+---
+
+## EN — license summary
+
+1. **You may**: view and study the code, run the application for personal purposes,
+   modify it for personal use, and submit fixes/improvements to this repository
+   (pull requests).
+2. **You may NOT, without prior written permission from the copyright holder**:
+   - distribute original or modified builds of the application (binaries,
+     installers, published copies or mirrors of this repository);
+   - circumvent, disable, or tamper with licensing, subscription, or monetization
+     mechanisms;
+   - use the code or the application in commercial products or services.
+3. Building from the open source for personal use does not constitute distribution.
+4. Any use not described above requires written consent of the copyright holder:
+   https://github.com/M1Rodem
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE COPYRIGHT HOLDER
+IS NOT LIABLE FOR ANY DAMAGES ARISING FROM THE USE OF THE APPLICATION.

@@ -1,0 +1,56 @@
+import type { ReactElement } from 'react';
+import type { IconType } from 'react-icons';
+import {
+  LuLayoutDashboard,
+  LuShoppingCart,
+  LuWarehouse,
+  LuTrendingUp,
+  LuTag,
+  LuGlobe,
+  LuMegaphone,
+  LuBookOpen,
+  LuSettings,
+  LuPlus,
+  LuTrash2,
+  LuCopy,
+  LuRefreshCw,
+  LuSave,
+  LuTriangleAlert,
+  LuSearch,
+  LuChevronDown,
+  LuCalculator,
+  LuArrowLeftRight,
+} from 'react-icons/lu';
+
+const ICONS: Record<string, IconType> = {
+  dash: LuLayoutDashboard,
+  cart: LuShoppingCart,
+  warehouse: LuWarehouse,
+  trend: LuTrendingUp,
+  tag: LuTag,
+  globe: LuGlobe,
+  ads: LuMegaphone,
+  book: LuBookOpen,
+  gear: LuSettings,
+  plus: LuPlus,
+  trash: LuTrash2,
+  copy: LuCopy,
+  refresh: LuRefreshCw,
+  save: LuSave,
+  warn: LuTriangleAlert,
+  search: LuSearch,
+  down: LuChevronDown,
+  calc: LuCalculator,
+  swap: LuArrowLeftRight,
+};
+
+export type IconName = keyof typeof ICONS;
+
+export function Icon({ name, size = 18 }: { name: IconName; size?: number }): ReactElement {
+  const Cmp = ICONS[name];
+  return (
+    <span className="icon-wrap" style={{ fontSize: size }} aria-hidden>
+      <Cmp size={size} strokeWidth={1.8} />
+    </span>
+  );
+}
