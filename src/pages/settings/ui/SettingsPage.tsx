@@ -229,27 +229,24 @@ export default function SettingsPage(): ReactElement {
           {idxMsg && <div className="hint" style={{ marginTop: 10 }}>{idxMsg}</div>}
         </div>
 
-        <div className="card">
+        <div className="card trade-card">
           <div className="card-title">Торговля</div>
-          <div className="set-row">
-            <span className="set-label">Комиссия аукциона</span>
-            <div className="set-control">
-              <input
-                className="in mono"
-                type="number"
-                min={0}
-                max={50}
-                step={0.5}
-                value={Math.round(settings.commission * 1000) / 10}
-                onChange={(e) => upd({ commission: clampNum(Number(e.target.value) / 100, 0, 0.5) })}
-              />
-              <span className="hint">%</span>
-            </div>
-          </div>
-          <div className="set-row">
-            <span className="set-label">Валюта</span>
+          <label className="fld">
+            <span>Комиссия аукциона, %</span>
+            <input
+              className="in mono"
+              type="number"
+              min={0}
+              max={50}
+              step={0.5}
+              value={Math.round(settings.commission * 1000) / 10}
+              onChange={(e) => upd({ commission: clampNum(Number(e.target.value) / 100, 0, 0.5) })}
+            />
+          </label>
+          <label className="fld">
+            <span>Валюта</span>
             <select
-              className="in set-select"
+              className="in"
               value={settings.currency}
               onChange={(e) => upd({ currency: e.target.value })}
             >
@@ -259,16 +256,16 @@ export default function SettingsPage(): ReactElement {
                 </option>
               ))}
             </select>
-          </div>
-          <div className="set-row">
-            <span className="set-label">Стартовый капитал</span>
+          </label>
+          <label className="fld">
+            <span>Стартовый капитал</span>
             <input
               className="in mono"
               type="number"
               value={settings.startCapital}
               onChange={(e) => upd({ startCapital: Number(e.target.value) })}
             />
-          </div>
+          </label>
         </div>
 
         <div className="card">

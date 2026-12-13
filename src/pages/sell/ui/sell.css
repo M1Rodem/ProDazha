@@ -21,16 +21,14 @@
 .price-wrap .in { width: 180px; }
 .price-wrap .hint { text-align: right; }
 .profit-row {
-  border: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  border: 1px solid var(--accent);
   border-radius: 10px;
-  padding: 8px 12px;
+  padding: 9px 12px;
   margin: 6px 0;
+  font-weight: 600;
 }
-.profit-row.is-ok { border-color: var(--ok); background: rgba(74, 222, 128, 0.08); }
-.profit-row.is-bad { border-color: var(--bad); background: rgba(255, 107, 94, 0.08); }
-.res-row.profit-row { justify-content: flex-start; gap: 10px; }
-.res-row.profit-row.is-ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, transparent); }
-.res-row.profit-row.is-bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); }
+.profit-row b { color: var(--accent); }
 .result .res-row { border-top: 1px solid var(--border-soft); }
 .result .res-row:first-of-type { border-top: none; }
 .row-val { display: inline-flex; align-items: center; gap: 6px; }

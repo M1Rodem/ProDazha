@@ -1,5 +1,8 @@
 .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
 .settings-grid .wide { grid-column: 1 / -1; }
+.trade-card .fld { margin-bottom: 12px; }
+.trade-card .fld:last-child { margin-bottom: 0; }
+.trade-card .fld .in { width: 100%; }
 .swatches { display: flex; gap: 10px; }
 .swatch {
   position: relative;
