@@ -457,9 +457,10 @@ async fn updater_install(
     let path = std::env::temp_dir().join("prodazha-update-setup.exe");
     std::fs::write(&path, &bytes).map_err(|e| format!("Сохранение: {e}"))?;
 
-    // тихая установка NSIS: /S — без вопросов
+    // тихая установка NSIS: /S — без вопросов, /R — запустить приложение после установки
     std::process::Command::new(&path)
         .arg("/S")
+        .arg("/R")
         .spawn()
         .map_err(|e| format!("Запуск установщика: {e}"))?;
 

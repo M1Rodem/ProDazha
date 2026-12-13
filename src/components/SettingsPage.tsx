@@ -33,10 +33,10 @@ export default function SettingsPage(): ReactElement {
   const [positionsOpen, setPositionsOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [updBusy, setUpdBusy] = useState(false);
+  const [updStage, setUpdStage] = useState<'' | 'download' | 'install'>('');
   const [updResult, setUpdResult] = useState<'' | 'uptodate' | 'available'>('');
   const [updInfo, setUpdInfo] = useState<{ latest: string; notes: string; download_url: string } | null>(null);
   const [updError, setUpdError] = useState('');
-  const [updInstalling, setUpdInstalling] = useState(false);
 
   const iconInputRef = useRef<HTMLInputElement>(null);
   const iconTarget = useRef<string | null>(null);
@@ -91,12 +91,14 @@ export default function SettingsPage(): ReactElement {
 
   async function installUpdate(): Promise<void> {
     if (!updInfo?.download_url) return;
-    setUpdInstalling(true);
+    setUpdError('');
+    setUpdStage('download');
     try {
       await invoke('updater_install', { url: updInfo.download_url, token: '' });
-      setUpdInstalling(false);
+      // установщик запущен: окно сейчас закроется и перезапустится — состояние не сбрасываем
+      setUpdStage('install');
     } catch (e) {
-      setUpdInstalling(false);
+      setUpdStage('');
       setUpdError(String(e));
     }
   }
@@ -284,10 +286,7 @@ export default function SettingsPage(): ReactElement {
               ))}
               {items.length === 0 && <div className="empty">Предметов нет.</div>}
             </div>
-            <div className="btn-row" style={{ marginTop: 12 }}>
-              <button className="btn" onClick={() => dispatch({ type: 'addItem' })}>
-                <Icon name="plus" size={15} /> Добавить пустую позицию
-              </button>
+            <div className="btn-row" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
               <button className="btn btn-accent" onClick={() => setPositionsOpen(false)}>
                 Готово
               </button>
@@ -527,7 +526,7 @@ export default function SettingsPage(): ReactElement {
           <div className="updater">
             <div className="updater-head">
               <div className="card-title" style={{ marginBottom: 0 }}>Обновления</div>
-              <button className="btn" disabled={updBusy} onClick={() => void checkUpdate()}>
+              <button className="btn" disabled={updBusy || updStage !== ''} onClick={() => void checkUpdate()}>
                 <Icon name="refresh" size={15} /> {updBusy ? 'Проверяю…' : 'Проверить обновления'}
               </button>
             </div>
@@ -542,17 +541,25 @@ export default function SettingsPage(): ReactElement {
                 </div>
                 <button
                   className="btn btn-accent"
-                  disabled={updInstalling}
+                  disabled={updStage !== ''}
                   onClick={() => void installUpdate()}
                 >
-                  {updInstalling ? 'Скачиваю…' : 'Установить обновление'}
+                  {updStage === 'download'
+                    ? 'Скачиваю…'
+                    : updStage === 'install'
+                      ? 'Устанавливаю…'
+                      : 'Установить обновление'}
                 </button>
               </div>
             )}
             {updError && <div className="note bad-note">{updError}</div>}
-            {updInstalling && (
+            {updStage === 'download' && (
+              <div className="note ok-note">Скачиваю обновление — не закрывайте окно…</div>
+            )}
+            {updStage === 'install' && (
               <div className="note ok-note">
-                Установщик скачан и запущен — приложение сейчас закроется и обновится.
+                Обновление устанавливается — приложение сейчас закроется и запустится само
+                (несколько секунд). Все данные сохранятся.
               </div>
             )}
 
