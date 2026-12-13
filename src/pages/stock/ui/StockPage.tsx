@@ -39,7 +39,8 @@ export default function StockPage({ focusItem, onFocused }: Props): ReactElement
   const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
   const stockedCount = items.filter((i) => i.active && i.stock > 0).length;
 
-  // переход с другой вкладки: скролл к карточке предмета и подсветка
+  // переход с другой вкладки: скролл к карточке предмета и подсветка.
+  // класс flash не снимаем: снятие вернуло бы cardIn-анимацию и карточка мигнула бы заново
   useEffect(() => {
     if (!focusItem) return;
     const el = document.querySelector<HTMLElement>(`.stock-card[data-id="${CSS.escape(focusItem)}"]`);
@@ -49,14 +50,8 @@ export default function StockPage({ focusItem, onFocused }: Props): ReactElement
     }
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     el.classList.add('flash');
-    const timer = window.setTimeout(() => {
-      el.classList.remove('flash');
-      onFocused?.();
-    }, 1600);
-    return () => {
-      window.clearTimeout(timer);
-      el.classList.remove('flash');
-    };
+    const timer = window.setTimeout(() => onFocused?.(), 1600);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusItem]);
 

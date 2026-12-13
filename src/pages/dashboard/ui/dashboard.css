@@ -15,8 +15,7 @@
 }
 .deal-mini-row .chip { padding: 2px 8px; font-size: 11px; min-width: 72px; justify-content: center; }
 /* кликабельные ряды: топ-позиции → Склад, последние операции → Журнал */
-.gift-row.clickable { cursor: pointer; transition: background 0.15s ease; }
-.gift-row.clickable:hover { background: var(--accent-soft); }
+.gift-row.clickable { cursor: pointer; }
 .deal-mini-row.clickable { cursor: pointer; transition: background 0.15s ease; }
 .deal-mini-row.clickable:hover { background: var(--accent-soft); }
 
