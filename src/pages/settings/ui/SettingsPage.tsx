@@ -243,33 +243,31 @@ export default function SettingsPage(): ReactElement {
 
         <div className="card wide">
           <div className="card-title">{t.settings.lookTitle}</div>
-          <div className="two-col">
-            <div className="fld">
-              <span>{t.settings.currency}</span>
-              <Select
-                value={settings.currency}
-                options={['₽', 'k', '$', '€', '₴', '₸', '—'].map((c) => ({
-                  value: c,
-                  label: c === '—' ? t.settings.noSign : c,
-                }))}
-                onChange={(v) => upd({ currency: v })}
-              />
-            </div>
-            <div className="fld">
-              <span>{t.settings.theme}</span>
-              <Select
-                value={settings.theme}
-                options={[
-                  { value: 'dark', label: t.settings.themeDark },
-                  { value: 'emission', label: t.settings.themeEmission },
-                  { value: 'snow', label: t.settings.themeSnow },
-                  { value: 'light', label: t.settings.themeLight },
-                ]}
-                onChange={(v) => upd({ theme: v as typeof settings.theme })}
-              />
-            </div>
+          <div className="fld">
+            <span>{t.settings.currency}</span>
+            <Select
+              value={settings.currency}
+              options={['₽', 'k', '$', '€', '₴', '₸', '—'].map((c) => ({
+                value: c,
+                label: c === '—' ? t.settings.noSign : c,
+              }))}
+              onChange={(v) => upd({ currency: v })}
+            />
           </div>
-          <div className="fld row">
+          <div className="fld">
+            <span>{t.settings.theme}</span>
+            <Select
+              value={settings.theme}
+              options={[
+                { value: 'dark', label: t.settings.themeDark },
+                { value: 'emission', label: t.settings.themeEmission },
+                { value: 'snow', label: t.settings.themeSnow },
+                { value: 'light', label: t.settings.themeLight },
+              ]}
+              onChange={(v) => upd({ theme: v as typeof settings.theme })}
+            />
+          </div>
+          <div className="fld">
             <span>{t.settings.accent}</span>
             <div className="swatches">
               {(['amber', 'green', 'cyan', 'red', 'pink'] as const).map((a) => (
