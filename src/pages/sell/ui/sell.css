@@ -31,6 +31,8 @@
 .profit-row b { color: var(--accent); }
 .result .res-row { border-top: 1px solid var(--border-soft); }
 .result .res-row:first-of-type { border-top: none; }
+/* прибыль: полная обводка акцентом — перекрывает border-top от .result .res-row */
+.res-row.profit-row { border: 1px solid var(--accent); }
 .row-val { display: inline-flex; align-items: center; gap: 6px; }
 .copy-btn { width: 22px; height: 22px; }
 .copy-btn:hover { color: var(--accent); background: var(--accent-soft); }

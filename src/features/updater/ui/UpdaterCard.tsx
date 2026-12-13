@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { getVersion } from '@tauri-apps/api/app';
 import { invoke } from '@tauri-apps/api/core';
+import { dismiss, toast } from '@/shared/lib/toast';
 import { Icon } from '@/shared/ui/Icon';
 import './updater.css';
 
@@ -12,14 +13,15 @@ interface UpdInfo {
   download_url: string;
 }
 
-/** Карточка обновлений: проверка релизов GitHub, скачивание и авто-установка */
+/** Карточка обновлений: проверка релизов GitHub, скачивание и авто-установка.
+ *  Статусы — тостами; тосты стадий висят, пока длится процесс. */
 export default function UpdaterCard(): ReactElement {
   const [appVersion, setAppVersion] = useState('');
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<UpdStage>('');
-  const [result, setResult] = useState<'' | 'uptodate' | 'available'>('');
+  const [available, setAvailable] = useState(false);
   const [info, setInfo] = useState<UpdInfo | null>(null);
-  const [error, setError] = useState('');
+  const stageToastId = useRef<number | null>(null);
 
   useEffect(() => {
     getVersion()
@@ -27,10 +29,22 @@ export default function UpdaterCard(): ReactElement {
       .catch(() => setAppVersion(''));
   }, []);
 
+  function stageToast(text: string): void {
+    if (stageToastId.current != null) dismiss(stageToastId.current);
+    stageToastId.current = toast(text, 0);
+  }
+
+  function clearStageToast(): void {
+    if (stageToastId.current != null) {
+      dismiss(stageToastId.current);
+      stageToastId.current = null;
+    }
+  }
+
   async function checkUpdate(): Promise<void> {
     setBusy(true);
-    setError('');
-    setResult('');
+    setAvailable(false);
+    setInfo(null);
     try {
       const res = await invoke<{
         latest: string;
@@ -40,14 +54,15 @@ export default function UpdaterCard(): ReactElement {
       }>('updater_check', { currentVersion: appVersion, token: '' });
       if (res.update_available && res.download_url) {
         setInfo({ latest: res.latest, notes: res.notes, download_url: res.download_url });
-        setResult('available');
+        setAvailable(true);
+        toast(`Доступна новая версия: v${res.latest}`);
       } else if (res.update_available && !res.download_url) {
-        setError(`Релиз v${res.latest} есть, но файл установщика не найден в релизе.`);
+        toast(`Релиз v${res.latest} есть, но файл установщика не найден`);
       } else {
-        setResult('uptodate');
+        toast(`✓ У тебя последняя версия — v${appVersion}`);
       }
     } catch (e) {
-      setError(String(e));
+      toast(String(e));
     } finally {
       setBusy(false);
     }
@@ -55,15 +70,16 @@ export default function UpdaterCard(): ReactElement {
 
   async function installUpdate(): Promise<void> {
     if (!info?.download_url) return;
-    setError('');
     setStage('download');
+    stageToast('Скачиваю обновление — не закрывайте окно…');
     try {
       await invoke('updater_install', { url: info.download_url, token: '' });
-      // установщик запущен: окно сейчас закроется и перезапустится — состояние не сбрасываем
       setStage('install');
+      stageToast('Устанавливаю обновление — приложение закроется и запустится само');
     } catch (e) {
       setStage('');
-      setError(String(e));
+      clearStageToast();
+      toast(String(e));
     }
   }
 
@@ -76,10 +92,7 @@ export default function UpdaterCard(): ReactElement {
         </button>
       </div>
 
-      {result === 'uptodate' && (
-        <div className="note ok-note">У тебя последняя версия — v{appVersion} ✓</div>
-      )}
-      {result === 'available' && info && (
+      {available && info && (
         <div className="note ok-note upd-available">
           <div>
             Доступна новая версия: <b>v{info.latest}</b> (сейчас v{appVersion})
@@ -93,18 +106,8 @@ export default function UpdaterCard(): ReactElement {
           </button>
         </div>
       )}
-      {error && <div className="note bad-note">{error}</div>}
-      {stage === 'download' && (
-        <div className="note ok-note">Скачиваю обновление — не закрывайте окно…</div>
-      )}
-      {stage === 'install' && (
-        <div className="note ok-note">
-          Обновление устанавливается — приложение сейчас закроется и запустится само
-          (несколько секунд). Все данные сохранятся.
-        </div>
-      )}
 
-      {result === 'available' && info?.notes && (
+      {available && info?.notes && (
         <pre className="ad-text upd-notes">{info.notes}</pre>
       )}
     </div>

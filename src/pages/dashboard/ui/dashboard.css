@@ -1,4 +1,6 @@
 .dash-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+/* стат-карточки внутри сетки — без собственных отступов, иначе лишний зазор перед кривой */
+.stat-grid .card.stat { margin-bottom: 0; }
 .gift-rows { display: flex; flex-direction: column; gap: 14px; }
 .gift-row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .gift-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

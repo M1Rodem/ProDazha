@@ -19,12 +19,17 @@ export function dismiss(id: number): void {
   emit();
 }
 
-/** Показать уведомление в правом верхнем углу (исчезает само через 2.8 с) */
-export function toast(text: string): void {
+/**
+ * Показать уведомление в правом верхнем углу.
+ * ttl — время жизни в мс (по умолчанию 2.8 с); ttl <= 0 — висит пока не закроют.
+ * Возвращает id тоста.
+ */
+export function toast(text: string, ttl = 2800): number {
   const id = ++seq;
   items = [...items, { id, text }];
   emit();
-  window.setTimeout(() => dismiss(id), 2800);
+  if (ttl > 0) window.setTimeout(() => dismiss(id), ttl);
+  return id;
 }
 
 export function subscribe(listener: Listener): () => void {
