@@ -61,7 +61,7 @@
   font-size: 12.5px; text-align: left;
   transition: background 0.15s, color 0.15s;
 }
-.sidebar-tut:hover { background: var(--accent-soft); color: var(--accent); }
+.sidebar-tut:hover { background: color-mix(in srgb, var(--accent) 78%, transparent); }
 .sidebar-foot { margin-top: 0; }
 
 /* ── переключатель языка ── */
