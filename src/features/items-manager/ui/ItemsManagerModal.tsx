@@ -14,7 +14,8 @@ interface Props {
 }
 
 /** Модалка «Все предметы»: переименование, ID, чекбокс активности, своя иконка,
- *  перетаскивание мышкой: предмет следует за курсором, ряды плавно расступаются */
+ *  перетаскивание мышкой: предмет следует за курсором (в границах списка),
+ *  ряды плавно расступаются, на отпускании — плавная посадка на новое место */
 export default function ItemsManagerModal({ open, onClose }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
@@ -24,13 +25,16 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
   const dragIdxRef = useRef<number | null>(null);
   const hoverIdxRef = useRef<number | null>(null);
   const startYRef = useRef(0);
-  const shiftHRef = useRef(78); // высота строки + отступ, измеряется при старте
+  const rowTopRef = useRef(0); // отступ строки от верха списка
+  const rowHRef = useRef(66); // высота строки
+  const shiftHRef = useRef(74); // высота строки + отступ
+  const listHRef = useRef(0); // видимая высота списка
 
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [followY, setFollowY] = useState(0);
-  const [rowTop, setRowTop] = useState(0); // отступ строки от верха списка
   const [dragging, setDragging] = useState(false);
+  const [settle, setSettle] = useState<Record<string, number>>({});
 
   const [removingIds, setRemovingIds] = useState<string[]>([]);
 
@@ -67,11 +71,8 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
 
   // клемп: предмет не выходит за границы списка
   function clampFollow(raw: number): number {
-    const list = listRef.current;
-    if (!list) return raw;
-    const listH = list.getBoundingClientRect().height;
-    const min = -rowTop;
-    const max = listH - 74 - rowTop; // 74 — примерная высота строки
+    const min = -rowTopRef.current;
+    const max = listHRef.current - rowHRef.current - rowTopRef.current;
     return Math.max(min, Math.min(max, raw));
   }
 
@@ -90,8 +91,10 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     if (!row || !list) return;
     const rowRect = row.getBoundingClientRect();
     const listRect = list.getBoundingClientRect();
-    setRowTop(rowRect.top - listRect.top);
+    rowTopRef.current = rowRect.top - listRect.top;
+    rowHRef.current = rowRect.height;
     shiftHRef.current = rowRect.height + 8;
+    listHRef.current = listRect.height;
     startYRef.current = e.clientY;
     dragIdxRef.current = i;
     hoverIdxRef.current = i;
@@ -99,6 +102,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     setHoverIdx(i);
     setFollowY(0);
     setDragging(true);
+    setSettle({});
 
     function onMove(ev: MouseEvent): void {
       setFollowY(clampFollow(ev.clientY - startYRef.current));
@@ -116,15 +120,37 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
       window.removeEventListener('mouseup', onUp);
       const from = dragIdxRef.current;
       const to = hoverIdxRef.current;
-      if (from !== null && to !== null && from !== to) {
-        dispatch({ type: 'moveItem', from, to });
+      if (from === null || to === null || from === to) {
+        dragIdxRef.current = null;
+        hoverIdxRef.current = null;
+        setDragIdx(null);
+        setHoverIdx(null);
+        setDragging(false);
+        setFollowY(0);
+        return;
       }
+
+      // плавная посадка: каждому ряду — offset от старой позиции к новой (FLIP)
+      const H = shiftHRef.current;
+      const offs: Record<string, number> = {};
+      items.forEach((it, i) => {
+        let d = 0;
+        if (i === from) d = (to - from) * -H;
+        else if (from < to ? i > from && i <= to : i >= to && i < from) d = from < to ? -H : H;
+        if (Math.abs(d) > 1) offs[it.id] = d;
+      });
+      setSettle(offs);
+      dispatch({ type: 'moveItem', from, to });
       dragIdxRef.current = null;
       hoverIdxRef.current = null;
       setDragIdx(null);
       setHoverIdx(null);
       setDragging(false);
       setFollowY(0);
+      // через два кадра — снимаем offsets: ряды плавно доезжают до своих мест
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setSettle({}));
+      });
     }
 
     window.addEventListener('mousemove', onMove);
@@ -156,114 +182,116 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
           </button>
         </div>
         <div className="modal-list" ref={listRef}>
-          {items.map((it, i) => (
-            <div
-              className={[
-                'modal-row',
-                it.active ? '' : 'row-off',
-                dragIdx === i && dragging ? 'dragging' : '',
-                dragging && dragIdx !== null && dragIdx !== i ? 'row-dim' : '',
-                dragging && hoverIdx === i && dragIdx !== null && dragIdx !== i ? 'drop-target' : '',
-                removingIds.includes(it.id) ? 'removing' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              key={it.id}
-              style={
-                dragIdx === i && dragging
-                  ? {
-                      transform: `translateY(${followY}px) scale(0.9)`,
-                      zIndex: 3,
-                    }
-                  : { transform: `translateY(${shiftFor(i)}px)` }
-              }
-            >
-              <span
-                className="row-grip"
-                title={t.itemsManager.dragHint}
-                onMouseDown={(e) => onGripMouseDown(e, i)}
+          {items.map((it, i) => {
+            const isDragging = dragIdx === i && dragging;
+            const settleOff = settle[it.id];
+            const transform = isDragging
+              ? `translateY(${followY}px) scale(0.9)`
+              : settleOff !== undefined
+                ? `translateY(${settleOff}px)`
+                : `translateY(${shiftFor(i)}px)`;
+            return (
+              <div
+                className={[
+                  'modal-row',
+                  it.active ? '' : 'row-off',
+                  isDragging ? 'dragging' : '',
+                  dragging && dragIdx !== null && dragIdx !== i ? 'row-dim' : '',
+                  dragging && hoverIdx === i && dragIdx !== null && dragIdx !== i ? 'drop-target' : '',
+                  removingIds.includes(it.id) ? 'removing' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                key={it.id}
+                style={{ transform }}
               >
-                <Icon name="grip" size={14} />
-              </span>
-              <input
-                type="checkbox"
-                className="act-check"
-                checked={it.active}
-                title={t.itemsManager.activeHint}
-                onChange={() =>
-                  dispatch({ type: 'updateItem', id: it.id, patch: { active: !it.active } })
-                }
-              />
-              <div className="modal-icon">
-                <ItemImg
-                  auctionId={it.auctionId}
-                  category={it.category}
-                  name={it.name}
-                  size={44}
-                  iconData={it.iconData}
+                <span
+                  className="row-grip"
+                  title={t.itemsManager.dragHint}
+                  onMouseDown={(e) => onGripMouseDown(e, i)}
+                >
+                  <Icon name="grip" size={14} />
+                </span>
+                <input
+                  type="checkbox"
+                  className="act-check"
+                  checked={it.active}
+                  title={t.itemsManager.activeHint}
+                  onChange={() =>
+                    dispatch({ type: 'updateItem', id: it.id, patch: { active: !it.active } })
+                  }
                 />
-                <div className="modal-icon-btns">
-                  <button
-                    className="icon-btn"
-                    title={t.itemsManager.uploadIcon}
-                    onClick={() => pickIcon(it.id)}
-                  >
-                    <Icon name="image" size={14} />
-                  </button>
-                  {it.iconData && (
+                <div className="modal-icon">
+                  <ItemImg
+                    auctionId={it.auctionId}
+                    category={it.category}
+                    name={it.name}
+                    size={44}
+                    iconData={it.iconData}
+                  />
+                  <div className="modal-icon-btns">
                     <button
                       className="icon-btn"
-                      title={t.itemsManager.removeIcon}
-                      onClick={() =>
-                        dispatch({ type: 'updateItem', id: it.id, patch: { iconData: null } })
-                      }
+                      title={t.itemsManager.uploadIcon}
+                      onClick={() => pickIcon(it.id)}
                     >
-                      <Icon name="imageOff" size={14} />
+                      <Icon name="image" size={14} />
                     </button>
-                  )}
+                    {it.iconData && (
+                      <button
+                        className="icon-btn"
+                        title={t.itemsManager.removeIcon}
+                        onClick={() =>
+                          dispatch({ type: 'updateItem', id: it.id, patch: { iconData: null } })
+                        }
+                      >
+                        <Icon name="imageOff" size={14} />
+                      </button>
+                    )}
+                  </div>
                 </div>
+                <div className="modal-fields">
+                  <input
+                    className="in name-in"
+                    value={it.name}
+                    onChange={(e) =>
+                      dispatch({ type: 'updateItem', id: it.id, patch: { name: e.target.value } })
+                    }
+                  />
+                  <input
+                    className="in mono id-in"
+                    placeholder={t.itemsManager.idPh}
+                    value={it.auctionId}
+                    onChange={(e) =>
+                      dispatch({
+                        type: 'updateItem',
+                        id: it.id,
+                        patch: { auctionId: e.target.value.trim() },
+                      })
+                    }
+                  />
+                </div>
+                <div className="modal-meta mono">
+                  <div>
+                    {t.itemsManager.stock} <b>{it.stock}</b> {t.itemsManager.pcs}
+                  </div>
+                  <div className="muted">
+                    {t.itemsManager.buy} {money(it.buy)}
+                  </div>
+                  <div className="muted">
+                    {t.itemsManager.sell} {money(it.sell)}
+                  </div>
+                </div>
+                <button
+                  className="icon-btn"
+                  title={t.itemsManager.deleteItem}
+                  onClick={() => deleteItem(it.id)}
+                >
+                  <Icon name="trash" size={16} />
+                </button>
               </div>
-              <div className="modal-fields">
-                <input
-                  className="in name-in"
-                  value={it.name}
-                  onChange={(e) =>
-                    dispatch({ type: 'updateItem', id: it.id, patch: { name: e.target.value } })
-                  }
-                />
-                <input
-                  className="in mono id-in"
-                  placeholder={t.itemsManager.idPh}
-                  value={it.auctionId}
-                  onChange={(e) =>
-                    dispatch({
-                      type: 'updateItem',
-                      id: it.id,
-                      patch: { auctionId: e.target.value.trim() },
-                    })
-                  }
-                />
-              </div>
-              <div className="modal-meta mono">
-                <div>
-                  {t.itemsManager.stock} <b>{it.stock}</b> {t.itemsManager.pcs}
-                </div>
-                <div className="muted">
-                  {t.itemsManager.buy} {money(it.buy)}
-                </div>
-                <div className="muted">
-                  {t.itemsManager.sell} {money(it.sell)}
-                </div>
-              </div>
-              <button
-                className="icon-btn"
-                title={t.itemsManager.deleteItem}
-                onClick={() => deleteItem(it.id)}
-              >
-                <Icon name="trash" size={16} />
-              </button>
-            </div>
-          ))}
+            );
+          })}
           {items.length === 0 && <div className="empty">{t.itemsManager.none}</div>}
         </div>
         <div className="btn-row" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
