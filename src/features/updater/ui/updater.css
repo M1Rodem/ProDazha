@@ -8,9 +8,11 @@
 .updater-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
 .upd-available {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--panel-solid));
-  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  border-radius: 10px; padding: 10px 13px; font-size: 13px;
+  margin-bottom: 12px;
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, var(--panel-solid));
+  border: 1px solid rgba(74, 222, 128, 0.25);
 }
 .upd-notes {
   max-height: 220px; overflow-y: auto;

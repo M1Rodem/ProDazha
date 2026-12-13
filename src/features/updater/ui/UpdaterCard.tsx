@@ -99,7 +99,7 @@ export default function UpdaterCard(): ReactElement {
       </div>
 
       {available && info && (
-        <div className="note ok-note upd-available">
+        <div className="upd-available">
           <div>{t.updater.availableNow(info.latest)}</div>
           <button className="btn btn-accent" disabled={stage !== ''} onClick={() => void installUpdate()}>
             {stage === 'download'
