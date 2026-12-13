@@ -5,6 +5,8 @@ import { Icon, type IconName } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import Toasts from '@/shared/ui/Toasts';
 import LangSwitch from '@/shared/ui/LangSwitch';
+import OnboardingModal from '@/features/onboarding/ui/OnboardingModal';
+import { hasSeenOnboarding, markOnboardingSeen } from '@/features/onboarding/lib/flag';
 import DashboardPage from '@/pages/dashboard/ui/DashboardPage';
 import BuyPage from '@/pages/buy/ui/BuyPage';
 import StockPage from '@/pages/stock/ui/StockPage';
@@ -25,6 +27,14 @@ interface Tab {
 function Shell(): ReactElement {
   const { t } = useI18n();
   const [active, setActive] = useState('dash');
+  const [onboarding, setOnboarding] = useState(() => !hasSeenOnboarding());
+
+  // кнопка «Обучение» в настройках открывает модал через событие
+  useEffect(() => {
+    const onOpen = (): void => setOnboarding(true);
+    window.addEventListener('open-onboarding', onOpen);
+    return () => window.removeEventListener('open-onboarding', onOpen);
+  }, []);
 
   const TABS: Tab[] = [
     { id: 'dash', title: t.nav.dashboard, sub: t.nav.dashboardSub, icon: 'dash', node: () => <DashboardPage /> },
@@ -90,6 +100,13 @@ function Shell(): ReactElement {
           {tab.node(setActive)}
         </div>
       </main>
+      <OnboardingModal
+        open={onboarding}
+        onClose={() => {
+          markOnboardingSeen();
+          setOnboarding(false);
+        }}
+      />
       <Toasts />
     </div>
   );

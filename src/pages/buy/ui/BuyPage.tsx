@@ -136,7 +136,7 @@ export default function BuyPage(): ReactElement {
                       className="in mono cell-in"
                       type="number"
                       min={0}
-                      value={r.price}
+                      value={r.price === 0 ? '' : r.price}
                       onChange={(e) =>
                         setRow(it.id, it.buy, { price: Math.max(0, Number(e.target.value) || 0) })
                       }

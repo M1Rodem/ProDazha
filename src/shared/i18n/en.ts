@@ -334,4 +334,36 @@ export const en: Dictionary = {
       `Sold ${qty} pcs · net ${net} · profit ${profit}`,
     enSoon: 'English interface — coming soon',
   },
+  onboarding: {
+    title: 'Welcome to ProDazha',
+    subtitle: 'How trading works, in 6 short steps',
+    start: 'Start trading',
+    reopen: 'Tutorial',
+    steps: [
+      {
+        title: 'Settings',
+        text: 'Set your starting capital, currency and auction commission. Add items — from the catalog by search or manually.',
+      },
+      {
+        title: 'Buying',
+        text: 'Enter prices and qty for every item. Copy the total and send it to the seller, then press "Record purchase into stock".',
+      },
+      {
+        title: 'Stock',
+        text: 'Update sell prices and lot size right in the cards.',
+      },
+      {
+        title: 'Selling',
+        text: 'Pick a position, enter qty and lot price → "Record". Selling without commission? Remove it in Trading first.',
+      },
+      {
+        title: 'Journal',
+        text: 'Keeps every operation and the profit of each sale.',
+      },
+      {
+        title: 'Dashboard',
+        text: 'Capital, curve and top margin — the whole picture.',
+      },
+    ],
+  },
 };

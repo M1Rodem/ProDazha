@@ -1,0 +1,19 @@
+.onboarding { width: min(760px, calc(100vw - 48px)); }
+.ob-steps { display: flex; flex-direction: column; gap: 10px; }
+.ob-step {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--panel-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.ob-step-num {
+  display: grid; place-items: center;
+  width: 32px; height: 32px; flex-shrink: 0;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+}
+.ob-step-title { font-weight: 700; font-size: 13.5px; }
+.ob-step-text { color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.45; }

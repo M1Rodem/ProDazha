@@ -252,7 +252,7 @@ export default function SettingsPage(): ReactElement {
               min={0}
               max={50}
               step={0.5}
-              value={Math.round(settings.commission * 1000) / 10}
+              value={Math.round(settings.commission * 1000) / 10 || ''}
               onChange={(e) => upd({ commission: clampNum(Number(e.target.value) / 100, 0, 0.5) })}
             />
           </label>
@@ -275,8 +275,8 @@ export default function SettingsPage(): ReactElement {
             <input
               className="in mono"
               type="number"
-              value={settings.startCapital}
-              onChange={(e) => upd({ startCapital: Number(e.target.value) })}
+              value={settings.startCapital === 0 ? '' : settings.startCapital}
+              onChange={(e) => upd({ startCapital: Math.max(0, Number(e.target.value) || 0) })}
             />
           </label>
         </div>
@@ -313,6 +313,13 @@ export default function SettingsPage(): ReactElement {
 
         <div className="card wide">
           <div className="card-title">{t.settings.aboutTitle}</div>
+          <button
+            className="btn"
+            style={{ marginBottom: 10 }}
+            onClick={() => window.dispatchEvent(new Event('open-onboarding'))}
+          >
+            <Icon name="book" size={15} /> {t.onboarding.reopen}
+          </button>
           <div className="about">
             <div className="about-logo">
               <LogoTrefoil size={64} />

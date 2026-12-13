@@ -107,7 +107,7 @@ export default function SellPage(): ReactElement {
               className="in mono"
               type="number"
               min={0}
-              value={price}
+              value={price === 0 ? '' : price}
               onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || 0))}
             />
             <em className="hint">{t.sell.perUnit(money(unit), cur)}</em>

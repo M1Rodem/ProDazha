@@ -99,9 +99,9 @@ export default function StockPage(): ReactElement {
                 <input
                   className="in mono"
                   type="number"
-                  value={r.it.sell}
+                  value={r.it.sell === 0 ? '' : r.it.sell}
                   onChange={(e) =>
-                    dispatch({ type: 'updateItem', id: r.it.id, patch: { sell: Number(e.target.value) } })
+                    dispatch({ type: 'updateItem', id: r.it.id, patch: { sell: Math.max(0, Number(e.target.value) || 0) } })
                   }
                 />
               </label>

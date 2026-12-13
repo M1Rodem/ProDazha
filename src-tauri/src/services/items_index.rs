@@ -1,5 +1,6 @@
 //! Сервис каталога предметов: встроенный индекс + докачка новых предметов с GitHub.
 
+use futures::future::join_all;
 use serde_json::Value;
 use tauri::Manager;
 
@@ -42,7 +43,10 @@ fn chrono_now() -> String {
     format!("unix:{secs}")
 }
 
-/// Обновляет индекс предметов с GitHub: дерево файлов → докачка новых JSON → слияние.
+/// Обновляет индекс предметов с GitHub: дерево файлов → параллельная докачка новых JSON → слияние.
+/// В базе предметы лежат на глубине 4 (ru/items/<cat>/<id>.json) и 5 (<cat>/<sub>/<id>.json);
+/// глубже — служебные _variants (не торгуемые, иконок нет). Категория хранится как полный
+/// вложенный путь — иконки в базе зеркальны предметам.
 pub async fn update(app: &tauri::AppHandle) -> Result<Value, String> {
     let client = client_for("https://api.github.com", false).await?;
 
@@ -61,11 +65,12 @@ pub async fn update(app: &tauri::AppHandle) -> Result<Value, String> {
             a.iter()
                 .filter_map(|t| t["path"].as_str())
                 .filter(|p| {
-                    // ru/items/<category>/<id>.json — только верхний уровень категории
-                    let b = p.as_bytes();
+                    let segs: Vec<&str> = p.split('/').collect();
                     p.starts_with("ru/items/")
                         && p.ends_with(".json")
-                        && b.iter().filter(|c| **c == b'/').count() == 3
+                        && segs.len() >= 4
+                        && segs.len() <= 5
+                        && !segs.iter().any(|s| *s == "_variants")
                 })
                 .map(|p| p.to_string())
                 .collect()
@@ -93,40 +98,48 @@ pub async fn update(app: &tauri::AppHandle) -> Result<Value, String> {
             let id = p.rsplit('/').next().unwrap_or("").trim_end_matches(".json");
             !have_set.contains(id)
         })
-        .take(500)
+        .take(3000)
         .collect();
 
     let mut items: Vec<Value> = current["items"].as_array().cloned().unwrap_or_default();
     let mut added = 0usize;
 
-    for p in &missing {
-        let id = p.rsplit('/').next().unwrap_or("").trim_end_matches(".json");
-        let url = format!("{GITHUB_RAW}/{p}");
-        let resp = match client.get(&url).send().await {
-            Ok(r) => r,
-            Err(_) => continue,
-        };
-        let Ok(text) = resp.text().await else { continue };
-        let Ok(v) = serde_json::from_str::<Value>(&text) else { continue };
-        let name = &v["name"];
-        let ru = name["lines"]["ru"].as_str().unwrap_or("").trim().to_string();
-        if ru.is_empty() {
-            continue;
+    // параллельная докачка чанками по 24 — тысячи последовательных запросов слишком медленны
+    for chunk in missing.chunks(24) {
+        let mut tasks = Vec::new();
+        for p in chunk {
+            let id = p.rsplit('/').next().unwrap_or("").trim_end_matches(".json").to_string();
+            let url = format!("{GITHUB_RAW}/{p}");
+            let client = client.clone();
+            let path = p.clone();
+            tasks.push(tauri::async_runtime::spawn(async move {
+                let Ok(resp) = client.get(&url).send().await else { return None };
+                let Ok(text) = resp.text().await else { return None };
+                let Ok(v) = serde_json::from_str::<Value>(&text) else { return None };
+                let name = &v["name"];
+                let ru = name["lines"]["ru"].as_str().unwrap_or("").trim().to_string();
+                if ru.is_empty() {
+                    return None;
+                }
+                let segs: Vec<&str> = path.split('/').collect();
+                let category = segs[2..segs.len() - 1].join("/");
+                Some(serde_json::json!({
+                    "i": v["id"].as_str().unwrap_or(&id),
+                    "c": category,
+                    "n": ru,
+                    "e": name["lines"]["en"].as_str().unwrap_or(""),
+                    "k": v["color"].as_str().unwrap_or(""),
+                }))
+            }));
         }
-        let category = p
-            .trim_start_matches("ru/items/")
-            .split('/')
-            .next()
-            .unwrap_or("other")
-            .to_string();
-        items.push(serde_json::json!({
-            "i": v["id"].as_str().unwrap_or(id),
-            "c": category,
-            "n": ru,
-            "e": name["lines"]["en"].as_str().unwrap_or(""),
-            "k": v["color"].as_str().unwrap_or(""),
-        }));
-        added += 1;
+        let results = join_all(tasks).await;
+        for r in results {
+            if let Ok(Some(item)) = r {
+                items.push(item);
+                added += 1;
+            }
+        }
+        // прогресс-пауза не нужна: чанки выполняются параллельно
     }
 
     items.sort_by(|a, b| {
