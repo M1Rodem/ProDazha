@@ -269,7 +269,7 @@ export const en: Dictionary = {
     storage: 'Storage:',
     storageValue: 'local, on your PC',
     dataTitle: 'Data',
-    openDataPath: 'Open data folder',
+    openDataPath: 'Open data',
     saveConfig: 'Save config',
     loadConfig: 'Load config',
     configSaved: 'Config saved',

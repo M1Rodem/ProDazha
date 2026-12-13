@@ -275,7 +275,7 @@ export const ru = {
     storage: 'Хранение:',
     storageValue: 'локально, на твоём ПК',
     dataTitle: 'Данные',
-    openDataPath: 'Открыть путь к данным',
+    openDataPath: 'Открыть данные',
     saveConfig: 'Сохранить конфиг',
     loadConfig: 'Загрузить конфиг',
     configSaved: 'Конфиг сохранён',

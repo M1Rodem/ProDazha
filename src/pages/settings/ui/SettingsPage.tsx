@@ -358,11 +358,11 @@ export default function SettingsPage(): ReactElement {
         <div className="card wide">
           <div className="card-title">{t.settings.dataTitle}</div>
           <div className="data-btns">
-            <button className="btn" onClick={() => void openDataFolder()}>
-              <Icon name="folder" size={15} /> {t.settings.openDataPath}
-            </button>
             <button className="btn" onClick={() => void saveConfig()}>
               <Icon name="save" size={15} /> {t.settings.saveConfig}
+            </button>
+            <button className="btn" onClick={() => void openDataFolder()}>
+              <Icon name="folder" size={15} /> {t.settings.openDataPath}
             </button>
             <button className="btn" onClick={() => void loadConfig()}>
               <Icon name="open" size={15} /> {t.settings.loadConfig}

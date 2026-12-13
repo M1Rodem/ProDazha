@@ -100,5 +100,5 @@ html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background
 .link-accent { color: var(--accent); }
 
 /* - данные: вертикальный список действий - */
-.data-btns { display: flex; flex-direction: column; gap: 8px; }
-.data-btns .btn { justify-content: flex-start; width: 100%; max-width: 320px; }
+.data-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.data-btns .btn { justify-content: flex-start; width: 100%; }
