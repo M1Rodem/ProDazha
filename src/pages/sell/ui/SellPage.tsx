@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import './sell.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
@@ -56,6 +56,18 @@ export default function SellPage(): ReactElement {
     posCloseTimer.current = window.setTimeout(() => setPosClosing(false), 190);
   }
 
+  function onDocClick(e: MouseEvent): void {
+    const el = e.target as HTMLElement;
+    if (el.closest('.pos-select') || el.closest('.pos-menu')) return;
+    if (posOpen) closePosMenu();
+  }
+
+  useEffect(() => {
+    if (!posOpen) return;
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [posOpen]);
+
   function pick(idx: number): void {
     setIdx(idx);
     const it = sellable[idx];
@@ -78,15 +90,18 @@ export default function SellPage(): ReactElement {
         <div className="card">
           <div className="card-title">{t.sell.title}</div>
 
-          <label className="fld pos-fld-wrap">
+          <div className="fld pos-fld-wrap">
             <span>{t.sell.position}</span>
-            <div className="pos-select" onClick={() => (posOpen ? closePosMenu() : openPosMenu())}>
+            <div
+              className="pos-select"
+              onClick={() => (posOpen ? closePosMenu() : openPosMenu())}
+            >
               <span className="pos-select-label">
                 {item ? t.sell.optionStock(item.name, item.stock) : t.sell.noPositions}
               </span>
               <Icon name="down" size={14} />
             </div>
-            {posOpen || posClosing ? (
+            {(posOpen || posClosing) && (
               <div
                 className={`pos-menu ${posClosing ? 'closing' : ''}`}
                 onClick={(e) => e.stopPropagation()}
@@ -104,8 +119,8 @@ export default function SellPage(): ReactElement {
                   </button>
                 ))}
               </div>
-            ) : null}
-          </label>
+            )}
+          </div>
 
           <div className="fld">
             <span>
