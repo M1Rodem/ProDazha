@@ -304,6 +304,7 @@ export const en: Dictionary = {
     iconFail: (e: string) => `Error: ${e}`,
     searchPh: 'Start typing the item name:',
     noResults: 'Nothing found in the catalog',
+    dragHint: 'Drag to reorder items',
   },
   updater: {
     title: 'Updates',

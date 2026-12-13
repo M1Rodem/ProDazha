@@ -100,12 +100,12 @@ export default function DashboardPage(): ReactElement {
         </div>
       </div>
 
-      <div className="dash-cols">
-        <div className="card">
-          <div className="card-title">{t.dashboard.curveTitle}</div>
-          <LineChart points={capPoints} currency={cur} height={280} baseline={{ value: settings.startCapital }} />
-        </div>
+      <div className="card">
+        <div className="card-title">{t.dashboard.curveTitle}</div>
+        <LineChart points={capPoints} currency={cur} height={280} baseline={{ value: settings.startCapital }} />
+      </div>
 
+      <div className="dash-cols">
         <div className="card">
           <div className="card-title">{t.dashboard.topTitle}</div>
           <div className="gift-rows">

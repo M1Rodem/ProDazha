@@ -18,6 +18,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items } = state;
+  const dragIdx = useRef<number | null>(null);
 
   const iconInputRef = useRef<HTMLInputElement>(null);
   const iconTarget = useRef<string | null>(null);
@@ -66,8 +67,31 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
           </button>
         </div>
         <div className="modal-list">
-          {items.map((it) => (
-            <div className={`modal-row ${it.active ? '' : 'row-off'}`} key={it.id}>
+          {items.map((it, i) => (
+            <div
+              className={`modal-row ${it.active ? '' : 'row-off'}`}
+              key={it.id}
+              onDragOver={(e) => {
+                e.preventDefault();
+                const from = dragIdx.current;
+                if (from === null || from === i) return;
+                dispatch({ type: 'moveItem', from, to: i });
+                dragIdx.current = i;
+              }}
+            >
+              <span
+                className="row-grip"
+                draggable
+                title={t.itemsManager.dragHint}
+                onDragStart={() => {
+                  dragIdx.current = i;
+                }}
+                onDragEnd={() => {
+                  dragIdx.current = null;
+                }}
+              >
+                <Icon name="grip" size={14} />
+              </span>
               <input
                 type="checkbox"
                 className="act-check"

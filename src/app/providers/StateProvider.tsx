@@ -173,7 +173,8 @@ export type Action =
   | { type: 'clearDeals' }
   | { type: 'updateSettings'; patch: Partial<Settings> }
   | { type: 'import'; state: AppState }
-  | { type: 'reset' };
+  | { type: 'reset' }
+  | { type: 'moveItem'; from: number; to: number };
 
 function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
@@ -270,6 +271,13 @@ function reducer(state: AppState, action: Action): AppState {
       return action.state;
     case 'reset':
       return freshState(true);
+    case 'moveItem': {
+      const arr = [...state.items];
+      const [moved] = arr.splice(action.from, 1);
+      if (!moved) return state;
+      arr.splice(action.to, 0, moved);
+      return { ...state, items: arr };
+    }
     default:
       return state;
   }

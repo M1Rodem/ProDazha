@@ -310,6 +310,7 @@ export const ru = {
     iconFail: (e: string) => `Ошибка: ${e}`,
     searchPh: 'Начни печатать название предмета:',
     noResults: 'Ничего не найдено в каталоге',
+    dragHint: 'Тяни — измени порядок предметов',
   },
   updater: {
     title: 'Обновления',

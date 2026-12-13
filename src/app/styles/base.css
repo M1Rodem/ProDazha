@@ -226,14 +226,14 @@ option { background: var(--panel); color: var(--text); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 
 .btn-accent {
-  background: transparent;
-  color: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  background: color-mix(in srgb, var(--accent) 80%, transparent);
+  color: var(--accent-ink);
+  border-color: transparent;
   font-weight: 700;
 }
 .btn-accent:hover:not(:disabled) {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 92%, transparent);
+  border-color: transparent;
 }
 
 .btn-danger { color: var(--bad); }
