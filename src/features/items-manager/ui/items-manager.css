@@ -11,6 +11,7 @@
 .row-grip { cursor: grab; color: var(--muted); display: inline-grid; place-items: center; touch-action: none; }
 .row-grip:hover { color: var(--accent); }
 .row-grip:active { cursor: grabbing; }
+.modal-row.drop-target { border-color: var(--accent); background: var(--accent-soft); }
 .modal-wide { width: min(840px, calc(100vw - 48px)); }
 .act-check { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
 .modal-icon { display: flex; flex-direction: column; align-items: center; gap: 5px; }

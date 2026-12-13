@@ -226,7 +226,7 @@ option { background: var(--panel); color: var(--text); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 
 .btn-accent {
-  background: color-mix(in srgb, var(--accent) 80%, transparent);
+  background: color-mix(in srgb, var(--accent) 65%, transparent);
   color: var(--accent-ink);
   border-color: transparent;
   font-weight: 700;

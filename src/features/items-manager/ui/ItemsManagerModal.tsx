@@ -18,7 +18,8 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items } = state;
-  const dragIdx = useRef<number | null>(null);
+  const dragFrom = useRef<number | null>(null);
+  const [dropIdx, setDropIdx] = useState<number | null>(null);
 
   const iconInputRef = useRef<HTMLInputElement>(null);
   const iconTarget = useRef<string | null>(null);
@@ -69,25 +70,34 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
         <div className="modal-list">
           {items.map((it, i) => (
             <div
-              className={`modal-row ${it.active ? '' : 'row-off'}`}
+              className={`modal-row ${it.active ? '' : 'row-off'} ${
+                dropIdx === i && dragFrom.current !== null && dragFrom.current !== i ? 'drop-target' : ''
+              }`}
               key={it.id}
               onDragOver={(e) => {
                 e.preventDefault();
-                const from = dragIdx.current;
-                if (from === null || from === i) return;
-                dispatch({ type: 'moveItem', from, to: i });
-                dragIdx.current = i;
+                e.dataTransfer.dropEffect = 'move';
+                setDropIdx(i);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                const from = dragFrom.current;
+                if (from !== null && from !== i) dispatch({ type: 'moveItem', from, to: i });
+                dragFrom.current = null;
+                setDropIdx(null);
               }}
             >
               <span
                 className="row-grip"
                 draggable
                 title={t.itemsManager.dragHint}
-                onDragStart={() => {
-                  dragIdx.current = i;
+                onDragStart={(e) => {
+                  dragFrom.current = i;
+                  e.dataTransfer.effectAllowed = 'move';
                 }}
                 onDragEnd={() => {
-                  dragIdx.current = null;
+                  dragFrom.current = null;
+                  setDropIdx(null);
                 }}
               >
                 <Icon name="grip" size={14} />
