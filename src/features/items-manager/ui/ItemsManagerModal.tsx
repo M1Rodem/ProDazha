@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type ReactElement, type MouseEvent as ReactMouseEvent } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { useApp } from '@/app/providers/StateProvider';
 import { useI18n } from '@/shared/i18n';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
@@ -16,7 +16,7 @@ interface Props {
 }
 
 /** Модалка «Все предметы»: переименование, ID, чекбокс активности, своя иконка,
- *  перетаскивание: предмет следует за курсором (ghost в портале), ряды расступаются живым reorder'ом */
+ *  перетаскивание: карточка-призрак летит за курсором, ряды затемняются, живой reorder */
 export default function ItemsManagerModal({ open, onClose }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
@@ -24,7 +24,6 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
   const { visible, closing } = useModalLifecycle(open);
 
   const listRef = useRef<HTMLDivElement>(null);
-  // перетаскивание
   const dragRef = useRef<{ id: string; index: number; grabY: number } | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [ghost, setGhost] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -65,12 +64,12 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     }, 180);
   }
 
-  // строка под курсором → живой reorder
+  // строка под курсором → живой reorder с FLIP-анимацией расступания
   function hoverAt(clientY: number): void {
     const drag = dragRef.current;
     const list = listRef.current;
     if (!drag || !list) return;
-    const rows = Array.from(list.querySelectorAll('.modal-row'));
+    const rows = Array.from(list.querySelectorAll('.modal-row')) as HTMLElement[];
     let target = rows.length - 1;
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i].getBoundingClientRect();
@@ -79,10 +78,28 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
         break;
       }
     }
-    if (target !== drag.index) {
-      dispatch({ type: 'moveItem', from: drag.index, to: target });
-      drag.index = target;
-    }
+    if (target === drag.index) return;
+    // старые позиции рядов
+    const oldTop = new Map<string, number>();
+    rows.forEach((r) => {
+      const id = r.dataset.id;
+      if (id) oldTop.set(id, r.getBoundingClientRect().top);
+    });
+    flushSync(() => dispatch({ type: 'moveItem', from: drag.index, to: target }));
+    drag.index = target;
+    // FLIP: ряды плавно доезжают до новых мест
+    const fresh = Array.from(list.querySelectorAll('.modal-row')) as HTMLElement[];
+    fresh.forEach((r) => {
+      const id = r.dataset.id;
+      if (!id || !oldTop.has(id)) return;
+      const delta = oldTop.get(id)! - r.getBoundingClientRect().top;
+      if (Math.abs(delta) < 1) return;
+      r.style.transition = 'none';
+      r.style.transform = `translateY(${delta}px)`;
+      void r.offsetHeight;
+      r.style.transition = '';
+      r.style.transform = '';
+    });
   }
 
   function ensureScrollLoop(): void {
@@ -116,7 +133,6 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     dragRef.current = { id: item.id, index, grabY: e.clientY - rect.top };
     setDragId(item.id);
     setGhost({ x: rect.left, y: rect.top, w: rect.width, h: rect.height });
-    
     ensureScrollLoop();
 
     function onMove(ev: MouseEvent): void {
@@ -148,7 +164,6 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
         setGhost(null);
         setSettling(false);
         dragRef.current = null;
-        
       }, 170);
     }
 
@@ -191,12 +206,13 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
               className={[
                 'modal-row',
                 it.active ? '' : 'row-off',
-                dragId === it.id ? 'drag-placeholder' : '',
+                dragId !== null ? (dragId === it.id ? 'drag-placeholder' : 'row-dim') : '',
                 removingIds.includes(it.id) ? 'removing' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
               key={it.id}
+              data-id={it.id}
             >
               <span
                 className="row-grip"
@@ -293,11 +309,11 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
         </div>
       </div>
 
-      {/* призматический предмет, летящий за курсором */}
+      {/* карточка-призрак: полная копия ряда, летит за курсором */}
       {draggedItem && ghost && (
         createPortal(
           <div
-            className={`drag-ghost ${settling ? 'settling' : ''}`}
+            className={`modal-row drag-ghost ${settling ? 'settling' : ''}`}
             style={{
               left: ghost.x,
               top: ghost.y,
@@ -308,19 +324,34 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
             <span className="row-grip">
               <Icon name="grip" size={14} />
             </span>
-            <ItemImg
-              auctionId={draggedItem.auctionId}
-              category={draggedItem.category}
-              name={draggedItem.name}
-              size={44}
-              iconData={draggedItem.iconData}
-            />
-            <div className="ghost-body">
-              <div className="ghost-name">{draggedItem.name}</div>
-              <div className="ghost-sub muted">
-                {t.itemsManager.stock} {draggedItem.stock} · {t.itemsManager.buy} {money(draggedItem.buy)}
+            <input type="checkbox" className="act-check" checked={draggedItem.active} readOnly />
+            <div className="modal-icon">
+              <ItemImg
+                auctionId={draggedItem.auctionId}
+                category={draggedItem.category}
+                name={draggedItem.name}
+                size={44}
+                iconData={draggedItem.iconData}
+              />
+            </div>
+            <div className="modal-fields">
+              <input className="in name-in" value={draggedItem.name} readOnly />
+              <input className="in mono id-in" value={draggedItem.auctionId} readOnly />
+            </div>
+            <div className="modal-meta mono">
+              <div>
+                {t.itemsManager.stock} <b>{draggedItem.stock}</b> {t.itemsManager.pcs}
+              </div>
+              <div className="muted">
+                {t.itemsManager.buy} {money(draggedItem.buy)}
+              </div>
+              <div className="muted">
+                {t.itemsManager.sell} {money(draggedItem.sell)}
               </div>
             </div>
+            <span className="icon-btn">
+              <Icon name="trash" size={16} />
+            </span>
           </div>,
           document.body,
         )
