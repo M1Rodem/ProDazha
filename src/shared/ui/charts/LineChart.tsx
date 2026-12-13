@@ -132,12 +132,16 @@ export default function LineChart({
           fill="url(#lcg)"
         />
         <polyline
+          key={`draw-${data.pts.length}-${data.pts[data.pts.length - 1]?.value ?? 0}`}
           points={line.join(' ')}
           fill="none"
           stroke="var(--accent)"
           strokeWidth={2.5}
           strokeLinejoin="round"
           strokeLinecap="round"
+          pathLength={1}
+          strokeDasharray="1"
+          className="chart-draw"
         />
         {data.pts.map((_, i) => {
           const { x, y } = xy(i);
@@ -150,15 +154,20 @@ export default function LineChart({
               fill={hover === i ? 'var(--accent)' : 'var(--accent-soft)'}
               stroke={hover === i ? 'var(--bg)' : 'var(--accent)'}
               strokeWidth={hover === i ? 2 : 1}
+              className="chart-dot"
+              style={{ animationDelay: `${(i / Math.max(1, data.pts.length - 1)) * 0.4}s` }}
             />
           );
         })}
+        {hoverPt && hoverXY && (
+          <circle cx={hoverXY.x} cy={hoverXY.y} r={10} fill="var(--accent)" opacity={0.18} />
+        )}
       </svg>
 
       {hoverPt && hoverXY && (
         <div className="chart-tip mono" style={{ left: tipLeft, top: Math.max(4, hoverXY.y - 110) }}>
           {valueLabel && <div className="muted" style={{ fontSize: 11, marginBottom: 3 }}>{valueLabel}:</div>}
-          <div className="chart-tip-price" style={{ color: hoverPt.value >= 0 ? 'var(--ok)' : 'var(--bad)' }}>
+          <div className="chart-tip-price" style={{ color: 'var(--accent)' }}>
             {money(hoverPt.value)}
             {currency && currency !== '—' ? ` ${currency}` : ''}
           </div>

@@ -20,6 +20,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
   const { items } = state;
   const dragFrom = useRef<number | null>(null);
   const [dropIdx, setDropIdx] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
 
   const iconInputRef = useRef<HTMLInputElement>(null);
   const iconTarget = useRef<string | null>(null);
@@ -71,6 +72,8 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
           {items.map((it, i) => (
             <div
               className={`modal-row ${it.active ? '' : 'row-off'} ${
+                dragging ? 'dragging' : ''
+              } ${
                 dropIdx === i && dragFrom.current !== null && dragFrom.current !== i ? 'drop-target' : ''
               }`}
               key={it.id}
@@ -93,10 +96,12 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
                 title={t.itemsManager.dragHint}
                 onDragStart={(e) => {
                   dragFrom.current = i;
+                  setDragging(true);
                   e.dataTransfer.effectAllowed = 'move';
                 }}
                 onDragEnd={() => {
                   dragFrom.current = null;
+                  setDragging(false);
                   setDropIdx(null);
                 }}
               >

@@ -172,7 +172,18 @@ export default function AuctionPage({ go }: { go: (tab: string) => void }): Reac
           </div>
         )}
 
-        {loading && <div className="loading">{t.auction.loading}</div>}
+        {loading && (
+          <div className="skl">
+            <div className="skl-row">
+              <div className="skeleton" style={{ height: 74 }} />
+              <div className="skeleton" style={{ height: 74 }} />
+              <div className="skeleton" style={{ height: 74 }} />
+              <div className="skeleton" style={{ height: 74 }} />
+            </div>
+            <div className="skeleton" style={{ height: 220, marginBottom: 14 }} />
+            <div className="skeleton" style={{ height: 160 }} />
+          </div>
+        )}
 
         {!loading && current && !error && (
           <>

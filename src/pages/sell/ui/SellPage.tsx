@@ -5,6 +5,7 @@ import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
 import { money, moneyCur, dt, clampNum, curSuffix } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { useI18n } from '@/shared/i18n';
+import { useCountUp } from '@/shared/lib/useCountUp';
 import { Icon } from '@/shared/ui/Icon';
 
 const QTY_PRESETS = [1, 2, 25, 50, 100, 500];
@@ -171,7 +172,7 @@ export default function SellPage(): ReactElement {
             <span>{t.sell.profit}</span>
             <b className="mono accent">
               {profit >= 0 ? '+' : ''}
-              {moneyCur(profit, cur)}
+              {moneyCur(useCountUp(profit), cur)}
             </b>
           </div>
 

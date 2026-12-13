@@ -12,6 +12,7 @@ export default function Toasts(): ReactElement {
       {items.map((t) => (
         <div key={t.id} className="toast" onClick={() => dismiss(t.id)}>
           {t.text}
+          {t.ttl > 0 && <i className="toast-bar" style={{ animationDuration: `${t.ttl}ms` }} />}
         </div>
       ))}
     </div>

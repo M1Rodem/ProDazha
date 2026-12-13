@@ -1,6 +1,8 @@
 export interface ToastItem {
   id: number;
   text: string;
+  /** время жизни в мс; 0 = висит пока не закроют */
+  ttl: number;
 }
 
 type Listener = (items: ToastItem[]) => void;
@@ -26,7 +28,7 @@ export function dismiss(id: number): void {
  */
 export function toast(text: string, ttl = 2800): number {
   const id = ++seq;
-  items = [...items, { id, text }];
+  items = [...items, { id, text, ttl }];
   emit();
   if (ttl > 0) window.setTimeout(() => dismiss(id), ttl);
   return id;

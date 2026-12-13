@@ -21,3 +21,9 @@
   position: absolute; left: 8px; right: 8px; bottom: 2px;
   display: flex; justify-content: space-between; font-size: 11px; pointer-events: none;
 }
+
+/* отрисовка линии и появление точек */
+.chart-draw { animation: chartDraw 0.6s ease-out; }
+@keyframes chartDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.chart-dot { animation: dotIn 0.35s ease backwards; }
+@keyframes dotIn { from { opacity: 0; } }

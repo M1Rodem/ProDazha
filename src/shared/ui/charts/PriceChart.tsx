@@ -99,12 +99,16 @@ export default function PriceChart({ points, currency, height = 220 }: Props): R
           fill="url(#pcg)"
         />
         <polyline
+          key={`draw-${data.pts.length}-${data.pts[data.pts.length - 1]?.price ?? 0}`}
           points={line.join(' ')}
           fill="none"
           stroke="var(--accent)"
           strokeWidth={2}
           strokeLinejoin="round"
           strokeLinecap="round"
+          pathLength={1}
+          strokeDasharray="1"
+          className="chart-draw"
         />
         {hoverXY && (
           <>

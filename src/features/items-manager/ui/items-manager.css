@@ -11,7 +11,9 @@
 .row-grip { cursor: grab; color: var(--muted); display: inline-grid; place-items: center; touch-action: none; }
 .row-grip:hover { color: var(--accent); }
 .row-grip:active { cursor: grabbing; }
-.modal-row.drop-target { border-color: var(--accent); background: var(--accent-soft); }
+.modal-row { transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+.modal-row.drop-target { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.005); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3); }
+.modal-row.dragging { opacity: 0.5; transform: scale(0.985); }
 .modal-wide { width: min(840px, calc(100vw - 48px)); }
 .act-check { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
 .modal-icon { display: flex; flex-direction: column; align-items: center; gap: 5px; }

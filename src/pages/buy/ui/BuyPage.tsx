@@ -5,6 +5,7 @@ import { capitalOf, stockEconomics } from '@/shared/lib/calc';
 import { money, moneyCur, clampNum, dt } from '@/shared/lib/format';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { toast } from '@/shared/lib/toast';
+import { useCountUp } from '@/shared/lib/useCountUp';
 import { useI18n, getDict } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
@@ -168,7 +169,7 @@ export default function BuyPage(): ReactElement {
         <div className="total-hero">
           <span className="total-label">{t.buy.payTo}</span>
           <ClickNum raw={total}>
-            <span className="total-num mono">{money(total)}</span>
+            <span className="total-num mono">{money(useCountUp(total))}</span>
           </ClickNum>
           <span className="total-cur">{cur !== '—' ? cur : ''}</span>
           {filled > 0 && <span className="hint">{t.buy.positions(filled)}</span>}

@@ -4,6 +4,7 @@ import { useApp } from '@/app/providers/StateProvider';
 import { moneyCur, money, pct, dt } from '@/shared/lib/format';
 import { marginTone, MARGIN_LABEL, profitPerUnit, marginPct, capitalOf, stockEconomics } from '@/shared/lib/calc';
 import { useI18n } from '@/shared/i18n';
+import { useCountUp } from '@/shared/lib/useCountUp';
 import LineChart from '@/shared/ui/charts/LineChart';
 import { Icon } from '@/shared/ui/Icon';
 
@@ -91,7 +92,7 @@ export default function DashboardPage(): ReactElement {
               <Icon name="edit" size={13} />
             </button>
           </div>
-          <div className="stat-value accent">{moneyCur(capital, cur)}</div>
+          <div className="stat-value accent">{moneyCur(useCountUp(capital), cur)}</div>
           <div className="stat-sub">
             {t.dashboard.capitalSub(moneyCur(settings.startCapital, cur), `${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`)}
           </div>
