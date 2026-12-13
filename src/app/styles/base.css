@@ -54,7 +54,6 @@
 }
 
 .sidebar-tut {
-  display: flex; align-items: center; gap: 9px;
   width: 100%; margin-top: auto;
   padding: 9px 12px;
   background: none; border: none; border-radius: 10px;

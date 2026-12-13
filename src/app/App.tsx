@@ -117,7 +117,7 @@ function Shell(): ReactElement {
           ))}
         </nav>
         <button
-          className="sidebar-tut"
+          className="btn btn-accent sidebar-tut"
           title={t.onboarding.reopen}
           onClick={() => window.dispatchEvent(new Event('open-onboarding'))}
         >
@@ -125,7 +125,7 @@ function Shell(): ReactElement {
           <span>{t.onboarding.reopen}</span>
         </button>
         <div className="sidebar-foot mono">
-          v1.0.4 <LangSwitch />
+          v1.0.5 <LangSwitch />
         </div>
       </aside>
       <main className="main">
