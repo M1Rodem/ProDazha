@@ -29,6 +29,7 @@ export default function Ads(): ReactElement {
     const src: AdsSource = settings.adsSource;
     const round: AdsRound = settings.adsRound;
     const prices = items
+      .filter((i) => i.active)
       .filter((i) => i.buy > 0 || i.sell > 0)
       .sort((a, b) =>
         src === 'buy' ? b.buy - a.buy : src === 'sell' ? b.sell - a.sell : netPerUnit(b.sell, comm) - netPerUnit(a.sell, comm),
@@ -46,7 +47,9 @@ export default function Ads(): ReactElement {
   // ── по-предметный режим ──
   const rendered = useMemo(
     () =>
-      items.map((i) => ({
+      items
+        .filter((i) => i.active)
+        .map((i) => ({
         id: i.id,
         name: i.name,
         text: settings.adTemplate

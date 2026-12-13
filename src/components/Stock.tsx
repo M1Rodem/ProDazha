@@ -34,11 +34,12 @@ export default function Stock(): ReactElement {
   const [onlyStocked, setOnlyStocked] = useState(true);
 
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
-  const stockedCount = items.filter((i) => i.stock > 0).length;
+  const stockedCount = items.filter((i) => i.active && i.stock > 0).length;
   const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
 
   const rows = useMemo(() => {
     return items
+      .filter((it) => it.active)
       .map((it) => {
         const avg = avgBuyPrice(deals, it.id) ?? it.buy;
         const stock = Math.max(0, it.stock);
@@ -91,7 +92,13 @@ export default function Stock(): ReactElement {
         {rows.map((r) => (
           <div className="card stock-card" key={r.it.id}>
             <div className="pos-head">
-              <ItemImg auctionId={r.it.auctionId} category={r.it.category} name={r.it.name} size={48} />
+              <ItemImg
+                auctionId={r.it.auctionId}
+                category={r.it.category}
+                name={r.it.name}
+                size={48}
+                iconData={r.it.iconData}
+              />
               <input
                 className="in pos-name"
                 value={r.it.name}

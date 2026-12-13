@@ -29,12 +29,14 @@ export default function BuyNow(): ReactElement {
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const buys = useMemo(() => deals.filter((d) => d.kind === 'buy'), [deals]);
 
-  const rowsData = items.map((it) => {
-    const r = rowFor(it.id, it.buy);
-    const sum = r.qty * r.price;
-    const unitProfit = r.qty > 0 ? it.sell * (1 - comm) - r.price : 0;
-    return { it, r, sum, unitProfit };
-  });
+  const rowsData = items
+    .filter((it) => it.active)
+    .map((it) => {
+      const r = rowFor(it.id, it.buy);
+      const sum = r.qty * r.price;
+      const unitProfit = r.qty > 0 ? it.sell * (1 - comm) - r.price : 0;
+      return { it, r, sum, unitProfit };
+    });
 
   const total = rowsData.reduce((s, x) => s + x.sum, 0);
   const filled = rowsData.filter((x) => x.r.qty > 0).length;
@@ -94,7 +96,13 @@ export default function BuyNow(): ReactElement {
                 <tr key={it.id}>
                   <td>
                     <div className="item-cell">
-                      <ItemImg auctionId={it.auctionId} category={it.category} name={it.name} size={32} />
+                      <ItemImg
+                        auctionId={it.auctionId}
+                        category={it.category}
+                        name={it.name}
+                        size={32}
+                        iconData={it.iconData}
+                      />
                       <div className="buy-cell-text">
                         <div className="buy-name">{it.name}</div>
                         <div className="hint mono">

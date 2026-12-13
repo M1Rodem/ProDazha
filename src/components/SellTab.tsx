@@ -12,12 +12,13 @@ export default function SellTab(): ReactElement {
   const cur = settings.currency;
   const comm = settings.commission;
 
+  const sellable = items.filter((it) => it.active);
   const [idx, setIdx] = useState(0);
   const [qty, setQty] = useState(0);
-  const [price, setPrice] = useState(items[0]?.sell ?? 0);
+  const [price, setPrice] = useState(sellable[0]?.sell ?? 0);
   const [msg, setMsg] = useState('');
 
-  const item = items[idx];
+  const item = sellable[idx];
   const capital = capitalOf(state);
   const lotSize = item && item.lotSize > 0 ? item.lotSize : 1;
   const avg = item ? avgBuyPrice(deals, item.id) : null;
@@ -33,7 +34,7 @@ export default function SellTab(): ReactElement {
 
   function pick(idx: number): void {
     setIdx(idx);
-    const it = items[idx];
+    const it = sellable[idx];
     if (it) setPrice(it.sell);
     setQty(0);
     setMsg('');
@@ -58,7 +59,7 @@ export default function SellTab(): ReactElement {
           <label className="fld">
             <span>Позиция</span>
             <select className="in" value={idx} onChange={(e) => pick(Number(e.target.value))}>
-              {items.map((it, i) => (
+              {sellable.map((it, i) => (
                 <option key={it.id} value={i}>
                   {it.name} — склад {it.stock} шт
                 </option>

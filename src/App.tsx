@@ -70,7 +70,7 @@ function Shell(): ReactElement {
             </button>
           ))}
         </nav>
-        <div className="sidebar-foot mono">v1.0.0 · все данные локально</div>
+        <div className="sidebar-foot mono">v1.0.1 · все данные локально</div>
       </aside>
       <main className="main">
         <header className="topbar">

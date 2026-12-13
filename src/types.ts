@@ -14,6 +14,10 @@ export interface Item {
   auctionId: string;
   /** категория из базы — по ней грузится иконка */
   category: string;
+  /** активен: сейчас скупаю/продаю этот предмет */
+  active: boolean;
+  /** своя иконка (data URL) — перекрывает базу и дефолтные */
+  iconData: string | null;
 }
 
 /** Предмет, отслеживаемый на аукционе Stalzone (старый формат, мигрирует в items) */

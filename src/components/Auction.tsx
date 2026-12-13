@@ -18,7 +18,7 @@ export default function Auction({ go }: { go: (tab: string) => void }): ReactEle
 
   const { state, dispatch } = useApp();
   const { items, settings } = state;
-  const tracked = useMemo(() => items.filter((i) => i.auctionId), [items]);
+  const tracked = useMemo(() => items.filter((i) => i.active && i.auctionId), [items]);
   const [idx, setIdx] = useState(0);
   const [data, setData] = useState<AuctionData>({ lots: null, history: null });
   const [loading, setLoading] = useState(false);
@@ -138,7 +138,13 @@ export default function Auction({ go }: { go: (tab: string) => void }): ReactEle
                 className={`btn chip-btn ${current?.auctionId === tr.auctionId ? 'active' : ''}`}
                 onClick={() => setIdx(i)}
               >
-                <ItemImg auctionId={tr.auctionId} category={tr.category} name={tr.name} size={16} />
+                <ItemImg
+                  auctionId={tr.auctionId}
+                  category={tr.category}
+                  name={tr.name}
+                  size={16}
+                  iconData={tr.iconData}
+                />
                 {tr.name}
               </button>
             ))}

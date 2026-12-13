@@ -43,6 +43,8 @@ function defaultItems(): Item[] {
     lotSize: 100,
     auctionId: '',
     category: '',
+    active: true,
+    iconData: null,
   });
   return [
     mk('Огромный подарок', 16500, 18000),
@@ -79,6 +81,8 @@ function migrateOld(raw: string): AppState | null {
       lotSize: 100,
       auctionId: g.auctionId ?? '',
       category: '',
+      active: true,
+      iconData: null,
     }));
     const tracked: TrackedItem[] = p.gifts
       .filter((g) => g.auctionId)
@@ -108,6 +112,8 @@ function mergeTracked(items: Item[], tracked: TrackedItem[]): void {
       lotSize: 1,
       auctionId: t.auctionId,
       category: t.category ?? '',
+      active: true,
+      iconData: null,
     });
   }
 }
@@ -129,6 +135,8 @@ function loadState(): AppState {
           auctionId: i.auctionId ?? '',
           category: i.category ?? '',
           lotSize: i.lotSize ?? 100,
+          active: i.active ?? true,
+          iconData: i.iconData ?? null,
         }));
         mergeTracked(items, Array.isArray(p.tracked) ? p.tracked : []);
         return {
@@ -179,6 +187,8 @@ function reducer(state: AppState, action: Action): AppState {
             lotSize: 100,
             auctionId: '',
             category: '',
+            active: true,
+            iconData: null,
           },
         ],
       };

@@ -20,15 +20,17 @@ interface Props {
   category: string;
   name: string;
   size?: number;
+  /** своя иконка (data URL) — высший приоритет */
+  iconData?: string | null;
 }
 
-/** Иконка предмета: база stalzone → встроенная иконка → заглушка (первая буква) */
-export default function ItemImg({ auctionId, category, name, size = 22 }: Props): ReactElement {
+/** Иконка предмета: своя → база stalzone → встроенная → заглушка (первая буква) */
+export default function ItemImg({ auctionId, category, name, size = 22, iconData }: Props): ReactElement {
   const remote = iconUrlFor(auctionId, category);
   const local = DEFAULT_ICONS[name] ?? null;
   const [remoteFailed, setRemoteFailed] = useState(false);
 
-  const url = remoteFailed ? local : (remote ?? local);
+  const url = iconData ?? (remoteFailed ? local : (remote ?? local));
 
   if (!url) {
     return (
@@ -51,7 +53,7 @@ export default function ItemImg({ auctionId, category, name, size = 22 }: Props)
       alt=""
       loading="lazy"
       onError={() => {
-        if (remote && !remoteFailed) setRemoteFailed(true);
+        if (remote && !remoteFailed && !iconData) setRemoteFailed(true);
       }}
     />
   );

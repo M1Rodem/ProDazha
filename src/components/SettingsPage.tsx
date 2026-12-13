@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type ReactElement } from 'react';
 import { getVersion } from '@tauri-apps/api/app';
 import { useApp } from '../state';
 import { loadItemsIndex, updateItemsIndex } from '../lib/api';
+import { fileToIconData } from '../lib/icon';
 import { invoke } from '@tauri-apps/api/core';
 import { clampNum, money, uid } from '../lib/format';
 import { writeText, readText } from '@tauri-apps/plugin-clipboard-manager';
@@ -36,6 +37,28 @@ export default function SettingsPage(): ReactElement {
   const [updInfo, setUpdInfo] = useState<{ latest: string; notes: string; download_url: string } | null>(null);
   const [updError, setUpdError] = useState('');
   const [updInstalling, setUpdInstalling] = useState(false);
+
+  const iconInputRef = useRef<HTMLInputElement>(null);
+  const iconTarget = useRef<string | null>(null);
+
+  function pickIcon(id: string): void {
+    iconTarget.current = id;
+    iconInputRef.current?.click();
+  }
+
+  async function onIconFile(e: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const file = e.target.files?.[0];
+    const id = iconTarget.current;
+    e.target.value = '';
+    if (!file || !id) return;
+    try {
+      const data = await fileToIconData(file);
+      dispatch({ type: 'updateItem', id, patch: { iconData: data } });
+      flash('✓ Иконка обновлена');
+    } catch (err) {
+      flash(`Ошибка: ${String(err)}`);
+    }
+  }
 
   async function checkUpdate(tokenOverride?: string): Promise<void> {
     setUpdBusy(true);
@@ -161,10 +184,21 @@ export default function SettingsPage(): ReactElement {
       )}
 
       {positionsOpen && (        <div className="modal-overlay" onClick={() => setPositionsOpen(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+          <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
+            <input
+              ref={iconInputRef}
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              onChange={(e) => void onIconFile(e)}
+            />
             <div className="card-head">
               <div className="card-title">
-                Все предметы <span className="muted">· {items.length} · с ID {items.filter((i) => i.auctionId).length}</span>
+                Все предметы{' '}
+                <span className="muted">
+                  · {items.length} · активных {items.filter((i) => i.active).length} · с ID{' '}
+                  {items.filter((i) => i.auctionId).length}
+                </span>
               </div>
               <button className="icon-btn" title="Закрыть" onClick={() => setPositionsOpen(false)}>
                 ✕
@@ -172,8 +206,45 @@ export default function SettingsPage(): ReactElement {
             </div>
             <div className="modal-list">
               {items.map((it) => (
-                <div className="modal-row" key={it.id}>
-                  <ItemImg auctionId={it.auctionId} category={it.category} name={it.name} size={44} />
+                <div className={`modal-row ${it.active ? '' : 'row-off'}`} key={it.id}>
+                  <input
+                    type="checkbox"
+                    className="act-check"
+                    checked={it.active}
+                    title="Активен — предмет виден на Складе, Скупке, Продаже, Аукционе и в объявлениях"
+                    onChange={() =>
+                      dispatch({ type: 'updateItem', id: it.id, patch: { active: !it.active } })
+                    }
+                  />
+                  <div className="modal-icon">
+                    <ItemImg
+                      auctionId={it.auctionId}
+                      category={it.category}
+                      name={it.name}
+                      size={44}
+                      iconData={it.iconData}
+                    />
+                    <div className="modal-icon-btns">
+                      <button
+                        className="icon-btn"
+                        title="Загрузить свою иконку (PNG)"
+                        onClick={() => pickIcon(it.id)}
+                      >
+                        <Icon name="image" size={14} />
+                      </button>
+                      {it.iconData && (
+                        <button
+                          className="icon-btn"
+                          title="Убрать свою иконку"
+                          onClick={() =>
+                            dispatch({ type: 'updateItem', id: it.id, patch: { iconData: null } })
+                          }
+                        >
+                          <Icon name="imageOff" size={14} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
                   <div className="modal-fields">
                     <input
                       className="in name-in"
@@ -266,6 +337,8 @@ export default function SettingsPage(): ReactElement {
                       sell: 0,
                       stock: 0,
                       lotSize: 1,
+                      active: true,
+                      iconData: null,
                     },
                   });
                   setMsg(`✓ «${entry.n}» добавлен в склад и на аукцион`);
@@ -319,6 +392,8 @@ export default function SettingsPage(): ReactElement {
                         sell: 0,
                         stock: 0,
                         lotSize: 1,
+                        active: true,
+                        iconData: null,
                       },
                     });
                     setManualId('');
