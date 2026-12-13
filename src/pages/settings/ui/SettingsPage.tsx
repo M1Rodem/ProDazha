@@ -242,7 +242,7 @@ export default function SettingsPage(): ReactElement {
           {idxMsg && <div className="hint" style={{ marginTop: 10 }}>{idxMsg}</div>}
         </div>
 
-        <div className="card">
+        <div className="card wide">
           <div className="card-title">{t.settings.lookTitle}</div>
           <label className="fld row">
             <span>{t.settings.currency}</span>

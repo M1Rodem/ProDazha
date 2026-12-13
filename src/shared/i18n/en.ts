@@ -28,6 +28,7 @@ export const en: Dictionary = {
     done: 'Done',
     cancel: 'Cancel',
     confirm: 'Confirm',
+    save: 'Save',
     delete: 'Delete',
     close: 'Close',
     refresh: 'Refresh',
@@ -345,7 +346,11 @@ export const en: Dictionary = {
     steps: [
       {
         title: 'Settings',
-        text: 'Set your starting capital, currency and auction commission. Add items — from the catalog by search or manually.',
+        text: 'Pick currency, theme and accent. Add items — from the catalog by search or manually, drag them into a convenient order.',
+      },
+      {
+        title: 'Dashboard',
+        text: 'Set your starting capital — the pencil in the "Capital on hand" card.',
       },
       {
         title: 'Buying',
@@ -357,15 +362,11 @@ export const en: Dictionary = {
       },
       {
         title: 'Selling',
-        text: 'Pick a position, enter qty and lot price → "Record". Selling without commission? Remove it in Trading first.',
+        text: 'Pick a position, enter qty and lot price, commission is right next to it → "Record". Selling without commission? Set 0%.',
       },
       {
         title: 'Journal',
-        text: 'Keeps every operation and the profit of each sale.',
-      },
-      {
-        title: 'Dashboard',
-        text: 'Capital, curve and top margin — the whole picture.',
+        text: 'Keeps every operation, the profit of each sale and the capital curve.',
       },
     ],
   },

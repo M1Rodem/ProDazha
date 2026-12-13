@@ -80,47 +80,21 @@ export default function DashboardPage(): ReactElement {
         <div className="card stat">
           <div className="stat-label">
             <Icon name="dash" size={13} /> {t.dashboard.capital}
-            {!editCap && (
-              <button
-                className="icon-btn cap-edit"
-                title={t.dashboard.editCapital}
-                onClick={() => {
-                  setCapInput(settings.startCapital === 0 ? '' : String(settings.startCapital));
-                  setEditCap(true);
-                }}
-              >
-                <Icon name="edit" size={13} />
-              </button>
-            )}
+            <button
+              className="icon-btn cap-edit"
+              title={t.dashboard.editCapital}
+              onClick={() => {
+                setCapInput(settings.startCapital === 0 ? '' : String(settings.startCapital));
+                setEditCap(true);
+              }}
+            >
+              <Icon name="edit" size={13} />
+            </button>
           </div>
-          {editCap ? (
-            <div className="cap-edit-row">
-              <input
-                className="in mono"
-                type="number"
-                autoFocus
-                value={capInput}
-                onChange={(e) => setCapInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') saveCap();
-                  if (e.key === 'Escape') setEditCap(false);
-                }}
-              />
-              <button className="btn btn-accent" onClick={saveCap}>
-                <Icon name="save" size={13} />
-              </button>
-              <button className="icon-btn" onClick={() => setEditCap(false)}>
-                <Icon name="close" size={14} />
-              </button>
-            </div>
-          ) : (
-            <div className="stat-value accent">{moneyCur(capital, cur)}</div>
-          )}
-          {!editCap && (
-            <div className="stat-sub">
-              {t.dashboard.capitalSub(moneyCur(settings.startCapital, cur), `${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`)}
-            </div>
-          )}
+          <div className="stat-value accent">{moneyCur(capital, cur)}</div>
+          <div className="stat-sub">
+            {t.dashboard.capitalSub(moneyCur(settings.startCapital, cur), `${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`)}
+          </div>
         </div>
         <div className="card stat">
           <div className="stat-label">
@@ -143,6 +117,40 @@ export default function DashboardPage(): ReactElement {
           </div>
         </div>
       </div>
+
+      {editCap && (
+        <div className="modal-overlay" onClick={() => setEditCap(false)}>
+          <div
+            className="modal"
+            style={{ width: 'min(480px, calc(100vw - 48px))' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="card-title">{t.dashboard.editCapital}</div>
+            <label className="fld">
+              <span>{t.dashboard.capital}</span>
+              <input
+                className="in mono"
+                type="number"
+                autoFocus
+                value={capInput}
+                onChange={(e) => setCapInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') saveCap();
+                  if (e.key === 'Escape') setEditCap(false);
+                }}
+              />
+            </label>
+            <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
+              <button className="btn" onClick={() => setEditCap(false)}>
+                {t.common.cancel}
+              </button>
+              <button className="btn btn-accent" onClick={saveCap}>
+                {t.common.save}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="card">
         <div className="card-title">{t.dashboard.curveTitle}</div>
