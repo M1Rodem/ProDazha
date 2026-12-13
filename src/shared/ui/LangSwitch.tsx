@@ -33,7 +33,7 @@ export default function LangSwitch(): ReactElement {
         {lang.toUpperCase()} <span className="lang-caret">▾</span>
       </button>
       {open && (
-        <div className="lang-menu">
+        <div className={`lang-menu ${closing ? 'closing' : ''}`}>
           {LANGS.map((l) => (
             <button
               key={l.id}
