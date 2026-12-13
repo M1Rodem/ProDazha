@@ -34,27 +34,29 @@ export default function JournalPage(): ReactElement {
 
   return (
     <div className="page">
-      {/* 1. шапка журнала */}
-      <div className="card journal-head">
-        <div className="card-head">
-          <div className="card-title">
-            {t.journal.title} <span className="muted">· {deals.length}</span>
-          </div>
-          {deals.length > 0 && (
+      {/* 1. шапка журнала — только когда есть операции */}
+      {deals.length > 0 && (
+        <div className="card journal-head">
+          <div className="card-head">
+            <div className="card-title">
+              {t.journal.title} <span className="muted">· {deals.length}</span>
+            </div>
             <button className="btn btn-danger-ghost" onClick={() => setClearOpen(true)}>
               <Icon name="trash" size={15} /> {t.journal.clear}
             </button>
-          )}
+          </div>
         </div>
+      )}
 
-        {deals.length === 0 && (
+      {deals.length === 0 && (
+        <div className="card">
           <div className="empty-state">
             <Icon name="book" size={36} />
             <div className="empty-state-title">{t.journal.emptyTitle}</div>
             <div className="muted">{t.journal.emptyText}</div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {deals.length > 0 && (
         <>
