@@ -451,53 +451,29 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 select.in::picker(select) { animation: menuIn 0.16s ease; }
 
 /* ── живые иконки: у каждой свой характер движения ── */
+
+/* icon personalities: uniform response + precise effects for key icons */
 [data-icon] { transition: transform 0.25s ease; }
+.btn:hover [data-icon], .icon-btn:hover [data-icon], .nav-item:hover [data-icon], .stat-label:hover [data-icon] { transform: scale(1.15); }
 .btn.busy [data-icon='refresh'] { animation: spin 0.9s linear infinite; }
 .btn:hover [data-icon='refresh'] { animation: spin 0.6s ease; }
-.btn:hover [data-icon='copy'] { animation: copyWiggle 0.4s ease; }
-.btn:hover [data-icon='save'] { animation: stamp 0.35s ease; }
+.btn:hover [data-icon='gear'], .nav-item:hover [data-icon='gear'] { animation: gearSpin 0.5s ease; }
+.btn:hover [data-icon='globe'], .nav-item:hover [data-icon='globe'] { animation: globeSpin 0.7s ease; }
+.btn:hover [data-icon='close'], .icon-btn:hover [data-icon='close'] { animation: closeSpin 0.25s ease; }
 .btn:hover [data-icon='plus'] { animation: plusSpin 0.3s ease; }
-.btn-danger-ghost:hover [data-icon='trash'], .icon-btn:hover [data-icon='trash'], .btn:hover [data-icon='trash'] { animation: trashRide 0.85s ease; }
+.btn-danger-ghost:hover [data-icon='trash'], .icon-btn:hover [data-icon='trash'], .btn:hover [data-icon='trash'] { animation: trashShake 0.4s ease; }
+.btn:hover [data-icon='copy'] { animation: copyWiggle 0.4s ease; }
 .btn:hover [data-icon='tag'] { animation: tagSwing 0.45s ease; }
-.btn:hover [data-icon='book'] { animation: flip 0.45s ease; }
-.btn:hover [data-icon='gear'] { animation: gearSpin 0.5s ease; }
-.btn:hover [data-icon='globe'] { animation: globeSpin 0.7s ease; }
-.btn:hover [data-icon='search'] { animation: searchWiggle 0.45s ease; }
-.btn:hover [data-icon='image'] { animation: pop 0.3s ease; }
-.icon-btn:hover [data-icon='close'] { animation: closeSpin 0.25s ease; }
-.icon-btn:hover [data-icon='imageOff'] { animation: pop 0.3s ease; }
-.btn:hover [data-icon='warehouse'] { animation: bounceSoft 0.5s ease; }
-.btn:hover [data-icon='cart'] { animation: rock 0.5s ease; }
-.btn:hover [data-icon='ads'] { animation: megaphone 0.5s ease; }
-.btn:hover [data-icon='edit'] { animation: pencilWiggle 0.4s ease; }
-.btn:hover [data-icon='open'] { animation: pop 0.3s ease; }
-.nav-item:hover [data-icon='dash'] { animation: dashPulse 0.5s ease; }
-.nav-item:hover [data-icon='warehouse'] { animation: bounceSoft 0.5s ease; }
-.nav-item:hover [data-icon='trend'] { animation: rise 0.5s ease; }
-.nav-item:hover [data-icon='cart'] { animation: rock 0.5s ease; }
-.nav-item:hover [data-icon='globe'] { animation: globeSpin 0.7s ease; }
-.nav-item:hover [data-icon='book'] { animation: flip 0.45s ease; }
-.nav-item:hover [data-icon='ads'] { animation: megaphone 0.5s ease; }
-.nav-item:hover [data-icon='gear'] { animation: gearSpin 0.5s ease; }
-.nav-item:hover [data-icon='search'] { animation: searchWiggle 0.45s ease; }
+.btn:hover [data-icon='book'], .nav-item:hover [data-icon='book'] { animation: bookFlip 0.45s ease; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes gearSpin { to { transform: rotate(180deg); } }
-@keyframes globeSpin { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
-@keyframes copyWiggle { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
-@keyframes stamp { 0% { transform: scale(1.35) rotate(-10deg); } 100% { transform: none; } }
-@keyframes plusSpin { to { transform: rotate(90deg); } }
-@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-2px) rotate(-6deg); } 40% { transform: translateX(2px) rotate(6deg); } 60% { transform: translateX(-2px) rotate(-4deg); } 80% { transform: translateX(2px) rotate(4deg); } }
-@keyframes tagSwing { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 60% { transform: rotate(10deg); } }
-@keyframes flip { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
-@keyframes searchWiggle { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-2px, 1px); } 50% { transform: translate(2px, -1px); } 75% { transform: translate(-1px, -1px); } }
-@keyframes pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes globeSpin { to { transform: rotate(360deg); } }
 @keyframes closeSpin { to { transform: rotate(90deg); } }
-@keyframes rock { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
-@keyframes megaphone { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-8deg) scale(1.1); } 60% { transform: rotate(6deg); } }
-@keyframes bounceSoft { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-3px); } }
-@keyframes pencilWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) translateX(-1px); } 75% { transform: rotate(10deg) translateX(1px); } }
-@keyframes dashPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
-@keyframes rise { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes plusSpin { to { transform: rotate(90deg); } }
+@keyframes trashShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-5deg); } }
+@keyframes copyWiggle { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+@keyframes tagSwing { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 60% { transform: rotate(10deg); } }
+@keyframes bookFlip { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-0.9); } }
 
 /* ── hover для мини-статов (Скупка) ── */
 .stat.mini { transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
