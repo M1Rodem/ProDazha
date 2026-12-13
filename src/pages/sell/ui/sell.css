@@ -39,3 +39,8 @@
 @media (max-width: 640px) {
   .res-big b { font-size: 20px; }
 }
+
+/* комиссия и цена лота в два столбца */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.two-col .fld { margin-bottom: 0; }
+.two-col .fld .in { width: 100%; }

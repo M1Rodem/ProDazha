@@ -27,7 +27,15 @@ interface Tab {
 function Shell(): ReactElement {
   const { t } = useI18n();
   const [active, setActive] = useState('dash');
-  const [onboarding, setOnboarding] = useState(() => !hasSeenOnboarding());
+  const [onboarding, setOnboarding] = useState(() => {
+    // только при самом первом запуске: нет сохранённых данных и обучение не показывали.
+    // Сброс данных флаг не снимает — повторное обучение только через кнопку в сайдбаре.
+    try {
+      return localStorage.getItem('prodaza-state-v1') === null && !hasSeenOnboarding();
+    } catch {
+      return false;
+    }
+  });
 
   // кнопка «Обучение» в настройках открывает модал через событие
   useEffect(() => {
@@ -85,6 +93,14 @@ function Shell(): ReactElement {
             </button>
           ))}
         </nav>
+        <button
+          className="sidebar-tut"
+          title={t.onboarding.reopen}
+          onClick={() => window.dispatchEvent(new Event('open-onboarding'))}
+        >
+          <Icon name="book" size={14} />
+          <span>{t.onboarding.reopen}</span>
+        </button>
         <div className="sidebar-foot mono">
           v1.0.4 <LangSwitch />
         </div>

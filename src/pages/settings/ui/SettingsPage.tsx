@@ -242,34 +242,8 @@ export default function SettingsPage(): ReactElement {
           {idxMsg && <div className="hint" style={{ marginTop: 10 }}>{idxMsg}</div>}
         </div>
 
-        <div className="card trade-card">
-          <div className="card-title">{t.settings.tradeTitle}</div>
-          <label className="fld">
-            <span>{t.settings.commission}</span>
-            <input
-              className="in mono"
-              type="number"
-              min={0}
-              max={50}
-              step={0.5}
-              value={Math.round(settings.commission * 1000) / 10 || ''}
-              onChange={(e) => upd({ commission: clampNum(Number(e.target.value) / 100, 0, 0.5) })}
-            />
-          </label>
-          <label className="fld">
-            <span>{t.settings.currency}</span>
-            <select
-              className="in"
-              value={settings.currency}
-              onChange={(e) => upd({ currency: e.target.value })}
-            >
-              {['₽', 'k', '$', '€', '₴', '₸', '—'].map((c) => (
-                <option key={c} value={c}>
-                  {c === '—' ? t.settings.noSign : c}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className="card capital-card">
+          <div className="card-title">{t.settings.capitalTitle}</div>
           <label className="fld">
             <span>{t.settings.startCapital}</span>
             <input
@@ -283,6 +257,20 @@ export default function SettingsPage(): ReactElement {
 
         <div className="card">
           <div className="card-title">{t.settings.lookTitle}</div>
+          <label className="fld row">
+            <span>{t.settings.currency}</span>
+            <select
+              className="in"
+              value={settings.currency}
+              onChange={(e) => upd({ currency: e.target.value })}
+            >
+              {['₽', 'k', '$', '€', '₴', '₸', '—'].map((c) => (
+                <option key={c} value={c}>
+                  {c === '—' ? t.settings.noSign : c}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="fld row">
             <span>{t.settings.theme}</span>
             <select
@@ -313,13 +301,6 @@ export default function SettingsPage(): ReactElement {
 
         <div className="card wide">
           <div className="card-title">{t.settings.aboutTitle}</div>
-          <button
-            className="btn"
-            style={{ marginBottom: 10 }}
-            onClick={() => window.dispatchEvent(new Event('open-onboarding'))}
-          >
-            <Icon name="book" size={15} /> {t.onboarding.reopen}
-          </button>
           <div className="about">
             <div className="about-logo">
               <LogoTrefoil size={64} />

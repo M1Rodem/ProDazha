@@ -2,7 +2,8 @@ import { useState, type ReactElement } from 'react';
 import './sell.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
-import { money, moneyCur, dt } from '@/shared/lib/format';
+import { money, moneyCur, dt, clampNum } from '@/shared/lib/format';
+import { curSuffix } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
@@ -101,16 +102,40 @@ export default function SellPage(): ReactElement {
             </div>
           </div>
 
-          <div className="fld">
-            <span>{t.sell.lotPrice(lotSize)}</span>
-            <input
-              className="in mono"
-              type="number"
-              min={0}
-              value={price === 0 ? '' : price}
-              onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || 0))}
-            />
-            <em className="hint">{t.sell.perUnit(money(unit), cur)}</em>
+          <div className="two-col">
+            <div className="fld">
+              <span>{t.sell.lotPrice(lotSize)}</span>
+              <input
+                className="in mono"
+                type="number"
+                min={0}
+                value={price === 0 ? '' : price}
+                onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || 0))}
+              />
+              <em className="hint">
+                {t.sell.priceHint(`${money(unit)}${cur !== '—' ? ` ${cur}` : ''}`, t.sell.pcs)}
+              </em>
+            </div>
+            <div className="fld">
+              <span>{t.sell.commissionField}</span>
+              <input
+                className="in mono"
+                type="number"
+                min={0}
+                max={50}
+                step={0.5}
+                value={Math.round(comm * 1000) / 10 || ''}
+                onChange={(e) =>
+                  dispatch({
+                    type: 'updateSettings',
+                    patch: { commission: clampNum(Number(e.target.value) / 100, 0, 0.5) },
+                  })
+                }
+              />
+              <em className="hint">
+                {t.sell.commissionHint(moneyCur(unit * comm, cur), t.sell.pcs)}
+              </em>
+            </div>
           </div>
 
           {blocked && (
