@@ -92,13 +92,14 @@ pub async fn update(app: &tauri::AppHandle) -> Result<Value, String> {
         .unwrap_or_default();
     let have_set: std::collections::HashSet<&str> = have.iter().map(|s| s.as_str()).collect();
 
-    let missing: Vec<&String> = paths
+    let missing: Vec<String> = paths
         .iter()
         .filter(|p| {
             let id = p.rsplit('/').next().unwrap_or("").trim_end_matches(".json");
             !have_set.contains(id)
         })
         .take(3000)
+        .cloned()
         .collect();
 
     let mut items: Vec<Value> = current["items"].as_array().cloned().unwrap_or_default();
