@@ -38,11 +38,22 @@ export default function SellPage(): ReactElement {
 
   const [posOpen, setPosOpen] = useState(false);
   const [posClosing, setPosClosing] = useState(false);
+  const posCloseTimer = useRef<number | null>(null);
+
+  function openPosMenu(): void {
+    if (posCloseTimer.current) {
+      window.clearTimeout(posCloseTimer.current);
+      posCloseTimer.current = null;
+    }
+    setPosClosing(false);
+    setPosOpen(true);
+  }
 
   function closePosMenu(): void {
     setPosOpen(false);
     setPosClosing(true);
-    window.setTimeout(() => setPosClosing(false), 190);
+    if (posCloseTimer.current) window.clearTimeout(posCloseTimer.current);
+    posCloseTimer.current = window.setTimeout(() => setPosClosing(false), 190);
   }
 
   function pick(idx: number): void {
@@ -69,7 +80,7 @@ export default function SellPage(): ReactElement {
 
           <label className="fld pos-fld-wrap">
             <span>{t.sell.position}</span>
-            <div className="pos-select" onClick={() => (posOpen ? closePosMenu() : setPosOpen(true))}>
+            <div className="pos-select" onClick={() => (posOpen ? closePosMenu() : openPosMenu())}>
               <span className="pos-select-label">
                 {item ? t.sell.optionStock(item.name, item.stock) : t.sell.noPositions}
               </span>

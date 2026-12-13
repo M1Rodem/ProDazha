@@ -62,6 +62,14 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     }, 180);
   }
 
+  // сдвиг рядов, расступающихся под перетаскиваемым предметом
+  function shiftFor(i: number): number {
+    if (dragIdx === null || hoverIdx === null || dragIdx === hoverIdx) return 0;
+    const H = shiftH.current;
+    if (hoverIdx > dragIdx) return i > dragIdx && i <= hoverIdx ? -H : 0;
+    return i >= hoverIdx && i < dragIdx ? H : 0;
+  }
+
   function onRowDragOver(e: DragEvent, i: number): void {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
@@ -147,7 +155,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
               style={{
                 transform:
                   dragIdx === i && dragging
-                    ? `translateY(${followY}px) scale(1.02)`
+                    ? `translateY(${followY}px) scale(0.67)`
                     : undefined,
               }}
               onDragOver={(e) => onRowDragOver(e, i)}

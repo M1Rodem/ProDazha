@@ -11,12 +11,23 @@ export default function LangSwitch(): ReactElement {
   const { lang, setLang } = useI18n();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
   function closeMenu(): void {
     setOpen(false);
     setClosing(true);
-    window.setTimeout(() => setClosing(false), 150);
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setClosing(false), 150);
+  }
+
+  function openMenu(): void {
+    if (closeTimer.current) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+    setClosing(false);
+    setOpen(true);
   }
 
   useEffect(() => {
@@ -29,7 +40,7 @@ export default function LangSwitch(): ReactElement {
 
   return (
     <div className="lang-switch" ref={boxRef}>
-      <button className="lang-btn" title="Язык интерфейса" onClick={() => (open ? closeMenu() : setOpen(true))}>
+      <button className="lang-btn" title="Язык интерфейса" onClick={() => (open ? closeMenu() : openMenu())}>
         {lang.toUpperCase()} <span className="lang-caret">▾</span>
       </button>
       {(open || closing) && (
