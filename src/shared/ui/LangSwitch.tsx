@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { toast } from '@/shared/lib/toast';
+import { useI18n, type Lang } from '@/shared/i18n';
 
-const LANGS = [
+const LANGS: Array<{ id: Lang; label: string }> = [
   { id: 'ru', label: 'RU — Русский' },
   { id: 'en', label: 'EN — English' },
-] as const;
+];
 
-type LangId = (typeof LANGS)[number]['id'];
-
-/** Переключатель языка интерфейса (футер сайдбара). Английский — заготовка. */
+/** Переключатель языка интерфейса (футер сайдбара) */
 export default function LangSwitch(): ReactElement {
-  const [lang, setLang] = useState<LangId>('ru');
+  const { lang, setLang } = useI18n();
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -21,16 +19,6 @@ export default function LangSwitch(): ReactElement {
     document.addEventListener('mousedown', onDoc);
     return () => document.removeEventListener('mousedown', onDoc);
   }, []);
-
-  function pick(id: LangId): void {
-    if (id === 'en') {
-      toast('Английский интерфейс — скоро');
-      setOpen(false);
-      return;
-    }
-    setLang(id);
-    setOpen(false);
-  }
 
   return (
     <div className="lang-switch" ref={boxRef}>
@@ -43,7 +31,10 @@ export default function LangSwitch(): ReactElement {
             <button
               key={l.id}
               className={`lang-item ${lang === l.id ? 'active' : ''}`}
-              onClick={() => pick(l.id)}
+              onClick={() => {
+                setLang(l.id);
+                setOpen(false);
+              }}
             >
               {l.label}
             </button>

@@ -4,39 +4,16 @@ import { useApp } from '@/app/providers/StateProvider';
 import { avgBuyPrice, stockEconomics } from '@/shared/lib/calc';
 import { money, moneyCur } from '@/shared/lib/format';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
+import { useI18n, getDict } from '@/shared/i18n';
 import ItemImg from '@/entities/item/ui/ItemImg';
 
-function ClickNum({ raw, children }: { raw: number; children: React.ReactNode }): ReactElement {
-  const [flash, setFlash] = useState(false);
-  return (
-    <span
-      className={`click-copy mono ${flash ? 'flash' : ''}`}
-      title="Клик — скопировать число"
-      onClick={async () => {
-        try {
-          await writeText(String(Math.round(raw)));
-          setFlash(true);
-          window.setTimeout(() => setFlash(false), 800);
-        } catch {
-          setFlash(false);
-        }
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
-export default function Stock(): ReactElement {
+export default function StockPage(): ReactElement {
   const { state, dispatch } = useApp();
+  const { t } = useI18n();
   const { items, deals, settings } = state;
   const cur = settings.currency;
   const comm = settings.commission;
-  const [onlyStocked, setOnlyStocked] = useState(true);
-
-  const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
-  const stockedCount = items.filter((i) => i.active && i.stock > 0).length;
-  const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
+  const [onlyStocked, setOnlyStocked] = useState(false);
 
   const rows = useMemo(() => {
     return items
@@ -49,39 +26,42 @@ export default function Stock(): ReactElement {
         const profit = netAll - invested;
         return { it, avg, stock, invested, netAll, profit };
       })
-      .filter((r) => (onlyStocked ? r.stock > 0 : true))
-      .sort((a, b) => b.invested - a.invested);
-  }, [items, deals, comm, onlyStocked]);
+      .filter((r) => (onlyStocked ? r.stock > 0 : true));
+  }, [items, onlyStocked, deals, comm]);
+
+  const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
+  const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
+  const stockedCount = items.filter((i) => i.active && i.stock > 0).length;
 
   return (
     <div className="page">
       <div className="card">
         <div className="card-head">
-          <div className="card-title">Склад · закупки минус продажи</div>
+          <div className="card-title">{t.stock.title}</div>
           <div className="head-controls">
             <button className="btn" onClick={() => setOnlyStocked((v) => !v)}>
-              {onlyStocked ? 'Показать все' : 'Только со складом'}
+              {onlyStocked ? t.stock.showAll : t.stock.onlyStocked}
             </button>
           </div>
         </div>
 
         <div className="stat-grid kpi">
           <div className="stat mini">
-            <div className="stat-label">Позиций со складом</div>
+            <div className="stat-label">{t.stock.positionsStocked}</div>
             <div className="stat-value small">
               {stockedCount} / {items.length}
             </div>
           </div>
           <div className="stat mini">
-            <div className="stat-label">Всего шт</div>
+            <div className="stat-label">{t.stock.totalUnits}</div>
             <div className="stat-value small">{stockedUnits}</div>
           </div>
           <div className="stat mini">
-            <div className="stat-label">Вложено</div>
+            <div className="stat-label">{t.stock.invested}</div>
             <div className="stat-value small">{moneyCur(econ.invested, cur)}</div>
           </div>
           <div className="stat mini">
-            <div className="stat-label">Ожидаемый профит</div>
+            <div className="stat-label">{t.stock.expectedProfit}</div>
             <div className="stat-value small accent">
               {moneyCur(econ.profit, cur)}
             </div>
@@ -100,22 +80,22 @@ export default function Stock(): ReactElement {
                 size={48}
                 iconData={r.it.iconData}
               />
-              <div className="pos-name" title="Имя меняется в Настройки → Все предметы">
+              <div className="pos-name" title={t.stock.renameHint}>
                 {r.it.name}
               </div>
             </div>
 
             <div className="stock-count-row">
               <span className="stock-count">
-                СКЛАД: <ClickNum raw={r.stock}><b>{r.stock}</b></ClickNum> шт
+                {t.stock.stockLabel} <ClickNum raw={r.stock}><b>{r.stock}</b></ClickNum> {t.stock.pcs}
               </span>
               <span className="stock-slash">/</span>
-              <span className="stock-avg">средняя цена: <ClickNum raw={r.avg}>{money(r.avg)}</ClickNum></span>
+              <span className="stock-avg">{t.stock.avgPrice} <ClickNum raw={r.avg}>{money(r.avg)}</ClickNum></span>
             </div>
 
             <div className="pos-inputs">
               <label className="pos-fld">
-                <span>Продажа /шт</span>
+                <span>{t.stock.sellPerUnit}</span>
                 <input
                   className="in mono"
                   type="number"
@@ -126,7 +106,7 @@ export default function Stock(): ReactElement {
                 />
               </label>
               <label className="pos-fld">
-                <span>Лот, шт</span>
+                <span>{t.stock.lotUnits}</span>
                 <input
                   className="in mono"
                   type="number"
@@ -145,19 +125,20 @@ export default function Stock(): ReactElement {
 
             <div className="stock-econ mono">
               <div className="econ-col">
-                <span className="econ-label muted">Вложено / <ClickNum raw={r.invested}>{money(r.invested)}</ClickNum></span>
+                <span className="econ-label muted">{t.stock.investedAll} <ClickNum raw={r.invested}>{money(r.invested)}</ClickNum></span>
               </div>
               <div className="econ-col">
-                <span className="econ-label muted">Чистыми за всё / <ClickNum raw={r.netAll}>{money(r.netAll)}</ClickNum></span>
+                <span className="econ-label muted">{t.stock.netAll} <ClickNum raw={r.netAll}>{money(r.netAll)}</ClickNum></span>
               </div>
             </div>
 
             <div className="stock-profit">
-              <span>Ожидаемый профит</span>
+              <span>{t.stock.expectedProfitRow}</span>
               <ClickNum raw={r.profit}>
                 <b className="mono">
                   {r.profit >= 0 ? '+' : ''}
-                  {money(r.profit)} {cur}
+                  {money(r.profit)}
+                  {cur !== '—' ? ` ${cur}` : ''}
                 </b>
               </ClickNum>
             </div>
@@ -166,11 +147,29 @@ export default function Stock(): ReactElement {
       </div>
 
       {rows.length === 0 && (
-        <div className="card empty">
-          Склад пуст. Закупи позиции на вкладке «Скупка» (кнопка «Записать закупку в склад») — они
-          появятся здесь.
-        </div>
+        <div className="card empty">{t.stock.empty}</div>
       )}
     </div>
+  );
+}
+
+function ClickNum({ raw, children }: { raw: number; children: React.ReactNode }): ReactElement {
+  const [flash, setFlash] = useState(false);
+  return (
+    <span
+      className={`click-copy mono ${flash ? 'flash' : ''}`}
+      title={getDict().buy.clickToCopy}
+      onClick={async () => {
+        try {
+          await writeText(String(Math.round(raw)));
+          setFlash(true);
+          window.setTimeout(() => setFlash(false), 800);
+        } catch {
+          setFlash(false);
+        }
+      }}
+    >
+      {children}
+    </span>
   );
 }

@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { getVersion } from '@tauri-apps/api/app';
 import { useApp } from '@/app/providers/StateProvider';
+import { useI18n } from '@/shared/i18n';
 import { loadItemsIndex, updateItemsIndex } from '@/entities/item/api/itemsIndex';
 import { clampNum, uid } from '@/shared/lib/format';
+import { toast } from '@/shared/lib/toast';
 import { writeText, readText } from '@tauri-apps/plugin-clipboard-manager';
 import { Icon } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
@@ -10,20 +12,20 @@ import ConfirmModal from '@/shared/ui/ConfirmModal';
 import ItemPicker from '@/features/items-manager/ui/ItemPicker';
 import ItemsManagerModal from '@/features/items-manager/ui/ItemsManagerModal';
 import UpdaterCard from '@/features/updater/ui/UpdaterCard';
-import { toast } from '@/shared/lib/toast';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import './settings.css';
 
 const ACCENT_NAMES: Record<string, string> = {
-  amber: 'Янтарь',
-  green: 'Радиация',
-  cyan: 'Артефакт',
-  red: 'Кровь',
-  pink: 'Изнанка',
-};
+  amber: 'accentAmber',
+  green: 'accentGreen',
+  cyan: 'accentCyan',
+  red: 'accentRed',
+  pink: 'accentPink',
+} as const;
 
 export default function SettingsPage(): ReactElement {
   const { state, dispatch, catalog, setCatalog } = useApp();
+  const { t } = useI18n();
   const { settings, items, deals } = state;
   const [idxBusy, setIdxBusy] = useState(false);
   const [idxMsg, setIdxMsg] = useState('');
@@ -44,9 +46,9 @@ export default function SettingsPage(): ReactElement {
     if (!catalog) {
       loadItemsIndex()
         .then(setCatalog)
-        .catch((e) => setIdxMsg(`Каталог недоступен: ${e}`));
+        .catch((e) => setIdxMsg(t.settings.catalogFail(String(e))));
     }
-  }, [catalog, setCatalog]);
+  }, [catalog, setCatalog, t]);
 
   function flash(text: string): void {
     toast(text);
@@ -62,9 +64,9 @@ export default function SettingsPage(): ReactElement {
     try {
       const res = await updateItemsIndex();
       setCatalog(res.index);
-      setIdxMsg(`Обновлено: +${res.added} новых, всего ${res.total}`);
+      setIdxMsg(t.settings.indexUpdated(res.added, res.total));
     } catch (e) {
-      setIdxMsg(`Ошибка обновления: ${e}`);
+      setIdxMsg(t.settings.indexFail(String(e)));
     } finally {
       setIdxBusy(false);
     }
@@ -73,9 +75,9 @@ export default function SettingsPage(): ReactElement {
   async function backup(): Promise<void> {
     try {
       await writeText(JSON.stringify(state, null, 2));
-      flash('Резервная копия в буфере обмена');
+      toast(t.settings.backupOk);
     } catch {
-      flash('Не удалось записать в буфер');
+      toast(t.settings.backupFail);
     }
   }
 
@@ -85,9 +87,9 @@ export default function SettingsPage(): ReactElement {
       const parsed = JSON.parse(raw) as typeof state;
       if (!Array.isArray(parsed.items) || !parsed.settings) throw new Error('битый формат');
       dispatch({ type: 'import', state: parsed });
-      flash('Данные восстановлены');
+      toast(t.settings.restoreOk);
     } catch (e) {
-      flash(`Ошибка восстановления: ${String(e)}`);
+      toast(t.settings.restoreFail(String(e)));
     }
   }
 
@@ -98,14 +100,14 @@ export default function SettingsPage(): ReactElement {
       {resetOpen && (
         <ConfirmModal
           open
-          title="Сбросить всё?"
-          message="Все данные будут удалены: предметы склада, прайс, журнал операций, отслеживание аукциона. Настройки вернутся к стандартным (капитал 0). Это действие нельзя отменить."
-          confirmLabel="Сбросить"
-          cancelLabel="Отмена"
+          title={t.settings.resetTitle}
+          message={t.settings.resetText}
+          confirmLabel={t.settings.resetConfirm}
+          cancelLabel={t.common.cancel}
           onConfirm={() => {
             dispatch({ type: 'reset' });
             setResetOpen(false);
-            flash('Сброшено');
+            flash(t.settings.resetToast);
           }}
           onCancel={() => setResetOpen(false)}
         />
@@ -117,18 +119,21 @@ export default function SettingsPage(): ReactElement {
         <div className="card wide">
           <div className="card-head">
             <div className="card-title">
-              Отслеживание аукциона{' '}
+              {t.settings.trackingTitle}{' '}
               <span className="muted">
-                · с ID: {items.filter((i) => i.auctionId).length} / {items.length}
-                {catalog ? ` · каталог: ${catalog.items.length}` : ''}
+                {t.settings.withId(
+                  items.filter((i) => i.auctionId).length,
+                  items.length,
+                  catalog ? ` · ${t.nav.auction}: ${catalog.items.length}` : '',
+                )}
               </span>
             </div>
             <div className="head-controls">
               <button className="btn" disabled={idxBusy} onClick={() => void refreshIndex()}>
-                <Icon name="refresh" size={15} /> {idxBusy ? 'Обновляю…' : 'Обновить каталог'}
+                <Icon name="refresh" size={15} /> {idxBusy ? t.settings.refreshing : t.settings.refreshCatalog}
               </button>
               <button className="btn" onClick={() => setPositionsOpen(true)}>
-                <Icon name="warehouse" size={15} /> Все предметы ({items.length})
+                <Icon name="warehouse" size={15} /> {t.settings.allItems(items.length)}
               </button>
             </div>
           </div>
@@ -136,7 +141,7 @@ export default function SettingsPage(): ReactElement {
           <div className="track-sections">
             <div className="track-sec">
               <div className="track-sec-title">
-                <Icon name="search" size={14} /> Из каталога — найти и добавить с иконкой и ID
+                <Icon name="search" size={14} /> {t.settings.catalogSection}
               </div>
               <ItemPicker
                 taken={taken}
@@ -157,28 +162,28 @@ export default function SettingsPage(): ReactElement {
                       iconData: null,
                     },
                   });
-                  toast(`«${entry.n}» добавлен в склад и на аукцион`);
+                  toast(t.settings.addedToast(entry.n));
                 }}
               />
-              <em className="hint">Выбранный предмет появится в Складе и на вкладке Аукцион.</em>
+              <em className="hint">{t.settings.catalogHint}</em>
             </div>
 
             <div className="track-divider" />
 
             <div className="track-sec">
               <div className="track-sec-title">
-                <Icon name="plus" size={14} /> Вручную — ID не обязателен
+                <Icon name="plus" size={14} /> {t.settings.manualSection}
               </div>
               <div className="manual-col">
                 <input
                   className="in"
-                  placeholder="Название предмета"
+                  placeholder={t.settings.itemNamePh}
                   value={manualName}
                   onChange={(e) => setManualName(e.target.value)}
                 />
                 <input
                   className="in mono"
-                  placeholder="ID, если есть (для живых цен)"
+                  placeholder={t.settings.itemIdPh}
                   value={manualId}
                   onChange={(e) => setManualId(e.target.value.trim())}
                 />
@@ -213,16 +218,13 @@ export default function SettingsPage(): ReactElement {
                     });
                     setManualId('');
                     setManualName('');
-                    toast('Предмет добавлен в склад');
+                    toast(t.settings.manualAddedToast);
                   }}
                 >
-                  <Icon name="plus" size={15} /> Добавить предмет
+                  <Icon name="plus" size={15} /> {t.settings.addItem}
                 </button>
               </div>
-              <em className="hint">
-                Без ID — предмет только в Складе. Впишешь ID позже в «Все предметы» — подключится
-                аукцион и иконка.
-              </em>
+              <em className="hint">{t.settings.manualHint}</em>
             </div>
           </div>
 
@@ -230,9 +232,9 @@ export default function SettingsPage(): ReactElement {
         </div>
 
         <div className="card trade-card">
-          <div className="card-title">Торговля</div>
+          <div className="card-title">{t.settings.tradeTitle}</div>
           <label className="fld">
-            <span>Комиссия аукциона, %</span>
+            <span>{t.settings.commission}</span>
             <input
               className="in mono"
               type="number"
@@ -244,7 +246,7 @@ export default function SettingsPage(): ReactElement {
             />
           </label>
           <label className="fld">
-            <span>Валюта</span>
+            <span>{t.settings.currency}</span>
             <select
               className="in"
               value={settings.currency}
@@ -252,13 +254,13 @@ export default function SettingsPage(): ReactElement {
             >
               {['₽', 'k', '$', '€', '₴', '₸', '—'].map((c) => (
                 <option key={c} value={c}>
-                  {c === '—' ? 'без знака' : c}
+                  {c === '—' ? t.settings.noSign : c}
                 </option>
               ))}
             </select>
           </label>
           <label className="fld">
-            <span>Стартовый капитал</span>
+            <span>{t.settings.startCapital}</span>
             <input
               className="in mono"
               type="number"
@@ -269,28 +271,28 @@ export default function SettingsPage(): ReactElement {
         </div>
 
         <div className="card">
-          <div className="card-title">Внешний вид</div>
+          <div className="card-title">{t.settings.lookTitle}</div>
           <label className="fld row">
-            <span>Тема</span>
+            <span>{t.settings.theme}</span>
             <select
               className="in"
               value={settings.theme}
               onChange={(e) => upd({ theme: e.target.value as typeof settings.theme })}
             >
-              <option value="dark">Тёмная («Зона»)</option>
-              <option value="emission">Выброс</option>
-              <option value="snow">Снежная буря</option>
-              <option value="light">Светлая</option>
+              <option value="dark">{t.settings.themeDark}</option>
+              <option value="emission">{t.settings.themeEmission}</option>
+              <option value="snow">{t.settings.themeSnow}</option>
+              <option value="light">{t.settings.themeLight}</option>
             </select>
           </label>
           <div className="fld row">
-            <span>Акцент</span>
+            <span>{t.settings.accent}</span>
             <div className="swatches">
               {(['amber', 'green', 'cyan', 'red', 'pink'] as const).map((a) => (
                 <button
                   key={a}
                   className={`swatch sw-${a} ${settings.accent === a ? 'active' : ''}`}
-                  data-name={ACCENT_NAMES[a]}
+                  data-name={t.settings[ACCENT_NAMES[a] as keyof typeof t.settings] as string}
                   onClick={() => upd({ accent: a })}
                 />
               ))}
@@ -299,7 +301,7 @@ export default function SettingsPage(): ReactElement {
         </div>
 
         <div className="card wide">
-          <div className="card-title">О приложении</div>
+          <div className="card-title">{t.settings.aboutTitle}</div>
           <div className="about">
             <div className="about-logo">
               <LogoTrefoil size={64} />
@@ -308,19 +310,19 @@ export default function SettingsPage(): ReactElement {
               <div className="about-name">
                 ProDazha <span className="chip tone-ok">v{appVersion}</span>
               </div>
-              <div className="muted">Торговый терминал для трейдеров STALZONE</div>
+              <div className="muted">{t.settings.aboutTagline}</div>
               <div className="about-grid">
                 <div>
-                  <span className="muted">Движок:</span> Tauri 2 + React 19
+                  <span className="muted">{t.settings.engine}</span> Tauri 2 + React 19
                 </div>
                 <div>
-                  <span className="muted">Данные рынка:</span> торговая платформа STALZONE
+                  <span className="muted">{t.settings.marketData}</span> STALZONE
                 </div>
                 <div>
-                  <span className="muted">Каталог предметов:</span> EXBO-Studio/stalzone-database
+                  <span className="muted">{t.settings.catalogSource}</span> EXBO-Studio/stalzone-database
                 </div>
                 <div>
-                  <span className="muted">Хранение:</span> локально, на твоём ПК
+                  <span className="muted">{t.settings.storage}</span> {t.settings.storageValue}
                 </div>
                 <div>
                   <span className="muted">GitHub:</span>{' '}
@@ -343,21 +345,20 @@ export default function SettingsPage(): ReactElement {
         </div>
 
         <div className="card wide">
-          <div className="card-title">Данные</div>
+          <div className="card-title">{t.settings.dataTitle}</div>
           <div className="btn-row">
             <button className="btn" onClick={() => void backup()}>
-              <Icon name="copy" size={15} /> Копия в буфер
+              <Icon name="copy" size={15} /> {t.settings.backup}
             </button>
             <button className="btn" onClick={() => void restore()}>
-              <Icon name="save" size={15} /> Восстановить из буфера
+              <Icon name="save" size={15} /> {t.settings.restore}
             </button>
             <button className="btn btn-danger-ghost" onClick={() => setResetOpen(true)}>
-              <Icon name="trash" size={15} /> Сброс
+              <Icon name="trash" size={15} /> {t.settings.reset}
             </button>
           </div>
           <div className="hint muted" style={{ marginTop: 8 }}>
-            Сейчас: {items.length} предметов ({items.filter((i) => i.auctionId).length} с ID),{' '}
-            {deals.length} операций. Данные хранятся локально.
+            {t.settings.dataHint(items.length, items.filter((i) => i.auctionId).length, deals.length)}
           </div>
         </div>
       </div>

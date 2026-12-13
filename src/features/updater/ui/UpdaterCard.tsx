@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { getVersion } from '@tauri-apps/api/app';
 import { invoke } from '@tauri-apps/api/core';
 import { dismiss, toast } from '@/shared/lib/toast';
+import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
 import './updater.css';
 
@@ -16,6 +17,7 @@ interface UpdInfo {
 /** Карточка обновлений: проверка релизов GitHub, скачивание и авто-установка.
  *  Статусы — тостами; тосты стадий висят, пока длится процесс. */
 export default function UpdaterCard(): ReactElement {
+  const { t } = useI18n();
   const [appVersion, setAppVersion] = useState('');
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<UpdStage>('');
@@ -55,11 +57,11 @@ export default function UpdaterCard(): ReactElement {
       if (res.update_available && res.download_url) {
         setInfo({ latest: res.latest, notes: res.notes, download_url: res.download_url });
         setAvailable(true);
-        toast(`Доступна новая версия: v${res.latest}`);
+        toast(t.updater.available(res.latest));
       } else if (res.update_available && !res.download_url) {
-        toast(`Релиз v${res.latest} есть, но файл установщика не найден`);
+        toast(t.updater.noAsset(res.latest));
       } else {
-        toast(`У тебя последняя версия — v${appVersion}`);
+        toast(t.updater.upToDate(appVersion));
       }
     } catch (e) {
       toast(String(e));
@@ -71,11 +73,11 @@ export default function UpdaterCard(): ReactElement {
   async function installUpdate(): Promise<void> {
     if (!info?.download_url) return;
     setStage('download');
-    stageToast('Скачиваю обновление — не закрывайте окно…');
+    stageToast(t.updater.downloadingToast);
     try {
       await invoke('updater_install', { url: info.download_url, token: '' });
       setStage('install');
-      stageToast('Устанавливаю обновление — приложение закроется и запустится само');
+      stageToast(t.updater.installingToast);
     } catch (e) {
       setStage('');
       clearStageToast();
@@ -86,23 +88,21 @@ export default function UpdaterCard(): ReactElement {
   return (
     <div className="updater">
       <div className="updater-head">
-        <div className="card-title" style={{ marginBottom: 0 }}>Обновления</div>
+        <div className="card-title" style={{ marginBottom: 0 }}>{t.updater.title}</div>
         <button className="btn" disabled={busy || stage !== ''} onClick={() => void checkUpdate()}>
-          <Icon name="refresh" size={15} /> {busy ? 'Проверяю…' : 'Проверить обновления'}
+          <Icon name="refresh" size={15} /> {busy ? t.updater.checking : t.updater.check}
         </button>
       </div>
 
       {available && info && (
         <div className="note ok-note upd-available">
-          <div>
-            Доступна новая версия: <b>v{info.latest}</b> (сейчас v{appVersion})
-          </div>
+          <div>{t.updater.availableNow(info.latest)}</div>
           <button className="btn btn-accent" disabled={stage !== ''} onClick={() => void installUpdate()}>
             {stage === 'download'
-              ? 'Скачиваю…'
+              ? t.updater.downloading
               : stage === 'install'
-                ? 'Устанавливаю…'
-                : 'Установить обновление'}
+                ? t.updater.installing
+                : t.updater.install}
           </button>
         </div>
       )}

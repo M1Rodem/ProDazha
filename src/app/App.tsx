@@ -1,10 +1,10 @@
 import { useState, useEffect, type ReactNode, type ReactElement } from 'react';
 import { StateProvider } from './providers/StateProvider';
+import { I18nProvider, useI18n } from '@/shared/i18n';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import Toasts from '@/shared/ui/Toasts';
 import LangSwitch from '@/shared/ui/LangSwitch';
-import { getDict } from '@/shared/i18n';
 import DashboardPage from '@/pages/dashboard/ui/DashboardPage';
 import BuyPage from '@/pages/buy/ui/BuyPage';
 import StockPage from '@/pages/stock/ui/StockPage';
@@ -22,22 +22,21 @@ interface Tab {
   node: (go: (tab: string) => void) => ReactNode;
 }
 
-// словарь читается при старте сессии; смена языка на лету придёт вместе с переключателем
-const t = getDict();
-
-const TABS: Tab[] = [
-  { id: 'dash', title: t.nav.dashboard, sub: t.nav.dashboardSub, icon: 'dash', node: () => <DashboardPage /> },
-  { id: 'buy', title: t.nav.buy, sub: t.nav.buySub, icon: 'cart', node: () => <BuyPage /> },
-  { id: 'stock', title: t.nav.stock, sub: t.nav.stockSub, icon: 'warehouse', node: () => <StockPage /> },
-  { id: 'sell', title: t.nav.sell, sub: t.nav.sellSub, icon: 'trend', node: () => <SellPage /> },
-  { id: 'auction', title: t.nav.auction, sub: t.nav.auctionSub, icon: 'globe', node: (go) => <AuctionPage go={go} /> },
-  { id: 'journal', title: t.nav.journal, sub: t.nav.journalSub, icon: 'book', node: () => <JournalPage /> },
-  { id: 'ads', title: t.nav.ads, sub: t.nav.adsSub, icon: 'ads', node: () => <AdsPage /> },
-  { id: 'settings', title: t.nav.settings, sub: t.nav.settingsSub, icon: 'gear', node: () => <SettingsPage /> },
-];
-
 function Shell(): ReactElement {
+  const { t } = useI18n();
   const [active, setActive] = useState('dash');
+
+  const TABS: Tab[] = [
+    { id: 'dash', title: t.nav.dashboard, sub: t.nav.dashboardSub, icon: 'dash', node: () => <DashboardPage /> },
+    { id: 'buy', title: t.nav.buy, sub: t.nav.buySub, icon: 'cart', node: () => <BuyPage /> },
+    { id: 'stock', title: t.nav.stock, sub: t.nav.stockSub, icon: 'warehouse', node: () => <StockPage /> },
+    { id: 'sell', title: t.nav.sell, sub: t.nav.sellSub, icon: 'trend', node: () => <SellPage /> },
+    { id: 'auction', title: t.nav.auction, sub: t.nav.auctionSub, icon: 'globe', node: (go) => <AuctionPage go={go} /> },
+    { id: 'journal', title: t.nav.journal, sub: t.nav.journalSub, icon: 'book', node: () => <JournalPage /> },
+    { id: 'ads', title: t.nav.ads, sub: t.nav.adsSub, icon: 'ads', node: () => <AdsPage /> },
+    { id: 'settings', title: t.nav.settings, sub: t.nav.settingsSub, icon: 'gear', node: () => <SettingsPage /> },
+  ];
+
   const tab = TABS.find((x) => x.id === active) ?? TABS[0];
 
   // колесо мыши не должно менять число в number-инпутах
@@ -99,7 +98,9 @@ function Shell(): ReactElement {
 export default function App(): ReactElement {
   return (
     <StateProvider>
-      <Shell />
+      <I18nProvider>
+        <Shell />
+      </I18nProvider>
     </StateProvider>
   );
 }

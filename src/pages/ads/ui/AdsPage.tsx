@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import './ads.css';
 import { useApp } from '@/app/providers/StateProvider';
+import { useI18n } from '@/shared/i18n';
 import { netPerUnit } from '@/shared/lib/calc';
 import { dot, money, roundForAds, curSuffix } from '@/shared/lib/format';
 import type { AdsRound, AdsSource } from '@/entities/settings/model/types';
@@ -11,6 +12,7 @@ export default function Ads(): ReactElement {
   const { state, dispatch } = useApp();
   const { items, settings } = state;
   const cur = settings.currency;
+  const { t } = useI18n();
   const comm = settings.commission;
   const [copied, setCopied] = useState('');
   const [mode, setMode] = useState<'line' | 'perItem'>('line');
@@ -84,7 +86,7 @@ export default function Ads(): ReactElement {
           </div>
           {mode === 'line' ? (
             <button className="btn btn-accent" onClick={() => void copy(lineAd, '__line')}>
-              <Icon name="copy" size={15} /> {copied === '__line' ? 'Скопировано ' : 'Копировать строку'}
+              <Icon name="copy" size={15} /> {copied === '__line' ? ' ' : 'Копировать строку'}
             </button>
           ) : (
             <button
@@ -118,11 +120,11 @@ export default function Ads(): ReactElement {
                 >
                   <option value="buy">Закупка (СКУПАЮ)</option>
                   <option value="sell">Продажа (ПРОДАЮ)</option>
-                  <option value="net">Чистыми после комиссии</option>
+                  <option value="net">{t.ads.sourceNet}</option>
                 </select>
               </label>
               <label className="fld">
-                <span>Округление</span>
+                <span>{t.ads.rounding}</span>
                 <select
                   className="in"
                   value={settings.adsRound}
@@ -131,12 +133,12 @@ export default function Ads(): ReactElement {
                   }
                 >
                   <option value="thousand">До тысяч (16.000)</option>
-                  <option value="hundred">До сотен (16.500)</option>
-                  <option value="exact">Точно (16.500)</option>
+                  <option value="hundred">{t.ads.roundHundred}</option>
+                  <option value="exact">{t.ads.roundExact}</option>
                 </select>
               </label>
               <label className="fld">
-                <span>Повторов строки</span>
+                <span>{t.ads.repeats}</span>
                 <input
                   className="in mono"
                   type="number"
@@ -173,9 +175,10 @@ export default function Ads(): ReactElement {
               />
             </label>
             <div className="placeholders muted">
-              Плейсхолдеры: <code>{'{name}'}</code> имя, <code>{'{buy}'}</code> закупка,{' '}
-              <code>{'{sell}'}</code> продажа, <code>{'{lot}'}</code> лот, <code>{'{net}'}</code>{' '}
-              чистыми/шт, <code>{'{cur}'}</code> валюта
+              {t.ads.phLabel} <code>{'{name}'}</code> {t.ads.phName}, <code>{'{buy}'}</code>{' '}
+              {t.ads.phBuy}, <code>{'{sell}'}</code> {t.ads.phSell}, <code>{'{lot}'}</code>{' '}
+              {t.ads.phLot}, <code>{'{net}'}</code> {t.ads.phNet}, <code>{'{cur}'}</code>{' '}
+              {t.ads.phCur}
             </div>
             <div className="ads-grid">
               {rendered.map((r) => (

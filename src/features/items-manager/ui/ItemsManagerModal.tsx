@@ -1,5 +1,6 @@
 import { useRef, type ChangeEvent, type ReactElement } from 'react';
 import { useApp } from '@/app/providers/StateProvider';
+import { useI18n } from '@/shared/i18n';
 import { fileToIconData } from '../lib/file-to-icon';
 import { money } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
@@ -15,6 +16,7 @@ interface Props {
 /** Модалка «Все предметы»: переименование, ID, чекбокс активности, своя иконка */
 export default function ItemsManagerModal({ open, onClose }: Props): ReactElement {
   const { state, dispatch } = useApp();
+  const { t } = useI18n();
   const { items } = state;
 
   const iconInputRef = useRef<HTMLInputElement>(null);
@@ -33,9 +35,9 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     try {
       const data = await fileToIconData(file);
       dispatch({ type: 'updateItem', id, patch: { iconData: data } });
-      toast('Иконка обновлена');
+      toast(t.itemsManager.iconUpdatedToast);
     } catch (err) {
-      toast(`Ошибка: ${String(err)}`);
+      toast(t.itemsManager.iconFail(String(err)));
     }
   }
 
@@ -53,13 +55,13 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
         />
         <div className="card-head">
           <div className="card-title">
-            Все предметы{' '}
+            {t.itemsManager.title}{' '}
             <span className="muted">
-              · {items.length} · активных {items.filter((i) => i.active).length} · с ID{' '}
-              {items.filter((i) => i.auctionId).length}
+              · {items.length} · {t.itemsManager.active(items.filter((i) => i.active).length)} ·{' '}
+              {t.itemsManager.withId(items.filter((i) => i.auctionId).length)}
             </span>
           </div>
-          <button className="icon-btn" title="Закрыть" onClick={onClose}>
+          <button className="icon-btn" title={t.itemsManager.close} onClick={onClose}>
             <Icon name="close" size={14} />
           </button>
         </div>
@@ -70,7 +72,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
                 type="checkbox"
                 className="act-check"
                 checked={it.active}
-                title="Активен — предмет виден на Складе, Скупке, Продаже, Аукционе и в объявлениях"
+                title={t.itemsManager.activeHint}
                 onChange={() =>
                   dispatch({ type: 'updateItem', id: it.id, patch: { active: !it.active } })
                 }
@@ -86,7 +88,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
                 <div className="modal-icon-btns">
                   <button
                     className="icon-btn"
-                    title="Загрузить свою иконку (PNG)"
+                    title={t.itemsManager.uploadIcon}
                     onClick={() => pickIcon(it.id)}
                   >
                     <Icon name="image" size={14} />
@@ -94,7 +96,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
                   {it.iconData && (
                     <button
                       className="icon-btn"
-                      title="Убрать свою иконку"
+                      title={t.itemsManager.removeIcon}
                       onClick={() =>
                         dispatch({ type: 'updateItem', id: it.id, patch: { iconData: null } })
                       }
@@ -114,7 +116,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
                 />
                 <input
                   className="in mono id-in"
-                  placeholder="ID аукциона — нет, если цены вручную"
+                  placeholder={t.itemsManager.idPh}
                   value={it.auctionId}
                   onChange={(e) =>
                     dispatch({
@@ -127,25 +129,29 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
               </div>
               <div className="modal-meta mono">
                 <div>
-                  склад <b>{it.stock}</b> шт
+                  {t.itemsManager.stock} <b>{it.stock}</b> {t.itemsManager.pcs}
                 </div>
-                <div className="muted">закуп {money(it.buy)}</div>
-                <div className="muted">прод {money(it.sell)}</div>
+                <div className="muted">
+                  {t.itemsManager.buy} {money(it.buy)}
+                </div>
+                <div className="muted">
+                  {t.itemsManager.sell} {money(it.sell)}
+                </div>
               </div>
               <button
                 className="icon-btn"
-                title="Удалить предмет"
+                title={t.itemsManager.deleteItem}
                 onClick={() => dispatch({ type: 'removeItem', id: it.id })}
               >
                 <Icon name="trash" size={16} />
               </button>
             </div>
           ))}
-          {items.length === 0 && <div className="empty">Предметов нет.</div>}
+          {items.length === 0 && <div className="empty">{t.itemsManager.none}</div>}
         </div>
         <div className="btn-row" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
           <button className="btn btn-accent" onClick={onClose}>
-            Готово
+            {t.common.done}
           </button>
         </div>
       </div>

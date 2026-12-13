@@ -1,5 +1,4 @@
 import { serverGet } from '@/shared/lib/server';
-
 export interface Lot {
   itemId: string;
   amount: number;

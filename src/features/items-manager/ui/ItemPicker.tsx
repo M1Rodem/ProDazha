@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { useApp } from '@/app/providers/StateProvider';
+import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
 import type { CatalogEntry } from '@/entities/item/model/types';
 
@@ -12,6 +13,7 @@ interface Props {
 /** Поиск предмета по названию в каталоге stalzone-database */
 export default function ItemPicker({ onPick, taken }: Props): ReactElement {
   const { catalog } = useApp();
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(0);
@@ -59,7 +61,7 @@ export default function ItemPicker({ onPick, taken }: Props): ReactElement {
       <div className="picker-row">
         <input
           className="in picker-input"
-          placeholder="Начни печатать название предмета…"
+          placeholder={t.itemsManager.searchPh}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -77,7 +79,7 @@ export default function ItemPicker({ onPick, taken }: Props): ReactElement {
       </div>
       {open && query.trim() && (
         <div className="picker-list">
-          {results.length === 0 && <div className="picker-empty">Ничего не найдено в каталоге</div>}
+          {results.length === 0 && <div className="picker-empty">{t.itemsManager.noResults}</div>}
           {results.map((x, i) => (
             <button
               key={x.i}

@@ -5,6 +5,7 @@ import { capitalOf, stockEconomics } from '@/shared/lib/calc';
 import { money, moneyCur, clampNum, dt } from '@/shared/lib/format';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { toast } from '@/shared/lib/toast';
+import { useI18n, getDict } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
 
@@ -24,8 +25,9 @@ function loadRows(): Record<string, RowState> {
   }
 }
 
-export default function BuyNow(): ReactElement {
+export default function BuyPage(): ReactElement {
   const { state, dispatch } = useApp();
+  const { t } = useI18n();
   const { items, deals, settings } = state;
   const cur = settings.currency;
   const comm = settings.commission;
@@ -64,9 +66,9 @@ export default function BuyNow(): ReactElement {
   async function copyTotal(): Promise<void> {
     try {
       await writeText(String(Math.round(total)));
-      toast('Итог скопирован — вставь продавцу в чат');
+      toast(t.toasts.copiedTotal);
     } catch {
-      toast('Не удалось скопировать итог');
+      toast(t.toasts.copyFail);
     }
   }
 
@@ -85,7 +87,7 @@ export default function BuyNow(): ReactElement {
         dispatch({ type: 'updateItem', id: it.id, patch: { buy: r.price } });
       }
     }
-    toast(`Закупка записана: склад и капитал обновлены (${filled} поз.)`);
+    toast(t.buy.recorded(filled));
     clearQty();
   }
 
@@ -93,9 +95,9 @@ export default function BuyNow(): ReactElement {
     <div className="page buy-page">
       <div className="card">
         <div className="card-head">
-          <div className="card-title">Скупка · введи цены и кол-во</div>
+          <div className="card-title">{t.buy.title}</div>
           <button className="btn" onClick={clearQty}>
-            <Icon name="trash" size={14} /> Сбросить кол-во
+            <Icon name="trash" size={14} /> {t.buy.resetQty}
           </button>
         </div>
 
@@ -103,10 +105,10 @@ export default function BuyNow(): ReactElement {
           <table className="tbl buy-tbl">
             <thead>
               <tr>
-                <th>Предмет</th>
-                <th>Цена закупки /шт</th>
-                <th>Кол-во, шт</th>
-                <th>Сумма</th>
+                <th>{t.buy.thItem}</th>
+                <th>{t.buy.thPrice}</th>
+                <th>{t.buy.thQty}</th>
+                <th>{t.buy.thSum}</th>
               </tr>
             </thead>
             <tbody>
@@ -124,8 +126,7 @@ export default function BuyNow(): ReactElement {
                       <div className="buy-cell-text">
                         <div className="buy-name">{it.name}</div>
                         <div className="hint mono">
-                          продаёшь по {money(it.sell)} · прибыль {unitProfit >= 0 ? '+' : ''}
-                          {money(unitProfit)}/шт
+                          {t.buy.hint(money(it.sell), '·', `${unitProfit >= 0 ? '+' : ''}${money(unitProfit)}`)}
                         </div>
                       </div>
                     </div>
@@ -165,14 +166,14 @@ export default function BuyNow(): ReactElement {
         </div>
 
         <div className="total-hero">
-          <span className="total-label">К оплате продавцу:</span>
+          <span className="total-label">{t.buy.payTo}</span>
           <ClickNum raw={total}>
             <span className="total-num mono">{money(total)}</span>
           </ClickNum>
           <span className="total-cur">{cur !== '—' ? cur : ''}</span>
-          {filled > 0 && <span className="hint">· {filled} поз.</span>}
+          {filled > 0 && <span className="hint">{t.buy.positions(filled)}</span>}
           <button className="btn btn-accent" disabled={total <= 0} onClick={() => void copyTotal()}>
-            <Icon name="copy" size={16} /> Копировать итог
+            <Icon name="copy" size={16} /> {t.buy.copyTotal}
           </button>
         </div>
       </div>
@@ -182,27 +183,26 @@ export default function BuyNow(): ReactElement {
           className="btn btn-accent wide-btn"
           disabled={filled === 0}
           onClick={recordBatch}
-          title="Обновит склад, капитал и среднюю закупку по каждой позиции"
+          title={t.buy.recordTitle}
         >
-          <Icon name="save" size={15} /> Записать закупку в склад ({filled})
+          <Icon name="save" size={15} /> {t.buy.record(filled)}
         </button>
         <div className="hint muted" style={{ marginTop: 8 }}>
-          По желанию: зафиксирует закупку — склад, капитал и средняя цена обновятся. Цены введённые
-          здесь запомнятся как цены прайса.
+          {t.buy.recordHint}
         </div>
       </div>
 
       <div className="stat-grid ops-strip">
         <div className="stat mini">
-          <div className="stat-label">Капитал сейчас</div>
+          <div className="stat-label">{t.buy.capitalNow}</div>
           <div className="stat-value small accent">{moneyCur(capital, cur)}</div>
         </div>
         <div className="stat mini">
-          <div className="stat-label">Вложено в склад</div>
+          <div className="stat-label">{t.buy.invested}</div>
           <div className="stat-value small">{moneyCur(econ.invested, cur)}</div>
         </div>
         <div className="stat mini">
-          <div className="stat-label">Ожидаемый профит склада</div>
+          <div className="stat-label">{t.buy.stockProfit}</div>
           <div className="stat-value small accent">
             {moneyCur(econ.profit, cur)}
           </div>
@@ -210,19 +210,20 @@ export default function BuyNow(): ReactElement {
       </div>
 
       <div className="card">
-        <div className="card-title">Последние покупки</div>        {buys.length === 0 ? (
-          <div className="empty">Покупок пока нет.</div>
+        <div className="card-title">{t.buy.recentTitle}</div>
+        {buys.length === 0 ? (
+          <div className="empty">{t.buy.recentEmpty}</div>
         ) : (
           <>
             <div className="tbl-wrap scroll-y">
               <table className="tbl zebra">
                 <thead>
                   <tr>
-                    <th>Дата</th>
-                    <th>Предмет</th>
-                    <th>Кол-во</th>
-                    <th>Цена/шт</th>
-                    <th>Сумма</th>
+                    <th>{t.buy.thDate}</th>
+                    <th>{t.buy.thItemCol}</th>
+                    <th>{t.buy.thQtyCol}</th>
+                    <th>{t.buy.thPriceCol}</th>
+                    <th>{t.buy.thSumCol}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -230,7 +231,9 @@ export default function BuyNow(): ReactElement {
                     <tr key={d.id}>
                       <td className="muted">{dt(d.ts)}</td>
                       <td>{d.itemName}</td>
-                      <td className="mono num">{d.qty} шт</td>
+                      <td className="mono num">
+                        {d.qty} {t.buy.pcs}
+                      </td>
                       <td className="mono num">{moneyCur(d.price, cur)}</td>
                       <td className="mono num">{moneyCur(d.paid, cur)}</td>
                     </tr>
@@ -250,7 +253,7 @@ function ClickNum({ raw, children }: { raw: number; children: React.ReactNode })
   return (
     <span
       className={`click-copy mono ${flash ? 'flash' : ''}`}
-      title="Клик — скопировать число"
+      title={getDict().buy.clickToCopy}
       onClick={async () => {
         try {
           await writeText(String(Math.round(raw)));

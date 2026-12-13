@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import './auction.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { fetchHistory, fetchLots, type HistoryResp, type LotsResp } from '@/entities/auction/api';
-import { money, timeLeft, moneyCur } from '@/shared/lib/format';
+import { money, moneyCur, timeLeft } from '@/shared/lib/format';
+import { useI18n } from '@/shared/i18n';
 import PriceChart from '@/shared/ui/charts/PriceChart';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import { Icon } from '@/shared/ui/Icon';
@@ -14,8 +15,9 @@ interface AuctionData {
 
 const REGIONS = ['RU', 'EU', 'NA', 'SEA'];
 
-export default function Auction({ go }: { go: (tab: string) => void }): ReactElement {
+export default function AuctionPage({ go }: { go: (tab: string) => void }): ReactElement {
   const isDev = import.meta.env.DEV;
+  const { t } = useI18n();
 
   const { state, dispatch } = useApp();
   const { items, settings } = state;
@@ -87,8 +89,8 @@ export default function Auction({ go }: { go: (tab: string) => void }): ReactEle
         <div className="card">
           <div className="empty-state">
             <Icon name="globe" size={40} />
-            <div className="empty-state-title">Скоро</div>
-            <div className="muted">Этот раздел появится в приложении позже.</div>
+            <div className="empty-state-title">{t.auction.soon}</div>
+            <div className="muted">{t.auction.soonText}</div>
           </div>
         </div>
       </div>
@@ -99,7 +101,7 @@ export default function Auction({ go }: { go: (tab: string) => void }): ReactEle
     <div className="page">
       <div className="card">
         <div className="card-head">
-          <div className="card-title">Аукцион</div>
+          <div className="card-title">{t.auction.title}</div>
           <div className="head-controls">
             <select
               className="in"
@@ -117,7 +119,7 @@ export default function Auction({ go }: { go: (tab: string) => void }): ReactEle
               disabled={loading || !current?.auctionId}
               onClick={() => void load(current.auctionId)}
             >
-              <Icon name="refresh" size={15} /> Обновить
+              <Icon name="refresh" size={15} /> {t.auction.refresh}
             </button>
             {minBuyout != null && (
               <button
@@ -154,11 +156,11 @@ export default function Auction({ go }: { go: (tab: string) => void }): ReactEle
           <div className="note warn-note">
             <Icon name="warn" size={16} />
             <span>
-              Ни у одной позиции нет ID аукциона.{' '}
-              <button className="linkbtn" onClick={() => go('settings')}>
-                Добавить предметы в настройках
-              </button>{' '}
-              — поиском по названию (ID подставится сам) или вручную.
+              {t.auction.noId(
+                <button className="linkbtn" onClick={() => go('settings')}>
+                  {t.auction.noIdLink}
+                </button>,
+              )}
             </span>
           </div>
         )}
@@ -170,56 +172,54 @@ export default function Auction({ go }: { go: (tab: string) => void }): ReactEle
           </div>
         )}
 
-        {loading && <div className="loading">Загружаю данные аукциона…</div>}
+        {loading && <div className="loading">{t.auction.loading}</div>}
 
         {!loading && current && !error && (
           <>
             <div className="stat-grid auction-stats">
               <div className="stat">
-                <div className="stat-label">Мин. выкуп на аукционе</div>
+                <div className="stat-label">{t.auction.minBuyout}</div>
                 <div className="stat-value accent">
                   {minBuyout != null ? moneyCur(minBuyout, settings.currency) : '-'}
                 </div>
               </div>
               <div className="stat">
-                <div className="stat-label">Последняя цена из истории</div>
+                <div className="stat-label">{t.auction.lastPrice}</div>
                 <div className="stat-value">
                   {prices.length ? moneyCur(prices[0], settings.currency) : '-'}
                 </div>
               </div>
               <div className="stat">
-                <div className="stat-label">Лотов сейчас</div>
+                <div className="stat-label">{t.auction.lotsNow}</div>
                 <div className="stat-value">{data.lots?.total ?? '—'}</div>
               </div>
               <div className="stat">
-                <div className="stat-label">Обновлено</div>
+                <div className="stat-label">{t.auction.updated}</div>
                 <div className="stat-value small">
                   {updatedAt ? new Date(updatedAt).toLocaleTimeString('ru-RU') : '—'}
                 </div>
-                <div className="stat-sub">
-                  авто: {settings.autoRefreshSec > 0 ? `каждые ${settings.autoRefreshSec} с` : 'выкл'}
-                </div>
+                <div className="stat-sub">{t.auction.auto(settings.autoRefreshSec)}</div>
               </div>
             </div>
 
             <div className="card-title" style={{ marginTop: 14 }}>
-              История цен · наведи на точку
+              {t.auction.historyTitle}
             </div>
             <PriceChart points={data.history?.prices ?? []} currency={settings.currency} />
 
             <div className="card-title" style={{ marginTop: 14 }}>
-              Активные лоты
+              {t.auction.lotsTitle}
             </div>
             {data.lots?.lots.length ? (
               <div className="tbl-wrap">
                 <table className="tbl">
                   <thead>
                     <tr>
-                      <th>Кол-во</th>
-                      <th>Старт</th>
-                      <th>Выкуп</th>
-                      <th>Поставлен</th>
-                      <th>Закончится</th>
+                      <th>{t.auction.thQty}</th>
+                      <th>{t.auction.thStart}</th>
+                      <th>{t.auction.thBuyout}</th>
+                      <th>{t.auction.thPlaced}</th>
+                      <th>{t.auction.thEnds}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -243,7 +243,7 @@ export default function Auction({ go }: { go: (tab: string) => void }): ReactEle
                 </table>
               </div>
             ) : (
-              <div className="empty">Лотов нет.</div>
+              <div className="empty">{t.auction.noLots}</div>
             )}
           </>
         )}

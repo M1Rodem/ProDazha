@@ -18,7 +18,7 @@ interface Props {
   /** подпись значения в тултипе */
   valueLabel?: string;
   /** опорная линия (например, стартовый капитал) */
-  baseline?: { value: number; label: string };
+  baseline?: { value: number; label?: string };
 }
 
 /** Интерактивная кривая: наведение на точку показывает детали */
@@ -178,7 +178,12 @@ export default function LineChart({
       )}
 
       <div className="chart-axis mono muted">
-        {baseline && <span>{baseline.label}: {money(baseline.value)}</span>}
+        {baseline && (
+          <span>
+            {baseline.label ? `${baseline.label}: ` : ''}
+            {money(baseline.value)}
+          </span>
+        )}
         <span>мин {money(data.min)}</span>
         <span>макс {money(data.max)}</span>
       </div>

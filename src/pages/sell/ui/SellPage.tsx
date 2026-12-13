@@ -4,12 +4,14 @@ import { useApp } from '@/app/providers/StateProvider';
 import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
 import { money, moneyCur, dt } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
+import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
 
 const QTY_PRESETS = [1, 2, 25, 50, 100, 500];
 
-export default function SellTab(): ReactElement {
+export default function SellPage(): ReactElement {
   const { state, dispatch } = useApp();
+  const { t } = useI18n();
   const { items, deals, settings } = state;
   const cur = settings.currency;
   const comm = settings.commission;
@@ -43,7 +45,7 @@ export default function SellTab(): ReactElement {
   function doSell(): void {
     if (!item || qtyCapped <= 0 || unit <= 0) return;
     dispatch({ type: 'sell', itemId: item.id, qty: qtyCapped, price: unit });
-    toast(`Продано ${qtyCapped} шт · чистыми ${moneyCur(net, cur)} · профит ${money(profit)}`);
+    toast(t.toasts.sold(qtyCapped, moneyCur(net, cur), money(profit)));
     setQty(0);
   }
 
@@ -53,21 +55,23 @@ export default function SellTab(): ReactElement {
     <div className="page">
       <div className="calc-grid">
         <div className="card">
-          <div className="card-title">Продажа на аукционе</div>
+          <div className="card-title">{t.sell.title}</div>
 
           <label className="fld">
-            <span>Позиция</span>
+            <span>{t.sell.position}</span>
             <select className="in" value={idx} onChange={(e) => pick(Number(e.target.value))}>
               {sellable.map((it, i) => (
                 <option key={it.id} value={i}>
-                  {it.name} — склад {it.stock} шт
+                  {t.sell.optionStock(it.name, it.stock)}
                 </option>
               ))}
             </select>
           </label>
 
           <div className="fld">
-            <span>Кол-во, шт {blocked && <b className="bad">— больше склада!</b>}</span>
+            <span>
+              {t.sell.qty} {blocked && <b className="bad">{t.sell.qtyOver}</b>}
+            </span>
             <div className="qty-line">
               <input
                 className="in mono qty-input"
@@ -83,7 +87,8 @@ export default function SellTab(): ReactElement {
                   className={`btn chip-btn qchip ${qty === q ? 'active' : ''}`}
                   onClick={() => setQty(q)}
                 >
-                  {q}шт
+                  {q}
+                  {t.sell.pcs}
                 </button>
               ))}
               <button
@@ -91,13 +96,13 @@ export default function SellTab(): ReactElement {
                 disabled={!item || item.stock <= 0}
                 onClick={() => setQty(item?.stock ?? 0)}
               >
-                Весь склад
+                {t.sell.allStock}
               </button>
             </div>
           </div>
 
           <div className="fld">
-            <span>Цена лота ({lotSize} шт)</span>
+            <span>{t.sell.lotPrice(lotSize)}</span>
             <input
               className="in mono"
               type="number"
@@ -105,41 +110,41 @@ export default function SellTab(): ReactElement {
               value={price}
               onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || 0))}
             />
-            <em className="hint">это {money(unit)} {cur} за 1 шт</em>
+            <em className="hint">{t.sell.perUnit(money(unit), cur)}</em>
           </div>
 
           {blocked && (
             <div className="note bad-note">
               <Icon name="warn" size={15} />
-              <span>Кол-во больше, чем на складе ({item?.stock ?? 0} шт)</span>
+              <span>{t.sell.overStock(item?.stock ?? 0)}</span>
             </div>
           )}
         </div>
 
         <div className="card result">
-          <div className="card-title">Итог</div>
+          <div className="card-title">{t.sell.resultTitle}</div>
           <div className="res-row">
-            <span>Покупатель платит</span>
+            <span>{t.sell.buyerPays}</span>
             <b className="mono">{moneyCur(gross, cur)}</b>
           </div>
           <div className="res-row">
-            <span>Комиссия (−{Math.round(comm * 100)}%)</span>
+            <span>{t.sell.commission(Math.round(comm * 100))}</span>
             <b className="bad mono">−{moneyCur(gross - net, cur)}</b>
           </div>
           <div className="res-row">
-            <span>Чистыми</span>
+            <span>{t.sell.net}</span>
             <b className="mono">{moneyCur(net, cur)}</b>
           </div>
           <div className="res-row">
-            <span>Себестоимость</span>
+            <span>{t.sell.cost}</span>
             <b className="mono">{moneyCur(cost, cur)}</b>
           </div>
           <div className="res-row">
-            <span>Капитал после</span>
+            <span>{t.sell.capitalAfter}</span>
             <b className="mono">{moneyCur(capitalAfter, cur)}</b>
           </div>
           <div className="res-row profit-row">
-            <span>Прибыль</span>
+            <span>{t.sell.profit}</span>
             <b className="mono accent">
               {profit >= 0 ? '+' : ''}
               {moneyCur(profit, cur)}
@@ -151,26 +156,28 @@ export default function SellTab(): ReactElement {
             disabled={qtyCapped <= 0 || unit <= 0}
             onClick={doSell}
           >
-            <Icon name="tag" size={15} /> Записать
+            <Icon name="tag" size={15} /> {t.sell.record}
           </button>
         </div>
       </div>
 
       <div className="card">
-        <div className="card-title">Последние продажи</div>
+        <div className="card-title">{t.sell.recentTitle}</div>
         {sales.length === 0 ? (
-          <div className="empty">Продаж пока нет.</div>
+          <div className="empty">{t.sell.recentEmpty}</div>
         ) : (
           <>
             <div className="tbl-wrap scroll-y">
               <table className="tbl zebra">
                 <thead>
                   <tr>
-                    <th>Дата</th>
-                    <th>Предмет</th>
-                    <th>Кол-во</th>
-                    <th>Чистыми</th>
-                    <th>Профит</th>
+                    <th>{t.sell.thDate}</th>
+                    <th>{t.sell.thItem}</th>
+                    <th>{t.sell.thQty}</th>
+                    <th>{t.sell.thPrice}</th>
+                    <th>{t.sell.thNet}</th>
+                    <th>{t.sell.thProfit}</th>
+                    <th />
                   </tr>
                 </thead>
                 <tbody>
@@ -178,11 +185,23 @@ export default function SellTab(): ReactElement {
                     <tr key={d.id}>
                       <td className="muted">{dt(d.ts)}</td>
                       <td>{d.itemName}</td>
-                      <td className="mono num">{d.qty} шт</td>
-                      <td className="mono num">{moneyCur(d.got, cur)}</td>
+                      <td className="mono num">
+                        {d.qty} {t.sell.pcs}
+                      </td>
+                      <td className="mono num">{moneyCur(d.price, cur)}</td>
+                      <td className="mono num">{d.got > 0 ? moneyCur(d.got, cur) : '—'}</td>
                       <td className="mono num accent">
                         {d.profit >= 0 ? '+' : ''}
                         {moneyCur(d.profit, cur)}
+                      </td>
+                      <td>
+                        <button
+                          className="icon-btn"
+                          title={t.sell.delete}
+                          onClick={() => dispatch({ type: 'removeDeal', id: d.id })}
+                        >
+                          <Icon name="trash" size={15} />
+                        </button>
                       </td>
                     </tr>
                   ))}
