@@ -173,7 +173,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
         setGhost(null);
         setSettling(false);
         dragRef.current = null;
-      }, 170);
+      }, 300);
     }
 
     window.addEventListener('mousemove', onMove);
@@ -215,7 +215,11 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
               className={[
                 'modal-row',
                 it.active ? '' : 'row-off',
-                dragId !== null ? (dragId === it.id ? 'drag-placeholder' : 'row-dim') : '',
+                dragId !== null && !settling
+                  ? dragId === it.id
+                    ? 'drag-placeholder'
+                    : 'row-dim'
+                  : '',
                 removingIds.includes(it.id) ? 'removing' : '',
               ]
                 .filter(Boolean)
@@ -322,14 +326,13 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
       {draggedItem && ghost && (
         createPortal(
           <div
-            className={`modal-row drag-ghost ${settling ? 'settling' : ''}`}
+            className={`drag-ghost-fly ${settling ? 'settling' : ''}`}
             style={{
-              left: ghost.x,
-              top: ghost.y,
+              transform: `translate3d(${ghost.x}px, ${ghost.y}px, 0)`,
               width: ghost.w,
-              minHeight: ghost.h,
             }}
           >
+            <div className="modal-row drag-ghost" style={{ minHeight: ghost.h }}>
             <span className="row-grip">
               <Icon name="grip" size={14} />
             </span>
@@ -366,6 +369,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
             <span className="icon-btn">
               <Icon name="trash" size={16} />
             </span>
+            </div>
           </div>,
           document.body,
         )

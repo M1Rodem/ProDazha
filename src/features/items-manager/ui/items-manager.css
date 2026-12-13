@@ -7,7 +7,7 @@
   border-radius: 12px;
   padding: 10px 14px;
   font-size: 12.5px;
-  transition: transform 0.22s ease, box-shadow 0.2s ease, border-color 0.15s ease, opacity 0.2s ease, filter 0.2s ease, background 0.15s ease;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.15s ease, opacity 0.2s ease, filter 0.2s ease, background 0.15s ease;
 }
 .modal-row.row-dim { opacity: 0.45; filter: grayscale(0.25); }
 .modal-row.drag-placeholder { opacity: 0; }
@@ -64,16 +64,19 @@
 /* ── drag ghost: полная копия карточки летит за курсором в портале ── */
 body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 body.is-dragging { user-select: none; }
+.drag-ghost-fly {
+  position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none;
+  will-change: transform;
+}
+.drag-ghost-fly.settling { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
 .modal-row.drag-ghost {
-  position: fixed; z-index: 1000; pointer-events: none; margin: 0;
+  margin: 0;
   background: var(--panel-solid);
   border-color: var(--accent);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
-  transition: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   transform: scale(0.9);
   animation: ghostIn 0.18s ease-out;
 }
-.modal-row.drag-ghost.settling {
-  transition: top 0.17s ease, left 0.17s ease, transform 0.17s ease;
-}
+.drag-ghost-fly.settling .drag-ghost { transform: scale(1); }
 @keyframes ghostIn { from { transform: scale(1); } }
