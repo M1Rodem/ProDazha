@@ -50,7 +50,8 @@ export default function AuctionPage({ go }: { go: (tab: string) => void }): Reac
         setLoading(false);
       }
     },
-    [settings],
+    // только регион: смена темы/валюты не должна пересоздавать load (иначе эффект перезагружает данные)
+    [settings.region],
   );
 
   useEffect(() => {

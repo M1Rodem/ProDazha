@@ -14,6 +14,10 @@
   --warn: #f5b53f;
   --bad: #ff6b5e;
   --gold: #ffd166;
+  /* дефолтный акцент до применения темы: без него первый кадр рисуется без --accent */
+  --accent: #ffb02e;
+  --accent-ink: #1a1204;
+  --accent-soft: rgba(255, 176, 46, 0.13);
 }
 
 html[data-accent='amber'] { --accent: #ffb02e; --accent-ink: #1a1204; --accent-soft: rgba(255, 176, 46, 0.13); }

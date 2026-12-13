@@ -41,6 +41,15 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
   const [posClosing, setPosClosing] = useState(false);
   const posCloseTimer = useRef<number | null>(null);
 
+  // если выбранный предмет исчез (удалён/деактивирован) — сброс на первый доступный
+  useEffect(() => {
+    if (idx >= sellable.length && sellable.length > 0) {
+      setIdx(0);
+      setPrice(sellable[0]?.sell ?? 0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx, sellable.length]);
+
   function openPosMenu(): void {
     if (posCloseTimer.current) {
       window.clearTimeout(posCloseTimer.current);

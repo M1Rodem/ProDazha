@@ -21,7 +21,18 @@ const ROWS_KEY = 'prodaza-buy-rows-v1';
 function loadRows(): Record<string, RowState> {
   try {
     const raw = localStorage.getItem(ROWS_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, RowState>) : {};
+    if (!raw) return {};
+    // валидация: мусор в localStorage не должен превращаться в NaN-суммы
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const out: Record<string, RowState> = {};
+    for (const [id, rec] of Object.entries(parsed)) {
+      if (!rec || typeof rec !== 'object') continue;
+      const price = Number((rec as Partial<RowState>).price);
+      const qty = Number((rec as Partial<RowState>).qty);
+      if (!Number.isFinite(price) || !Number.isFinite(qty) || price < 0 || qty < 0) continue;
+      out[id] = { price, qty };
+    }
+    return out;
   } catch {
     return {};
   }
