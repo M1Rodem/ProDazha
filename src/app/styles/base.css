@@ -525,3 +525,5 @@ select.in::picker(select) { animation: menuIn 0.16s ease; }
 }
 .sel-item:hover { background: var(--accent-soft); }
 .sel-item.active { color: var(--accent); font-weight: 700; }
+/* Select в строках настроек: компактный, справа */
+.fld.row .sel-wrap { flex: 0 0 auto; width: 200px; }
