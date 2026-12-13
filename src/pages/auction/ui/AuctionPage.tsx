@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import './auction.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { fetchHistory, fetchLots, type HistoryResp, type LotsResp } from '@/entities/auction/api';
-import { money, timeLeft } from '@/shared/lib/format';
+import { money, timeLeft, moneyCur } from '@/shared/lib/format';
 import PriceChart from '@/shared/ui/charts/PriceChart';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import { Icon } from '@/shared/ui/Icon';
@@ -178,13 +178,13 @@ export default function Auction({ go }: { go: (tab: string) => void }): ReactEle
               <div className="stat">
                 <div className="stat-label">Мин. выкуп на аукционе</div>
                 <div className="stat-value accent">
-                  {minBuyout != null ? `${money(minBuyout)} ${settings.currency}` : '—'}
+                  {minBuyout != null ? moneyCur(minBuyout, settings.currency) : '-'}
                 </div>
               </div>
               <div className="stat">
                 <div className="stat-label">Последняя цена из истории</div>
                 <div className="stat-value">
-                  {prices.length ? `${money(prices[0])} ${settings.currency}` : '—'}
+                  {prices.length ? moneyCur(prices[0], settings.currency) : '-'}
                 </div>
               </div>
               <div className="stat">

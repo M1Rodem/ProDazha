@@ -2,7 +2,10 @@ const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
 
 export const money = (n: number): string => nf.format(Math.round(n));
 
-export const moneyCur = (n: number, cur: string): string => `${money(n)} ${cur}`;
+/** Суффикс валюты; «—» (без знака) → пусто */
+export const curSuffix = (cur: string): string => (cur === '—' ? '' : ` ${cur}`);
+
+export const moneyCur = (n: number, cur: string): string => `${money(n)}${curSuffix(cur)}`;
 
 export const pct = (x: number, digits = 1): string => `${(x * 100).toFixed(digits)}%`;
 

@@ -35,7 +35,7 @@ export default function LangSwitch(): ReactElement {
   return (
     <div className="lang-switch" ref={boxRef}>
       <button className="lang-btn" title="Язык интерфейса" onClick={() => setOpen((o) => !o)}>
-        [{lang.toUpperCase()}]
+        {lang.toUpperCase()} <span className="lang-caret">▾</span>
       </button>
       {open && (
         <div className="lang-menu">

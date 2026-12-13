@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactElement } from 'react';
 import './ads.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { netPerUnit } from '@/shared/lib/calc';
-import { dot, money, roundForAds } from '@/shared/lib/format';
+import { dot, money, roundForAds, curSuffix } from '@/shared/lib/format';
 import type { AdsRound, AdsSource } from '@/entities/settings/model/types';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { Icon } from '@/shared/ui/Icon';
@@ -59,7 +59,7 @@ export default function Ads(): ReactElement {
           .replaceAll('{sell}', money(i.sell))
           .replaceAll('{lot}', String(i.lotSize))
           .replaceAll('{net}', money(netPerUnit(i.sell, comm)))
-          .replaceAll('{cur}', cur),
+          .replaceAll('{cur}', curSuffix(cur).trim()),
       })),
     [items, settings.adTemplate, comm, cur],
   );
