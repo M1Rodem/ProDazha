@@ -242,19 +242,6 @@ export default function SettingsPage(): ReactElement {
           {idxMsg && <div className="hint" style={{ marginTop: 10 }}>{idxMsg}</div>}
         </div>
 
-        <div className="card capital-card">
-          <div className="card-title">{t.settings.capitalTitle}</div>
-          <label className="fld">
-            <span>{t.settings.startCapital}</span>
-            <input
-              className="in mono"
-              type="number"
-              value={settings.startCapital === 0 ? '' : settings.startCapital}
-              onChange={(e) => upd({ startCapital: Math.max(0, Number(e.target.value) || 0) })}
-            />
-          </label>
-        </div>
-
         <div className="card">
           <div className="card-title">{t.settings.lookTitle}</div>
           <label className="fld row">

@@ -40,6 +40,7 @@ export const ru = {
   },
   dashboard: {
     capital: 'Капитал на счёте',
+    editCapital: 'Изменить стартовый капитал',
     capitalSub: (start: string, profit: string) =>
       `старт ${start} · за всё время ${profit}`,
     invested: 'Вложено в склад',
@@ -254,11 +255,9 @@ export const ru = {
     indexUpdated: (added: number, total: number) => `Обновлено: +${added} новых, всего ${total}`,
     indexFail: (e: string) => `Ошибка обновления: ${e}`,
     tradeTitle: 'Торговля',
-    capitalTitle: 'Капитал',
     commission: 'Комиссия аукциона, %',
     currency: 'Валюта',
     noSign: 'без знака',
-    startCapital: 'Стартовый капитал',
     lookTitle: 'Внешний вид',
     theme: 'Тема',
     themeDark: 'Тёмная («Зона»)',

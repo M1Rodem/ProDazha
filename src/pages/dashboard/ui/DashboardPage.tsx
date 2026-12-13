@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import './dashboard.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { moneyCur, money, pct, dt } from '@/shared/lib/format';
@@ -8,7 +8,7 @@ import LineChart from '@/shared/ui/charts/LineChart';
 import { Icon } from '@/shared/ui/Icon';
 
 export default function DashboardPage(): ReactElement {
-  const { state } = useApp();
+  const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items, deals, settings } = state;
   const cur = settings.currency;
@@ -18,6 +18,14 @@ export default function DashboardPage(): ReactElement {
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const totalProfit = capital - settings.startCapital;
   const units = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
+
+  const [editCap, setEditCap] = useState(false);
+  const [capInput, setCapInput] = useState('');
+
+  function saveCap(): void {
+    dispatch({ type: 'updateSettings', patch: { startCapital: Math.max(0, Number(capInput) || 0) } });
+    setEditCap(false);
+  }
 
   const capPoints = useMemo(() => {
     let cap = settings.startCapital;
@@ -72,11 +80,47 @@ export default function DashboardPage(): ReactElement {
         <div className="card stat">
           <div className="stat-label">
             <Icon name="dash" size={13} /> {t.dashboard.capital}
+            {!editCap && (
+              <button
+                className="icon-btn cap-edit"
+                title={t.dashboard.editCapital}
+                onClick={() => {
+                  setCapInput(settings.startCapital === 0 ? '' : String(settings.startCapital));
+                  setEditCap(true);
+                }}
+              >
+                <Icon name="edit" size={13} />
+              </button>
+            )}
           </div>
-          <div className="stat-value accent">{moneyCur(capital, cur)}</div>
-          <div className="stat-sub">
-            {t.dashboard.capitalSub(moneyCur(settings.startCapital, cur), `${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`)}
-          </div>
+          {editCap ? (
+            <div className="cap-edit-row">
+              <input
+                className="in mono"
+                type="number"
+                autoFocus
+                value={capInput}
+                onChange={(e) => setCapInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') saveCap();
+                  if (e.key === 'Escape') setEditCap(false);
+                }}
+              />
+              <button className="btn btn-accent" onClick={saveCap}>
+                <Icon name="save" size={13} />
+              </button>
+              <button className="icon-btn" onClick={() => setEditCap(false)}>
+                <Icon name="close" size={14} />
+              </button>
+            </div>
+          ) : (
+            <div className="stat-value accent">{moneyCur(capital, cur)}</div>
+          )}
+          {!editCap && (
+            <div className="stat-sub">
+              {t.dashboard.capitalSub(moneyCur(settings.startCapital, cur), `${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`)}
+            </div>
+          )}
         </div>
         <div className="card stat">
           <div className="stat-label">

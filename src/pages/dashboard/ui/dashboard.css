@@ -14,3 +14,10 @@
   border-top: 1px solid var(--border-soft); align-items: center;
 }
 .deal-mini-row .chip { padding: 2px 8px; font-size: 11px; min-width: 72px; justify-content: center; }
+
+/* капитал: инлайн-редактор стартового капитала */
+.stat-label { display: flex; align-items: center; gap: 6px; }
+.cap-edit { margin-left: auto; opacity: 0.6; }
+.cap-edit:hover { opacity: 1; color: var(--accent); background: var(--accent-soft); }
+.cap-edit-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.cap-edit-row .in { width: 200px; }

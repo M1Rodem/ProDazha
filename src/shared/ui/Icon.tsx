@@ -26,6 +26,7 @@ import {
   LuGripVertical,
   LuFolder,
   LuFolderOpen,
+  LuPencil,
 } from 'react-icons/lu';
 
 const ICONS: Record<string, IconType> = {
@@ -54,6 +55,7 @@ const ICONS: Record<string, IconType> = {
   grip: LuGripVertical,
   folder: LuFolder,
   open: LuFolderOpen,
+  edit: LuPencil,
 };
 
 export type IconName = keyof typeof ICONS;
