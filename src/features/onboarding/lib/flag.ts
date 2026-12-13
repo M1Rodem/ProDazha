@@ -1,9 +1,9 @@
-const KEY = 'prodaza-onboarding-v1';
+import { ONBOARDING_KEY } from '@/shared/lib/storage-keys';
 
 /** Показывали ли обучение при первом входе */
 export function hasSeenOnboarding(): boolean {
   try {
-    return localStorage.getItem(KEY) === '1';
+    return localStorage.getItem(ONBOARDING_KEY) === '1';
   } catch {
     return true;
   }
@@ -11,7 +11,7 @@ export function hasSeenOnboarding(): boolean {
 
 export function markOnboardingSeen(): void {
   try {
-    localStorage.setItem(KEY, '1');
+    localStorage.setItem(ONBOARDING_KEY, '1');
   } catch {
     // хранилище недоступно
   }

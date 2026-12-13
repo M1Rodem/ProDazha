@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import './sell.css';
-import { useApp } from '@/app/providers/StateProvider';
+import { useApp } from '@/entities/app-state';
 import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
 import { money, moneyCur, dt, clampNum, curSuffix } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { Icon } from '@/shared/ui/Icon';
+import Select from '@/shared/ui/Select';
 import type { NavFocus } from '@/shared/lib/nav';
 
 const QTY_PRESETS = [1, 2, 25, 50, 100, 500];
@@ -37,10 +38,6 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
   const profit = net - cost;
   const capitalAfter = capital + net;
 
-  const [posOpen, setPosOpen] = useState(false);
-  const [posClosing, setPosClosing] = useState(false);
-  const posCloseTimer = useRef<number | null>(null);
-
   // если выбранный предмет исчез (удалён/деактивирован) — сброс на первый доступный
   useEffect(() => {
     if (idx >= sellable.length && sellable.length > 0) {
@@ -49,34 +46,6 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx, sellable.length]);
-
-  function openPosMenu(): void {
-    if (posCloseTimer.current) {
-      window.clearTimeout(posCloseTimer.current);
-      posCloseTimer.current = null;
-    }
-    setPosClosing(false);
-    setPosOpen(true);
-  }
-
-  function closePosMenu(): void {
-    setPosOpen(false);
-    setPosClosing(true);
-    if (posCloseTimer.current) window.clearTimeout(posCloseTimer.current);
-    posCloseTimer.current = window.setTimeout(() => setPosClosing(false), 190);
-  }
-
-  function onDocClick(e: MouseEvent): void {
-    const el = e.target as HTMLElement;
-    if (el.closest('.pos-select') || el.closest('.pos-menu')) return;
-    if (posOpen) closePosMenu();
-  }
-
-  useEffect(() => {
-    if (!posOpen) return;
-    document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
-  }, [posOpen]);
 
   function pick(idx: number): void {
     setIdx(idx);
@@ -100,36 +69,17 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
         <div className="card">
           <div className="card-title">{t.sell.title}</div>
 
-          <div className="fld pos-fld-wrap">
+          <div className="fld">
             <span>{t.sell.position}</span>
-            <div
-              className="pos-select"
-              onClick={() => (posOpen ? closePosMenu() : openPosMenu())}
-            >
-              <span className="pos-select-label">
-                {item ? t.sell.optionStock(item.name, item.stock) : t.sell.noPositions}
-              </span>
-              <Icon name="down" size={14} />
-            </div>
-            {(posOpen || posClosing) && (
-              <div
-                className={`pos-menu ${posClosing ? 'closing' : ''}`}
-                onClick={(e) => e.stopPropagation()}
-              >
-                {sellable.map((it, i) => (
-                  <button
-                    key={it.id}
-                    className={`pos-menu-item ${i === idx ? 'active' : ''}`}
-                    onClick={() => {
-                      pick(i);
-                      closePosMenu();
-                    }}
-                  >
-                    {t.sell.optionStock(it.name, it.stock)}
-                  </button>
-                ))}
-              </div>
-            )}
+            <Select
+              value={item?.id ?? ''}
+              options={
+                sellable.length > 0
+                  ? sellable.map((it) => ({ value: it.id, label: t.sell.optionStock(it.name, it.stock) }))
+                  : [{ value: '', label: t.sell.noPositions }]
+              }
+              onChange={(id) => pick(sellable.findIndex((x) => x.id === id))}
+            />
           </div>
 
           <div className="fld">

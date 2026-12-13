@@ -1,4 +1,5 @@
 import { useId, type ReactElement } from 'react';
+import { useI18n } from '@/shared/i18n';
 import './charts.css';
 
 
@@ -19,11 +20,12 @@ export default function Sparkline({
   strokeWidth = 2,
 }: Props): ReactElement {
   const gid = useId().replace(/[:]/g, '');
+  const { t } = useI18n();
 
   if (values.length < 2) {
     return (
       <div className="spark-empty" style={{ width, height }}>
-        нет данных
+        {t.charts.noData}
       </div>
     );
   }

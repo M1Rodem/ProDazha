@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import './stock.css';
-import { useApp } from '@/app/providers/StateProvider';
+import { useApp } from '@/entities/app-state';
 import { avgBuyPrice, stockEconomics } from '@/shared/lib/calc';
 import { money, moneyCur } from '@/shared/lib/format';
-import { writeText } from '@tauri-apps/plugin-clipboard-manager';
-import { useI18n, getDict } from '@/shared/i18n';
+import { useI18n } from '@/shared/i18n';
 import ItemImg from '@/entities/item/ui/ItemImg';
+import ClickNum from '@/shared/ui/ClickNum';
+import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 
 interface Props {
   /** подсветить предмет при переходе с другой вкладки (например, с Дашборда) */
@@ -40,20 +41,14 @@ export default function StockPage({ focusItem, onFocused }: Props): ReactElement
   const stockedCount = items.filter((i) => i.active && i.stock > 0).length;
 
   // переход с другой вкладки: скролл к карточке предмета и подсветка.
-  // класс flash не снимаем: снятие вернуло бы cardIn-анимацию и карточка мигнула бы заново
-  useEffect(() => {
-    if (!focusItem) return;
-    const el = document.querySelector<HTMLElement>(`.stock-card[data-id="${CSS.escape(focusItem)}"]`);
-    if (!el) {
-      onFocused?.();
-      return;
-    }
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    el.classList.add('flash');
-    const timer = window.setTimeout(() => onFocused?.(), 1600);
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusItem]);
+  // keep: класс не снимаем — снятие вернуло бы cardIn-анимацию и карточка мигнула бы заново
+  useFocusScroll({
+    focusKey: focusItem,
+    onFocused,
+    css: (id) => `.stock-card[data-id="${CSS.escape(id)}"]`,
+    className: 'flash',
+    keep: true,
+  });
 
   return (
     <div className="page">
@@ -172,26 +167,5 @@ export default function StockPage({ focusItem, onFocused }: Props): ReactElement
         <div className="card empty">{t.stock.empty}</div>
       )}
     </div>
-  );
-}
-
-function ClickNum({ raw, children }: { raw: number; children: React.ReactNode }): ReactElement {
-  const [flash, setFlash] = useState(false);
-  return (
-    <span
-      className={`click-copy mono ${flash ? 'flash' : ''}`}
-      title={getDict().buy.clickToCopy}
-      onClick={async () => {
-        try {
-          await writeText(String(Math.round(raw)));
-          setFlash(true);
-          window.setTimeout(() => setFlash(false), 800);
-        } catch {
-          setFlash(false);
-        }
-      }}
-    >
-      {children}
-    </span>
   );
 }

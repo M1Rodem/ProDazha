@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import './dashboard.css';
-import { useApp } from '@/app/providers/StateProvider';
+import { useApp } from '@/entities/app-state';
 import { moneyCur, money, pct, dt } from '@/shared/lib/format';
-import { marginTone, MARGIN_LABEL, profitPerUnit, marginPct, capitalOf, stockEconomics } from '@/shared/lib/calc';
+import { marginTone, profitPerUnit, marginPct, capitalOf, stockEconomics } from '@/shared/lib/calc';
 import type { NavFocus } from '@/shared/lib/nav';
 import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
@@ -86,7 +86,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
     <div className="page">
       <div className="stat-grid">
         <div className="card stat">
-          <div className="stat-label">
+          <div className="stat-label with-icon">
             <Icon name="dash" size={13} /> {t.dashboard.capital}
             <button
               className="icon-btn cap-edit"
@@ -105,14 +105,14 @@ export default function DashboardPage({ go }: Props): ReactElement {
           </div>
         </div>
         <div className="card stat">
-          <div className="stat-label">
+          <div className="stat-label with-icon">
             <Icon name="warehouse" size={13} /> {t.dashboard.invested}
           </div>
           <div className="stat-value">{moneyCur(econ.invested, cur)}</div>
           <div className="stat-sub">{t.dashboard.investedSub(units)}</div>
         </div>
         <div className="card stat">
-          <div className="stat-label">
+          <div className="stat-label with-icon">
             <Icon name="trend" size={13} /> {t.dashboard.stockProfit}
           </div>
           <div className="stat-value accent">
@@ -120,7 +120,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
           </div>
         </div>
         <div className="card stat">
-          <div className="stat-label">
+          <div className="stat-label with-icon">
             <Icon name="book" size={13} /> {t.dashboard.dealsCount(buys, sells)}
           </div>
         </div>
@@ -184,7 +184,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                 >
                   <div className="gift-row-head">
                     <span className="gift-name">{i.name}</span>
-                    <span className={`chip tone-${tone}`}>{MARGIN_LABEL[tone]}</span>
+                    <span className={`chip tone-${tone}`}>{t.marginTone[tone]}</span>
                   </div>
                   <div className="gift-row-nums mono">
                     {moneyCur(i.buy, cur)}

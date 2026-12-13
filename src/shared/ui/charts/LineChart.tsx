@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { money } from '@/shared/lib/format';
+import { useI18n } from '@/shared/i18n';
 import './charts.css';
 
 export interface ChartPoint {
@@ -29,6 +30,7 @@ export default function LineChart({
   valueLabel,
   baseline,
 }: Props): ReactElement {
+  const { t } = useI18n();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(600);
   const [hover, setHover] = useState<number | null>(null);
@@ -88,7 +90,7 @@ export default function LineChart({
     return (
       <div className="chart-block" ref={wrapRef}>
         <div className="spark-empty" style={{ width: '100%', height }}>
-          Нужно минимум две операции для графика
+          {t.charts.needTwoPoints}
         </div>
       </div>
     );

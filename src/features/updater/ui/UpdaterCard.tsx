@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { getVersion } from '@tauri-apps/api/app';
 import { invoke } from '@tauri-apps/api/core';
 import { dismiss, toast } from '@/shared/lib/toast';
+import { appVersion } from '@/shared/lib/version';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
 import './updater.css';
@@ -18,7 +18,7 @@ interface UpdInfo {
  *  Статусы — тостами; тосты стадий висят, пока длится процесс. */
 export default function UpdaterCard(): ReactElement {
   const { t } = useI18n();
-  const [appVersion, setAppVersion] = useState('');
+  const [ver, setVer] = useState('');
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<UpdStage>('');
   const [available, setAvailable] = useState(false);
@@ -26,9 +26,9 @@ export default function UpdaterCard(): ReactElement {
   const stageToastId = useRef<number | null>(null);
 
   useEffect(() => {
-    getVersion()
-      .then(setAppVersion)
-      .catch(() => setAppVersion(''));
+    appVersion()
+      .then(setVer)
+      .catch(() => setVer(''));
   }, []);
 
   function stageToast(text: string): void {
@@ -53,7 +53,7 @@ export default function UpdaterCard(): ReactElement {
         update_available: boolean;
         notes: string;
         download_url: string | null;
-      }>('updater_check', { currentVersion: appVersion, token: '' });
+      }>('updater_check', { currentVersion: ver, token: '' });
       if (res.update_available && res.download_url) {
         setInfo({ latest: res.latest, notes: res.notes, download_url: res.download_url });
         setAvailable(true);
@@ -61,10 +61,10 @@ export default function UpdaterCard(): ReactElement {
       } else if (res.update_available && !res.download_url) {
         toast(t.updater.noAsset(res.latest));
       } else {
-        toast(t.updater.upToDate(appVersion));
+        toast(t.updater.upToDate(ver));
       }
     } catch (e) {
-      toast(String(e));
+      toast(t.updater.checkFail(String(e)));
     } finally {
       setBusy(false);
     }
@@ -81,7 +81,7 @@ export default function UpdaterCard(): ReactElement {
     } catch (e) {
       setStage('');
       clearStageToast();
-      toast(String(e));
+      toast(t.updater.installFail(String(e)));
     }
   }
 

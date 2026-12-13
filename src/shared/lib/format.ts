@@ -20,18 +20,21 @@ export const dt = (ts: number): string =>
 export const uid = (): string =>
   Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
 
-/** «осталось 2ч 15м» по ISO-строке времени окончания лота */
-export function timeLeft(endIso: string): string {
+/** «осталось 2ч 15м» по ISO-строке времени окончания лота; labels — t.timeLeft из словаря */
+export function timeLeft(
+  endIso: string,
+  labels: { done: string; d: string; h: string; m: string },
+): string {
   const ms = new Date(endIso).getTime() - Date.now();
-  if (ms <= 0) return 'завершён';
+  if (ms <= 0) return labels.done;
   const m = Math.floor(ms / 60000);
   const h = Math.floor(m / 60);
   if (h >= 24) {
     const d = Math.floor(h / 24);
-    return `${d}д ${h % 24}ч`;
+    return `${d}${labels.d} ${h % 24}${labels.h}`;
   }
-  if (h > 0) return `${h}ч ${m % 60}м`;
-  return `${m}м`;
+  if (h > 0) return `${h}${labels.h} ${m % 60}${labels.m}`;
+  return `${m}${labels.m}`;
 }
 
 export const clampNum = (v: number, min: number, max: number): number =>

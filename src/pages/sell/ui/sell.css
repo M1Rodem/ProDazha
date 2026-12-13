@@ -30,12 +30,9 @@
 }
 .profit-row b { color: var(--accent); }
 .result .res-row { border-top: 1px solid var(--border-soft); }
-.result .res-row:first-of-type { border-top: none; }
 /* прибыль: полная обводка акцентом — перекрывает border-top от .result .res-row */
 .res-row.profit-row { border: 1px solid var(--accent); }
 .row-val { display: inline-flex; align-items: center; gap: 6px; }
-.copy-btn { width: 22px; height: 22px; }
-.copy-btn:hover { color: var(--accent); background: var(--accent-soft); }
 @media (max-width: 640px) {
   .res-big b { font-size: 20px; }
 }
@@ -45,30 +42,3 @@
 .two-col .fld { margin-bottom: 0; }
 .two-col .fld .in { width: 100%; }
 
-/* кастомный дропдаун позиции */
-.pos-fld-wrap { position: relative; }
-.pos-select {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  background: color-mix(in srgb, var(--bg) 70%, var(--panel));
-  border: 1px solid var(--border); border-radius: 10px;
-  padding: 8px 11px; color: var(--text); cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-.pos-select:hover { border-color: var(--accent); }
-.pos-select-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pos-menu {
-  position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 6px);
-  background: var(--panel-solid); border: 1px solid var(--border); border-radius: 12px;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-  max-height: 260px; overflow-y: auto; padding: 5px;
-  animation: menuIn 0.16s ease;
-}
-.pos-menu.closing { animation: menuOut 0.18s ease forwards; }
-.pos-menu-item {
-  display: block; width: 100%; text-align: left;
-  background: none; border: none;
-  color: var(--text); padding: 8px 11px;
-  font-size: 13px; border-radius: 8px; cursor: pointer;
-}
-.pos-menu-item:hover { background: var(--accent-soft); }
-.pos-menu-item.active { color: var(--accent); font-weight: 700; }

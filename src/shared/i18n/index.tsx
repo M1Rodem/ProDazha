@@ -9,12 +9,13 @@ import {
 } from 'react';
 import { ru, type Dictionary } from './ru';
 import { en } from './en';
+import { LANG_KEY } from '@/shared/lib/storage-keys';
+
+export type { Dictionary };
 
 const DICTS: Record<Lang, Dictionary> = { ru, en };
 
 export type Lang = 'ru' | 'en';
-
-const LANG_KEY = 'prodaza-lang';
 
 function initialLang(): Lang {
   try {

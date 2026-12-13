@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import { getVersion } from '@tauri-apps/api/app';
-import { useApp } from '@/app/providers/StateProvider';
-import { useI18n } from '@/shared/i18n';
+import { useApp, normalizeState } from '@/entities/app-state';
+import { useI18n, type Dictionary } from '@/shared/i18n';
 import { loadItemsIndex, updateItemsIndex } from '@/entities/item/api/itemsIndex';
-import { uid } from '@/shared/lib/format';
+import { makeItem } from '@/entities/item/model/makeItem';
+import type { Settings } from '@/entities/settings/model/types';
+import { appVersion } from '@/shared/lib/version';
 import { toast } from '@/shared/lib/toast';
 import { invoke } from '@tauri-apps/api/core';
 import { Icon } from '@/shared/ui/Icon';
@@ -16,13 +17,13 @@ import UpdaterCard from '@/features/updater/ui/UpdaterCard';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import './settings.css';
 
-const ACCENT_NAMES: Record<string, string> = {
+const ACCENT_NAMES: Record<Settings['accent'], keyof Dictionary['settings']> = {
   amber: 'accentAmber',
   green: 'accentGreen',
   cyan: 'accentCyan',
   red: 'accentRed',
   pink: 'accentPink',
-} as const;
+};
 
 export default function SettingsPage(): ReactElement {
   const { state, dispatch, catalog, setCatalog } = useApp();
@@ -32,14 +33,14 @@ export default function SettingsPage(): ReactElement {
   const [idxMsg, setIdxMsg] = useState('');
   const [manualId, setManualId] = useState('');
   const [manualName, setManualName] = useState('');
-  const [appVersion, setAppVersion] = useState('');
+  const [ver, setVer] = useState('');
   const [positionsOpen, setPositionsOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
 
   useEffect(() => {
-    getVersion()
-      .then(setAppVersion)
-      .catch(() => setAppVersion(''));
+    appVersion()
+      .then(setVer)
+      .catch(() => setVer(''));
   }, []);
 
   // лениво грузим каталог, если ещё не загружен
@@ -96,8 +97,9 @@ export default function SettingsPage(): ReactElement {
     try {
       const raw = await invoke<string | null>('config_load_dialog');
       if (!raw) return;
-      const parsed = JSON.parse(raw) as typeof state;
-      if (!Array.isArray(parsed.items) || !parsed.settings) throw new Error('битый формат');
+      // полная нормализация — как при загрузке состояния (№15 аудита)
+      const parsed = normalizeState(JSON.parse(raw));
+      if (!parsed) throw new Error('битый формат');
       dispatch({ type: 'import', state: parsed });
       toast(t.settings.configLoaded);
     } catch (e) {
@@ -159,18 +161,10 @@ export default function SettingsPage(): ReactElement {
                   if (taken.has(entry.i)) return;
                   dispatch({
                     type: 'addItemWith',
-                    item: {
-                      id: uid(),
-                      name: entry.n,
-                      category: entry.c,
-                      auctionId: entry.i,
-                      buy: 0,
-                      sell: 0,
-                      stock: 0,
-                      lotSize: 1,
-                      active: true,
-                      iconData: null,
-                    },
+                    item: makeItem(
+                      { name: entry.n, category: entry.c, auctionId: entry.i },
+                      1,
+                    ),
                   });
                   toast(t.settings.addedToast(entry.n));
                 }}
@@ -213,18 +207,7 @@ export default function SettingsPage(): ReactElement {
                     if (!name) name = manualId;
                     dispatch({
                       type: 'addItemWith',
-                      item: {
-                        id: uid(),
-                        name,
-                        category,
-                        auctionId: manualId,
-                        buy: 0,
-                        sell: 0,
-                        stock: 0,
-                        lotSize: 1,
-                        active: true,
-                        iconData: null,
-                      },
+                      item: makeItem({ name, category, auctionId: manualId }, 1),
                     });
                     setManualId('');
                     setManualName('');
@@ -274,7 +257,7 @@ export default function SettingsPage(): ReactElement {
                 <button
                   key={a}
                   className={`swatch sw-${a} ${settings.accent === a ? 'active' : ''}`}
-                  data-name={t.settings[ACCENT_NAMES[a] as keyof typeof t.settings] as string}
+                  data-name={t.settings[ACCENT_NAMES[a]]}
                   onClick={() => upd({ accent: a })}
                 />
               ))}
@@ -290,7 +273,7 @@ export default function SettingsPage(): ReactElement {
             </div>
             <div className="about-body">
               <div className="about-name">
-                ProDazha <span className="chip tone-ok">v{appVersion}</span>
+                ProDazha <span className="chip tone-ok">v{ver}</span>
               </div>
               <div className="muted">{t.settings.aboutTagline}</div>
               <div className="about-grid">

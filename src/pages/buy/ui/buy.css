@@ -7,8 +7,7 @@
 .buy-tbl th:nth-child(3) { width: 150px; }
 .buy-tbl th:nth-child(4) { width: 130px; }
 .buy-tbl td { vertical-align: middle; }
-.buy-tbl tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
-.buy-tbl tbody tr:hover, .buy-tbl tbody tr:nth-child(odd):hover { background: var(--accent-soft); }
+.buy-tbl tbody tr:hover { background: var(--accent-soft); }
 .buy-tbl .cell-in { width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: 14px; }
 .buy-tbl .qty-in { width: 110px; }
 .buy-name { font-weight: 600; }

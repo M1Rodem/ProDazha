@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ReactElement } from 'react';
-import { useApp } from '@/app/providers/StateProvider';
+import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
 import type { CatalogEntry } from '@/entities/item/model/types';

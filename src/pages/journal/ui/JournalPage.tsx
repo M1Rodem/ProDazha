@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import './journal.css';
-import { useApp } from '@/app/providers/StateProvider';
+import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
 import { moneyCur, dt } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
+import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 import LineChart from '@/shared/ui/charts/LineChart';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import { Icon } from '@/shared/ui/Icon';
@@ -39,25 +40,12 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   }, [deals, t]);
 
   // переход с другой вкладки: скролл к строке операции и подсветка
-  useEffect(() => {
-    if (!focusDeal) return;
-    const el = document.querySelector<HTMLElement>(`.journal-tbl tr[data-deal-id="${CSS.escape(focusDeal)}"]`);
-    if (!el) {
-      onFocused?.();
-      return;
-    }
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    el.classList.add('flash-row');
-    const timer = window.setTimeout(() => {
-      el.classList.remove('flash-row');
-      onFocused?.();
-    }, 1600);
-    return () => {
-      window.clearTimeout(timer);
-      el.classList.remove('flash-row');
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusDeal]);
+  useFocusScroll({
+    focusKey: focusDeal,
+    onFocused,
+    css: (id) => `.journal-tbl tr[data-deal-id="${CSS.escape(id)}"]`,
+    className: 'flash-row',
+  });
 
   return (
     <div className="page">

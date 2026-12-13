@@ -131,10 +131,3 @@ export function marginTone(m: number): MarginTone {
   if (m < 0.5) return 'ok';
   return 'gold';
 }
-
-export const MARGIN_LABEL: Record<MarginTone, string> = {
-  bad: 'убыток',
-  warn: 'тонко',
-  ok: 'норма',
-  gold: 'жирно',
-};

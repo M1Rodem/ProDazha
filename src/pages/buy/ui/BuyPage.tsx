@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import './buy.css';
-import { useApp } from '@/app/providers/StateProvider';
+import { useApp } from '@/entities/app-state';
 import { capitalOf, stockEconomics } from '@/shared/lib/calc';
 import { money, moneyCur, clampNum, dt } from '@/shared/lib/format';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { toast } from '@/shared/lib/toast';
 import { useCountUp } from '@/shared/lib/useCountUp';
-import { useI18n, getDict } from '@/shared/i18n';
+import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
+import ClickNum from '@/shared/ui/ClickNum';
+import { BUY_ROWS_KEY } from '@/shared/lib/storage-keys';
 import type { NavFocus } from '@/shared/lib/nav';
 
 interface RowState {
@@ -16,11 +18,9 @@ interface RowState {
   qty: number;
 }
 
-const ROWS_KEY = 'prodaza-buy-rows-v1';
-
 function loadRows(): Record<string, RowState> {
   try {
-    const raw = localStorage.getItem(ROWS_KEY);
+    const raw = localStorage.getItem(BUY_ROWS_KEY);
     if (!raw) return {};
     // валидация: мусор в localStorage не должен превращаться в NaN-суммы
     const parsed = JSON.parse(raw) as Record<string, unknown>;
@@ -50,7 +50,7 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
 
   useEffect(() => {
     try {
-      localStorage.setItem(ROWS_KEY, JSON.stringify(rows));
+      localStorage.setItem(BUY_ROWS_KEY, JSON.stringify(rows));
     } catch {
       // хранилище недоступно — работаем в памяти
     }
@@ -115,7 +115,7 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
         </div>
 
         <div className="tbl-wrap">
-          <table className="tbl buy-tbl">
+          <table className="tbl zebra buy-tbl">
             <thead>
               <tr>
                 <th>{t.buy.thItem}</th>
@@ -264,26 +264,5 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
         )}
       </div>
     </div>
-  );
-}
-
-function ClickNum({ raw, children }: { raw: number; children: React.ReactNode }): ReactElement {
-  const [flash, setFlash] = useState(false);
-  return (
-    <span
-      className={`click-copy mono ${flash ? 'flash' : ''}`}
-      title={getDict().buy.clickToCopy}
-      onClick={async () => {
-        try {
-          await writeText(String(Math.round(raw)));
-          setFlash(true);
-          window.setTimeout(() => setFlash(false), 800);
-        } catch {
-          setFlash(false);
-        }
-      }}
-    >
-      {children}
-    </span>
   );
 }

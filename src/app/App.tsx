@@ -1,7 +1,7 @@
 import { useState, useEffect, type ReactNode, type ReactElement } from 'react';
-import { getVersion } from '@tauri-apps/api/app';
+import { appVersion } from '@/shared/lib/version';
 import { invoke } from '@tauri-apps/api/core';
-import { StateProvider } from './providers/StateProvider';
+import { StateProvider } from '@/entities/app-state';
 import { I18nProvider, useI18n } from '@/shared/i18n';
 import { toast } from '@/shared/lib/toast';
 import { Icon, type IconName } from '@/shared/ui/Icon';
@@ -31,6 +31,13 @@ interface Tab {
 function Shell(): ReactElement {
   const { t } = useI18n();
   const [active, setActive] = useState('dash');
+  // версия приложения — из getVersion() через shared/lib/version (без хардкода)
+  const [ver, setVer] = useState('');
+  useEffect(() => {
+    appVersion()
+      .then(setVer)
+      .catch(() => setVer(''));
+  }, []);
   // фокус перехода: подсветить конкретный предмет на Складе / операцию в Журнале
   const [focus, setFocus] = useState<NavFocus>({});
   const go = (tab: string, f?: NavFocus): void => {
@@ -103,7 +110,7 @@ function Shell(): ReactElement {
   useEffect(() => {
     void (async () => {
       try {
-        const v = await getVersion();
+        const v = await appVersion();
         const res = await invoke<{
           latest: string;
           update_available: boolean;
@@ -154,7 +161,7 @@ function Shell(): ReactElement {
           <span>{t.onboarding.reopen}</span>
         </button>
         <div className="sidebar-foot mono">
-          v1.0.5 <LangSwitch />
+          v{ver || '—'} <LangSwitch />
         </div>
       </aside>
       <main className="main">

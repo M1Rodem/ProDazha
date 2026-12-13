@@ -49,7 +49,7 @@
 }
 
 .sidebar-foot {
-  margin-top: auto; color: var(--muted); font-size: 11px; opacity: 0.9; padding: 8px;
+  color: var(--muted); font-size: 11px; opacity: 0.9; padding: 8px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 
@@ -57,7 +57,6 @@
   width: 100%; margin-top: auto;
 }
 .sidebar-tut:hover { background: color-mix(in srgb, var(--accent) 78%, transparent); }
-.sidebar-foot { margin-top: 0; }
 
 /* ── переключатель языка ── */
 .lang-switch { position: relative; }

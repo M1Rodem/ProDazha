@@ -6,8 +6,8 @@ interface Props {
   open: boolean;
   title: string;
   message: string;
-  confirmLabel?: string;
-  cancelLabel?: string;
+  confirmLabel: string;
+  cancelLabel: string;
   onConfirm(): void;
   onCancel(): void;
 }
@@ -17,8 +17,8 @@ export default function ConfirmModal({
   open,
   title,
   message,
-  confirmLabel = 'Подтвердить',
-  cancelLabel = 'Отмена',
+  confirmLabel,
+  cancelLabel,
   onConfirm,
   onCancel,
 }: Props): ReactElement {

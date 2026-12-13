@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import './ads.css';
-import { useApp } from '@/app/providers/StateProvider';
+import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
 import { netPerUnit } from '@/shared/lib/calc';
 import { dot, money, roundForAds, curSuffix } from '@/shared/lib/format';
@@ -76,13 +76,13 @@ export default function Ads(): ReactElement {
               className={`btn seg-btn ${mode === 'line' ? 'active' : ''}`}
               onClick={() => setMode('line')}
             >
-              Прайс-строка
+              {t.ads.lineMode}
             </button>
             <button
               className={`btn seg-btn ${mode === 'perItem' ? 'active' : ''}`}
               onClick={() => setMode('perItem')}
             >
-              По предметам
+              {t.ads.perItemMode}
             </button>
           </div>
           {mode === 'line' ? (
@@ -97,7 +97,7 @@ export default function Ads(): ReactElement {
               className={`btn btn-accent ${copied === '__all' ? 'pulse' : ''}`}
               onClick={() => void copy(rendered.map((r) => `- ${r.name} -\n${r.text}`).join('\n\n'), '__all')}
             >
-              <Icon name="copy" size={15} /> Копировать все
+              <Icon name="copy" size={15} /> {t.ads.copyAll}
             </button>
           )}
         </div>
@@ -105,7 +105,7 @@ export default function Ads(): ReactElement {
         {mode === 'line' && (
           <>
             <label className="fld">
-              <span>Заголовок (можно [вставлять отряд])</span>
+              <span>{t.ads.header}</span>
               <input
                 className="in"
                 value={settings.adsHeader}
@@ -114,12 +114,12 @@ export default function Ads(): ReactElement {
             </label>
             <div className="two-flds">
               <div className="fld">
-                <span>Цены берём из</span>
+                <span>{t.ads.source}</span>
                 <Select
                   value={settings.adsSource}
                   options={[
-                    { value: 'buy', label: 'Закупка (СКУПАЮ)' },
-                    { value: 'sell', label: 'Продажа (ПРОДАЮ)' },
+                    { value: 'buy', label: t.ads.sourceBuy },
+                    { value: 'sell', label: t.ads.sourceSell },
                     { value: 'net', label: t.ads.sourceNet },
                   ]}
                   onChange={(v) =>
@@ -132,7 +132,7 @@ export default function Ads(): ReactElement {
                 <Select
                   value={settings.adsRound}
                   options={[
-                    { value: 'thousand', label: 'До тысяч (16.000)' },
+                    { value: 'thousand', label: t.ads.roundThousand },
                     { value: 'hundred', label: t.ads.roundHundred },
                     { value: 'exact', label: t.ads.roundExact },
                   ]}
@@ -159,16 +159,14 @@ export default function Ads(): ReactElement {
               </label>
             </div>
             <pre className="ad-text big">{lineAd}</pre>
-            <div className="hint muted">
-              Порядок цен — от дорогих к дешёвым. Заполняется из прайса автоматически.
-            </div>
+            <div className="hint muted">{t.ads.lineHint}</div>
           </>
         )}
 
         {mode === 'perItem' && (
           <>
             <label className="fld">
-              <span>Шаблон по предмету</span>
+              <span>{t.ads.template}</span>
               <textarea
                 className="in ta"
                 rows={3}

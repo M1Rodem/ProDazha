@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import './auction.css';
-import { useApp } from '@/app/providers/StateProvider';
+import { useApp } from '@/entities/app-state';
 import { fetchHistory, fetchLots, type HistoryResp, type LotsResp } from '@/entities/auction/api';
 import { money, moneyCur, timeLeft } from '@/shared/lib/format';
 import { useI18n } from '@/shared/i18n';
 import PriceChart from '@/shared/ui/charts/PriceChart';
+import Select from '@/shared/ui/Select';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import { Icon } from '@/shared/ui/Icon';
 
@@ -104,17 +105,11 @@ export default function AuctionPage({ go }: { go: (tab: string) => void }): Reac
         <div className="card-head">
           <div className="card-title">{t.auction.title}</div>
           <div className="head-controls">
-            <select
-              className="in"
+            <Select
               value={settings.region}
-              onChange={(e) => dispatch({ type: 'updateSettings', patch: { region: e.target.value } })}
-            >
-              {REGIONS.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
+              options={REGIONS.map((r) => ({ value: r, label: r }))}
+              onChange={(v) => dispatch({ type: 'updateSettings', patch: { region: v } })}
+            />
             <button
               className="btn"
               disabled={loading || !current?.auctionId}
@@ -248,7 +243,7 @@ export default function AuctionPage({ go }: { go: (tab: string) => void }): Reac
                             minute: '2-digit',
                           })}
                         </td>
-                        <td className="mono">{timeLeft(l.endTime)}</td>
+                        <td className="mono">{timeLeft(l.endTime, t.timeLeft)}</td>
                       </tr>
                     ))}
                   </tbody>

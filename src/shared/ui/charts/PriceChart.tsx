@@ -7,6 +7,7 @@ import {
 } from 'react';
 import type { HistoryPoint } from '@/entities/auction/api';
 import { money } from '@/shared/lib/format';
+import { useI18n } from '@/shared/i18n';
 import './charts.css';
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
 
 /** Интерактивный график истории цен: ховер показывает точку и детали лота */
 export default function PriceChart({ points, currency, height = 220 }: Props): ReactElement {
+  const { t } = useI18n();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(600);
   const [hover, setHover] = useState<number | null>(null);
@@ -74,7 +76,7 @@ export default function PriceChart({ points, currency, height = 220 }: Props): R
     return (
       <div className="chart-block" ref={wrapRef}>
         <div className="spark-empty" style={{ width: '100%', height }}>
-          Нет данных для графика
+          {t.charts.noData}
         </div>
       </div>
     );
@@ -135,7 +137,7 @@ export default function PriceChart({ points, currency, height = 220 }: Props): R
             {money(hoverPt.price)}
             {currency && currency !== '—' ? ` ${currency}` : ''}
           </div>
-          <div className="muted">кол-во: {hoverPt.amount} шт</div>
+          <div className="muted">{t.charts.qty(hoverPt.amount)}</div>
           <div className="muted">
             {new Date(hoverPt.time).toLocaleString('ru-RU', {
               day: '2-digit',

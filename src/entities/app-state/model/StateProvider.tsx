@@ -6,61 +6,25 @@ import {
   useReducer,
   useState,
   type Dispatch,
-  type ReactNode,
   type ReactElement,
+  type ReactNode,
 } from 'react';
-import type { Settings } from '@/entities/settings/model/types';
-import type { Catalog, Item, TrackedItem } from '@/entities/item/model/types';
-import type { Deal } from '@/entities/deal/model/types';
+import type { Catalog } from '@/entities/item/model/types';
 import { uid } from '@/shared/lib/format';
 import { avgBuyPrice } from '@/shared/lib/calc';
-
-/** Корневое состояние приложения: прайс, журнал, настройки */
-export interface AppState {
-  items: Item[];
-  deals: Deal[];
-  settings: Settings;
-}
-
-
-const KEY = 'prodaza-state-v1';
-const OLD_KEY = 'prodazhnik-state-v1';
-
-export const DEFAULT_SETTINGS: Settings = {
-  commission: 0.05,
-  currency: '₽',
-  theme: 'dark',
-  accent: 'amber',
-  startCapital: 0,
-  region: 'RU',
-  autoRefreshSec: 60,
-  adsHeader: 'СКУПАЮ [Вступайте в мой отряд]',
-  adsRepeats: 3,
-  adsSource: 'buy',
-  adsRound: 'thousand',
-  adTemplate:
-    'СКУПАЮ {name} ПО {buy} — дорого, сразу, много!\nПРОДАЮ {name} ОПТОМ {lot} ШТ ЗА {sell}/ШТ — выгодно, пишите!',
-};
+import { STATE_KEY, OLD_STATE_KEY } from '@/shared/lib/storage-keys';
+import { makeItem } from '@/entities/item/model/makeItem';
+import type { Item } from '@/entities/item/model/types';
+import { DEFAULT_SETTINGS, type AppState, type Action } from './state';
+import { migrateOld, normalizeState } from './normalize';
 
 function defaultItems(): Item[] {
-  const mk = (name: string): Item => ({
-    id: uid(),
-    name,
-    buy: 0,
-    sell: 0,
-    stock: 0,
-    lotSize: 1,
-    auctionId: '',
-    category: '',
-    active: true,
-    iconData: null,
-  });
   return [
-    mk('Огромный подарок'),
-    mk('Большой подарок'),
-    mk('Обычный подарок'),
-    mk('Маленький подарок'),
-    mk('Скромный подарок'),
+    makeItem({ name: 'Огромный подарок' }),
+    makeItem({ name: 'Большой подарок' }),
+    makeItem({ name: 'Обычный подарок' }),
+    makeItem({ name: 'Маленький подарок' }),
+    makeItem({ name: 'Скромный подарок' }),
   ];
 }
 
@@ -72,109 +36,24 @@ function freshState(empty = false): AppState {
   };
 }
 
-/** Миграция со старого формата (v0.1: gifts → items) */
-function migrateOld(raw: string): AppState | null {
-  try {
-    const p = JSON.parse(raw) as {
-      gifts?: Array<{ id: string; name: string; buy: number; sell: number; stock: number; auctionId?: string }>;
-      deals?: Deal[];
-      settings?: Partial<Settings>;
-    };
-    if (!Array.isArray(p.gifts)) return null;
-    const items: Item[] = p.gifts.map((g) => ({
-      id: g.id || uid(),
-      name: g.name,
-      buy: g.buy,
-      sell: g.sell,
-      stock: g.stock,
-      lotSize: 100,
-      auctionId: g.auctionId ?? '',
-      category: '',
-      active: true,
-      iconData: null,
-    }));
-    const tracked: TrackedItem[] = p.gifts
-      .filter((g) => g.auctionId)
-      .map((g) => ({ auctionId: g.auctionId as string, name: g.name, category: '' }));
-    mergeTracked(items, tracked);
-    return {
-      items,
-      deals: (Array.isArray(p.deals) ? p.deals : []).map((d) => ({ ...d, kind: d.kind ?? 'sell' })),
-      settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) },
-    };
-  } catch {
-    return null;
-  }
-}
-
-/** Старые отслеживаемые предметы вливаются в позиции (по auctionId, без дублей) */
-function mergeTracked(items: Item[], tracked: TrackedItem[]): void {
-  for (const t of tracked) {
-    if (!t.auctionId) continue;
-    if (items.some((i) => i.auctionId === t.auctionId)) continue;
-    items.push({
-      id: uid(),
-      name: t.name,
-      buy: 0,
-      sell: 0,
-      stock: 0,
-      lotSize: 1,
-      auctionId: t.auctionId,
-      category: t.category ?? '',
-      active: true,
-      iconData: null,
-    });
-  }
-}
-
 function loadState(): AppState {
-  for (const key of [KEY, OLD_KEY]) {
+  for (const key of [STATE_KEY, OLD_STATE_KEY]) {
     try {
       const raw = localStorage.getItem(key);
       if (!raw) continue;
-      if (key === OLD_KEY) {
+      if (key === OLD_STATE_KEY) {
         const migrated = migrateOld(raw);
         if (migrated) return migrated;
         continue;
       }
-      const p = JSON.parse(raw) as Partial<AppState> & { tracked?: TrackedItem[] };
-      if (Array.isArray(p.items) && Array.isArray(p.deals) && p.settings) {
-        const items: Item[] = p.items.map((i) => ({
-          ...i,
-          auctionId: i.auctionId ?? '',
-          category: i.category ?? '',
-          lotSize: i.lotSize ?? 100,
-          active: i.active ?? true,
-          iconData: i.iconData ?? null,
-        }));
-        mergeTracked(items, Array.isArray(p.tracked) ? p.tracked : []);
-        return {
-          items,
-          deals: p.deals.map((d) => ({ ...d, kind: d.kind ?? 'sell' })),
-          settings: { ...DEFAULT_SETTINGS, ...p.settings },
-        };
-      }
+      const normalized = normalizeState(JSON.parse(raw) as Partial<AppState>);
+      if (normalized) return normalized;
     } catch {
       // повреждённое состояние — начнём заново
     }
   }
   return freshState();
 }
-
-export type Action =
-  | { type: 'updateItem'; id: string; patch: Partial<Item> }
-  | { type: 'addItem' }
-  | { type: 'addItemWith'; item: Item }
-  | { type: 'removeItem'; id: string }
-  | { type: 'purchase'; itemId: string; qty: number; price: number }
-  | { type: 'sell'; itemId: string; qty: number; price: number }
-  | { type: 'addDeal'; deal: Deal }
-  | { type: 'removeDeal'; id: string }
-  | { type: 'clearDeals' }
-  | { type: 'updateSettings'; patch: Partial<Settings> }
-  | { type: 'import'; state: AppState }
-  | { type: 'reset' }
-  | { type: 'moveItem'; from: number; to: number };
 
 function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
@@ -186,21 +65,7 @@ function reducer(state: AppState, action: Action): AppState {
     case 'addItem':
       return {
         ...state,
-        items: [
-          ...state.items,
-          {
-            id: uid(),
-            name: 'Новая позиция',
-            buy: 0,
-            sell: 0,
-            stock: 0,
-            lotSize: 100,
-            auctionId: '',
-            category: '',
-            active: true,
-            iconData: null,
-          },
-        ],
+        items: [...state.items, makeItem({ name: 'Новая позиция' }, 100)],
       };
     case 'addItemWith':
       return { ...state, items: [...state.items, action.item] };
@@ -208,10 +73,10 @@ function reducer(state: AppState, action: Action): AppState {
       const item = state.items.find((i) => i.id === action.itemId);
       if (!item || action.qty <= 0 || action.price < 0) return state;
       const paid = action.price * action.qty;
-      const deal: Deal = {
+      const deal = {
         id: uid(),
         ts: Date.now(),
-        kind: 'buy',
+        kind: 'buy' as const,
         itemId: item.id,
         itemName: item.name,
         qty: action.qty,
@@ -237,10 +102,10 @@ function reducer(state: AppState, action: Action): AppState {
       const gross = action.price * qty;
       const got = gross * (1 - state.settings.commission);
       const paid = avg * qty;
-      const deal: Deal = {
+      const deal = {
         id: uid(),
         ts: Date.now(),
-        kind: 'sell',
+        kind: 'sell' as const,
         itemId: item.id,
         itemName: item.name,
         qty,
@@ -300,7 +165,7 @@ export function StateProvider({ children }: { children: ReactNode }): ReactEleme
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
     } catch {
       // хранилище недоступно — работаем в памяти
     }
