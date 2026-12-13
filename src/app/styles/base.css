@@ -494,3 +494,5 @@ select.in::picker(select) { animation: menuIn 0.16s ease; }
   75% { transform: translateX(2px) rotate(400deg); }
   100% { transform: translateX(0) rotate(360deg); }
 }
+
+@keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } }

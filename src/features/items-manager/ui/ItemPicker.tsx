@@ -16,6 +16,7 @@ export default function ItemPicker({ onPick, taken }: Props): ReactElement {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [cursor, setCursor] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -37,6 +38,8 @@ export default function ItemPicker({ onPick, taken }: Props): ReactElement {
     onPick(entry);
     setQuery('');
     setOpen(false);
+    setClosing(true);
+    window.setTimeout(() => setClosing(false), 160);
     setCursor(0);
   }
 
@@ -53,6 +56,8 @@ export default function ItemPicker({ onPick, taken }: Props): ReactElement {
       pick(results[cursor]);
     } else if (e.key === 'Escape') {
       setOpen(false);
+    setClosing(true);
+    window.setTimeout(() => setClosing(false), 160);
     }
   }
 
@@ -77,8 +82,8 @@ export default function ItemPicker({ onPick, taken }: Props): ReactElement {
           </button>
         )}
       </div>
-      {open && query.trim() && (
-        <div className="picker-list">
+      {(open || closing) && query.trim() && (
+        <div className={`picker-list ${closing ? 'closing' : ''}`}>
           {results.length === 0 && <div className="picker-empty">{t.itemsManager.noResults}</div>}
           {results.map((x, i) => (
             <button
