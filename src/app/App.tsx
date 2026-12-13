@@ -76,7 +76,7 @@ function Shell(): ReactElement {
           ))}
         </nav>
         <div className="sidebar-foot mono">
-          v1.0.3 <LangSwitch />
+          v1.0.4 <LangSwitch />
         </div>
       </aside>
       <main className="main">
