@@ -243,7 +243,7 @@ export default function SettingsPage(): ReactElement {
 
         <div className="card wide">
           <div className="card-title">{t.settings.lookTitle}</div>
-          <label className="fld row">
+          <div className="fld row">
             <span>{t.settings.currency}</span>
             <Select
               value={settings.currency}
@@ -253,8 +253,8 @@ export default function SettingsPage(): ReactElement {
               }))}
               onChange={(v) => upd({ currency: v })}
             />
-          </label>
-          <label className="fld row">
+          </div>
+          <div className="fld row">
             <span>{t.settings.theme}</span>
             <Select
               value={settings.theme}
@@ -266,7 +266,7 @@ export default function SettingsPage(): ReactElement {
               ]}
               onChange={(v) => upd({ theme: v as typeof settings.theme })}
             />
-          </label>
+          </div>
           <div className="fld row">
             <span>{t.settings.accent}</span>
             <div className="swatches">
