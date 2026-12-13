@@ -138,7 +138,7 @@ export default function SettingsPage(): ReactElement {
               </span>
             </div>
             <div className="head-controls">
-              <button className="btn" disabled={idxBusy} onClick={() => void refreshIndex()}>
+              <button className={`btn ${idxBusy ? 'busy' : ''}`} disabled={idxBusy} onClick={() => void refreshIndex()}>
                 <Icon name="refresh" size={15} /> {idxBusy ? t.settings.refreshing : t.settings.refreshCatalog}
               </button>
               <button className="btn" onClick={() => setPositionsOpen(true)}>

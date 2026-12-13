@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { useI18n } from '@/shared/i18n';
+import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { markOnboardingSeen } from '../lib/flag';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import './onboarding.css';
@@ -14,17 +15,21 @@ interface Props {
 /** Обучение при первом входе: 6 шагов торгового цикла */
 export default function OnboardingModal({ open, onClose }: Props): ReactElement {
   const { t } = useI18n();
+  const { visible, closing } = useModalLifecycle(open);
 
   function finish(): void {
     markOnboardingSeen();
     onClose();
   }
 
-  if (!open) return <></>;
+  if (!visible) return <></>;
 
   return (
-    <div className="modal-overlay" onClick={finish}>
-      <div className="modal onboarding" onClick={(e) => e.stopPropagation()}>
+    <div className={`modal-overlay ${closing ? 'closing' : ''}`} onClick={finish}>
+      <div
+        className={`modal onboarding ${closing ? 'closing' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="card-title">{t.onboarding.title}</div>
         <div className="muted" style={{ marginBottom: 14 }}>{t.onboarding.subtitle}</div>
         <div className="ob-steps">

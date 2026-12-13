@@ -5,6 +5,7 @@ import { moneyCur, money, pct, dt } from '@/shared/lib/format';
 import { marginTone, MARGIN_LABEL, profitPerUnit, marginPct, capitalOf, stockEconomics } from '@/shared/lib/calc';
 import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
+import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import LineChart from '@/shared/ui/charts/LineChart';
 import { Icon } from '@/shared/ui/Icon';
 
@@ -21,6 +22,7 @@ export default function DashboardPage(): ReactElement {
   const units = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
 
   const [editCap, setEditCap] = useState(false);
+  const capModal = useModalLifecycle(editCap);
   const [capInput, setCapInput] = useState('');
 
   function saveCap(): void {
@@ -119,10 +121,13 @@ export default function DashboardPage(): ReactElement {
         </div>
       </div>
 
-      {editCap && (
-        <div className="modal-overlay" onClick={() => setEditCap(false)}>
+      {capModal.visible && (
+        <div
+          className={`modal-overlay ${capModal.closing ? 'closing' : ''}`}
+          onClick={() => setEditCap(false)}
+        >
           <div
-            className="modal"
+            className={`modal ${capModal.closing ? 'closing' : ''}`}
             style={{ width: 'min(480px, calc(100vw - 48px))' }}
             onClick={(e) => e.stopPropagation()}
           >

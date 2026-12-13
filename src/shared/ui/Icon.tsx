@@ -63,7 +63,7 @@ export type IconName = keyof typeof ICONS;
 export function Icon({ name, size = 18 }: { name: IconName; size?: number }): ReactElement {
   const Cmp = ICONS[name];
   return (
-    <span className="icon-wrap" style={{ fontSize: size }} aria-hidden>
+    <span className="icon-wrap" data-icon={name} style={{ fontSize: size }} aria-hidden>
       <Cmp size={size} strokeWidth={1.8} />
     </span>
   );

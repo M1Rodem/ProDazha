@@ -89,7 +89,11 @@ export default function UpdaterCard(): ReactElement {
     <div className="updater">
       <div className="updater-head">
         <div className="card-title" style={{ marginBottom: 0 }}>{t.updater.title}</div>
-        <button className="btn" disabled={busy || stage !== ''} onClick={() => void checkUpdate()}>
+        <button
+          className={`btn ${busy || stage !== '' ? 'busy' : ''}`}
+          disabled={busy || stage !== ''}
+          onClick={() => void checkUpdate()}
+        >
           <Icon name="refresh" size={15} /> {busy ? t.updater.checking : t.updater.check}
         </button>
       </div>

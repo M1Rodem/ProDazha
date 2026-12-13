@@ -196,16 +196,16 @@ export default function BuyPage(): ReactElement {
       <div className="stat-grid ops-strip">
         <div className="stat mini">
           <div className="stat-label">{t.buy.capitalNow}</div>
-          <div className="stat-value small accent">{moneyCur(capital, cur)}</div>
+          <div className="stat-value small accent">{moneyCur(useCountUp(capital), cur)}</div>
         </div>
         <div className="stat mini">
           <div className="stat-label">{t.buy.invested}</div>
-          <div className="stat-value small">{moneyCur(econ.invested, cur)}</div>
+          <div className="stat-value small">{moneyCur(useCountUp(econ.invested), cur)}</div>
         </div>
         <div className="stat mini">
           <div className="stat-label">{t.buy.stockProfit}</div>
           <div className="stat-value small accent">
-            {moneyCur(econ.profit, cur)}
+            {moneyCur(useCountUp(econ.profit), cur)}
           </div>
         </div>
       </div>
