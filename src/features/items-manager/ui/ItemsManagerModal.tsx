@@ -186,8 +186,9 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
       setHoverIdx(null);
       setDragging(false);
       setFollowY(0);
-      // через два кадра — снимаем offset: предмет плавно доезжает до своего места
+      // фиксируем отрисованную позицию, затем — снимаем offset: предмет плавно доезжает до своего места
       requestAnimationFrame(() => {
+        void listRef.current?.offsetHeight;
         requestAnimationFrame(() => setSettle({}));
       });
     }
