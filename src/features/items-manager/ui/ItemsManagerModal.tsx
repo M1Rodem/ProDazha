@@ -135,6 +135,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     dragRef.current = { id: item.id, index, grabY: e.clientY - rect.top, h: rect.height };
     setDragId(item.id);
     setGhost({ x: rect.left, y: rect.top, w: rect.width, h: rect.height });
+    document.body.classList.add('is-dragging');
     ensureScrollLoop();
 
     function onMove(ev: MouseEvent): void {
@@ -152,6 +153,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     function onUp(): void {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
+      document.body.classList.remove('is-dragging');
       if (scrollRaf.current) {
         cancelAnimationFrame(scrollRaf.current);
         scrollRaf.current = 0;
@@ -343,7 +345,12 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
             </div>
             <div className="modal-fields">
               <input className="in name-in" value={draggedItem.name} readOnly />
-              <input className="in mono id-in" value={draggedItem.auctionId} readOnly />
+              <input
+                className="in mono id-in"
+                placeholder={t.itemsManager.idPh}
+                value={draggedItem.auctionId}
+                readOnly
+              />
             </div>
             <div className="modal-meta mono">
               <div>

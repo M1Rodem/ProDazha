@@ -62,6 +62,8 @@
 
 
 /* ── drag ghost: полная копия карточки летит за курсором в портале ── */
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+body.is-dragging { user-select: none; }
 .modal-row.drag-ghost {
   position: fixed; z-index: 1000; pointer-events: none; margin: 0;
   background: var(--panel-solid);
