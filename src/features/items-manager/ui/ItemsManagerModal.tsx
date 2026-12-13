@@ -29,6 +29,9 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
   const rowHRef = useRef(66); // высота строки
   const shiftHRef = useRef(74); // высота строки + отступ
   const listHRef = useRef(0); // видимая высота списка
+  const followYRef = useRef(0);
+  const lastCursorYRef = useRef(0);
+  const scrollRafRef = useRef(0);
 
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -105,7 +108,10 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     setSettle({});
 
     function onMove(ev: MouseEvent): void {
-      setFollowY(clampFollow(ev.clientY - startYRef.current));
+      lastCursorYRef.current = ev.clientY;
+      const v = clampFollow(ev.clientY - startYRef.current);
+      followYRef.current = v;
+      setFollowY(v);
       // строка под курсором
       const rel = ev.clientY - listRef.current!.getBoundingClientRect().top + listRef.current!.scrollTop;
       const idx = Math.max(0, Math.min(items.length - 1, Math.floor(rel / shiftHRef.current)));
@@ -113,11 +119,49 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
         hoverIdxRef.current = idx;
         setHoverIdx(idx);
       }
+      ensureAutoScroll();
+    }
+
+    // автоскролл списка, когда курсор у верхнего/нижнего края
+    function ensureAutoScroll(): void {
+      if (scrollRafRef.current !== 0) return;
+      const step = (): void => {
+        const list = listRef.current;
+        if (!list || dragIdxRef.current === null) {
+          scrollRafRef.current = 0;
+          return;
+        }
+        const rect = list.getBoundingClientRect();
+        let s = 0;
+        if (lastCursorYRef.current < rect.top + 32) s = -8;
+        else if (lastCursorYRef.current > rect.bottom - 32) s = 8;
+        if (s === 0) {
+          scrollRafRef.current = 0;
+          return;
+        }
+        list.scrollTop += s;
+        rowTopRef.current -= s;
+        const v = clampFollow(followYRef.current + s);
+        followYRef.current = v;
+        setFollowY(v);
+        const rel = lastCursorYRef.current - rect.top + list.scrollTop;
+        const idx = Math.max(0, Math.min(items.length - 1, Math.floor(rel / shiftHRef.current)));
+        if (hoverIdxRef.current !== idx) {
+          hoverIdxRef.current = idx;
+          setHoverIdx(idx);
+        }
+        scrollRafRef.current = requestAnimationFrame(step);
+      };
+      scrollRafRef.current = requestAnimationFrame(step);
     }
 
     function onUp(): void {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
+      if (scrollRafRef.current !== 0) {
+        cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = 0;
+      }
       const from = dragIdxRef.current;
       const to = hoverIdxRef.current;
       if (from === null || to === null || from === to) {
@@ -130,15 +174,10 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
         return;
       }
 
-      // плавная посадка: каждому ряду — offset от старой позиции к новой (FLIP)
+      // плавная посадка: предмет доезжает из позиции под курсором в свой новый слот
       const H = shiftHRef.current;
       const offs: Record<string, number> = {};
-      items.forEach((it, i) => {
-        let d = 0;
-        if (i === from) d = (to - from) * -H;
-        else if (from < to ? i > from && i <= to : i >= to && i < from) d = from < to ? -H : H;
-        if (Math.abs(d) > 1) offs[it.id] = d;
-      });
+      offs[items[from].id] = (from - to) * H + followYRef.current;
       setSettle(offs);
       dispatch({ type: 'moveItem', from, to });
       dragIdxRef.current = null;
@@ -147,7 +186,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
       setHoverIdx(null);
       setDragging(false);
       setFollowY(0);
-      // через два кадра — снимаем offsets: ряды плавно доезжают до своих мест
+      // через два кадра — снимаем offset: предмет плавно доезжает до своего места
       requestAnimationFrame(() => {
         requestAnimationFrame(() => setSettle({}));
       });
