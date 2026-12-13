@@ -24,7 +24,11 @@ pub fn run() {
             commands::items::load_items_index,
             commands::items::update_items_index,
             commands::updater::updater_check,
-            commands::updater::updater_install
+            commands::updater::updater_install,
+            commands::config::config_open_folder,
+            commands::config::config_save_dialog,
+            commands::config::config_save_file,
+            commands::config::config_load_dialog
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

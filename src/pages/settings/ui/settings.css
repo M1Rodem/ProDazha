@@ -98,3 +98,7 @@ html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background
   gap: 6px 18px; margin-top: 10px; font-size: 13px;
 }
 .link-accent { color: var(--accent); }
+
+/* - данные: вертикальный список действий - */
+.data-btns { display: flex; flex-direction: column; gap: 8px; }
+.data-btns .btn { justify-content: flex-start; width: 100%; max-width: 320px; }

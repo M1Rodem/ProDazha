@@ -5,7 +5,7 @@ import { useI18n } from '@/shared/i18n';
 import { loadItemsIndex, updateItemsIndex } from '@/entities/item/api/itemsIndex';
 import { clampNum, uid } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
-import { writeText, readText } from '@tauri-apps/plugin-clipboard-manager';
+import { invoke } from '@tauri-apps/api/core';
 import { Icon } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
@@ -72,24 +72,35 @@ export default function SettingsPage(): ReactElement {
     }
   }
 
-  async function backup(): Promise<void> {
+  async function openDataFolder(): Promise<void> {
     try {
-      await writeText(JSON.stringify(state, null, 2));
-      toast(t.settings.backupOk);
-    } catch {
-      toast(t.settings.backupFail);
+      await invoke('config_open_folder');
+    } catch (e) {
+      toast(t.settings.configFail(String(e)));
     }
   }
 
-  async function restore(): Promise<void> {
+  async function saveConfig(): Promise<void> {
     try {
-      const raw = await readText();
+      const path = await invoke<string | null>('config_save_dialog');
+      if (!path) return;
+      await invoke('config_save_file', { path, content: JSON.stringify(state, null, 2) });
+      toast(t.settings.configSaved);
+    } catch (e) {
+      toast(t.settings.configFail(String(e)));
+    }
+  }
+
+  async function loadConfig(): Promise<void> {
+    try {
+      const raw = await invoke<string | null>('config_load_dialog');
+      if (!raw) return;
       const parsed = JSON.parse(raw) as typeof state;
       if (!Array.isArray(parsed.items) || !parsed.settings) throw new Error('битый формат');
       dispatch({ type: 'import', state: parsed });
-      toast(t.settings.restoreOk);
+      toast(t.settings.configLoaded);
     } catch (e) {
-      toast(t.settings.restoreFail(String(e)));
+      toast(t.settings.configFail(String(e)));
     }
   }
 
@@ -346,12 +357,15 @@ export default function SettingsPage(): ReactElement {
 
         <div className="card wide">
           <div className="card-title">{t.settings.dataTitle}</div>
-          <div className="btn-row">
-            <button className="btn" onClick={() => void backup()}>
-              <Icon name="copy" size={15} /> {t.settings.backup}
+          <div className="data-btns">
+            <button className="btn" onClick={() => void openDataFolder()}>
+              <Icon name="folder" size={15} /> {t.settings.openDataPath}
             </button>
-            <button className="btn" onClick={() => void restore()}>
-              <Icon name="save" size={15} /> {t.settings.restore}
+            <button className="btn" onClick={() => void saveConfig()}>
+              <Icon name="save" size={15} /> {t.settings.saveConfig}
+            </button>
+            <button className="btn" onClick={() => void loadConfig()}>
+              <Icon name="open" size={15} /> {t.settings.loadConfig}
             </button>
             <button className="btn btn-danger-ghost" onClick={() => setResetOpen(true)}>
               <Icon name="trash" size={15} /> {t.settings.reset}
