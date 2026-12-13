@@ -9,6 +9,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { Icon } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
+import Select from '@/shared/ui/Select';
 import ItemPicker from '@/features/items-manager/ui/ItemPicker';
 import ItemsManagerModal from '@/features/items-manager/ui/ItemsManagerModal';
 import UpdaterCard from '@/features/updater/ui/UpdaterCard';
@@ -242,33 +243,32 @@ export default function SettingsPage(): ReactElement {
 
         <div className="card wide">
           <div className="card-title">{t.settings.lookTitle}</div>
-          <label className="fld row">
-            <span>{t.settings.currency}</span>
-            <select
-              className="in"
-              value={settings.currency}
-              onChange={(e) => upd({ currency: e.target.value })}
-            >
-              {['₽', 'k', '$', '€', '₴', '₸', '—'].map((c) => (
-                <option key={c} value={c}>
-                  {c === '—' ? t.settings.noSign : c}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="fld row">
-            <span>{t.settings.theme}</span>
-            <select
-              className="in"
-              value={settings.theme}
-              onChange={(e) => upd({ theme: e.target.value as typeof settings.theme })}
-            >
-              <option value="dark">{t.settings.themeDark}</option>
-              <option value="emission">{t.settings.themeEmission}</option>
-              <option value="snow">{t.settings.themeSnow}</option>
-              <option value="light">{t.settings.themeLight}</option>
-            </select>
-          </label>
+          <div className="two-col">
+            <div className="fld">
+              <span>{t.settings.currency}</span>
+              <Select
+                value={settings.currency}
+                options={['₽', 'k', '$', '€', '₴', '₸', '—'].map((c) => ({
+                  value: c,
+                  label: c === '—' ? t.settings.noSign : c,
+                }))}
+                onChange={(v) => upd({ currency: v })}
+              />
+            </div>
+            <div className="fld">
+              <span>{t.settings.theme}</span>
+              <Select
+                value={settings.theme}
+                options={[
+                  { value: 'dark', label: t.settings.themeDark },
+                  { value: 'emission', label: t.settings.themeEmission },
+                  { value: 'snow', label: t.settings.themeSnow },
+                  { value: 'light', label: t.settings.themeLight },
+                ]}
+                onChange={(v) => upd({ theme: v as typeof settings.theme })}
+              />
+            </div>
+          </div>
           <div className="fld row">
             <span>{t.settings.accent}</span>
             <div className="swatches">

@@ -7,6 +7,7 @@ import { dot, money, roundForAds, curSuffix } from '@/shared/lib/format';
 import type { AdsRound, AdsSource } from '@/entities/settings/model/types';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { Icon } from '@/shared/ui/Icon';
+import Select from '@/shared/ui/Select';
 
 export default function Ads(): ReactElement {
   const { state, dispatch } = useApp();
@@ -112,34 +113,34 @@ export default function Ads(): ReactElement {
               />
             </label>
             <div className="two-flds">
-              <label className="fld">
+              <div className="fld">
                 <span>Цены берём из</span>
-                <select
-                  className="in"
+                <Select
                   value={settings.adsSource}
-                  onChange={(e) =>
-                    dispatch({ type: 'updateSettings', patch: { adsSource: e.target.value as AdsSource } })
+                  options={[
+                    { value: 'buy', label: 'Закупка (СКУПАЮ)' },
+                    { value: 'sell', label: 'Продажа (ПРОДАЮ)' },
+                    { value: 'net', label: t.ads.sourceNet },
+                  ]}
+                  onChange={(v) =>
+                    dispatch({ type: 'updateSettings', patch: { adsSource: v as AdsSource } })
                   }
-                >
-                  <option value="buy">Закупка (СКУПАЮ)</option>
-                  <option value="sell">Продажа (ПРОДАЮ)</option>
-                  <option value="net">{t.ads.sourceNet}</option>
-                </select>
-              </label>
-              <label className="fld">
+                />
+              </div>
+              <div className="fld">
                 <span>{t.ads.rounding}</span>
-                <select
-                  className="in"
+                <Select
                   value={settings.adsRound}
-                  onChange={(e) =>
-                    dispatch({ type: 'updateSettings', patch: { adsRound: e.target.value as AdsRound } })
+                  options={[
+                    { value: 'thousand', label: 'До тысяч (16.000)' },
+                    { value: 'hundred', label: t.ads.roundHundred },
+                    { value: 'exact', label: t.ads.roundExact },
+                  ]}
+                  onChange={(v) =>
+                    dispatch({ type: 'updateSettings', patch: { adsRound: v as AdsRound } })
                   }
-                >
-                  <option value="thousand">До тысяч (16.000)</option>
-                  <option value="hundred">{t.ads.roundHundred}</option>
-                  <option value="exact">{t.ads.roundExact}</option>
-                </select>
-              </label>
+                />
+              </div>
               <label className="fld">
                 <span>{t.ads.repeats}</span>
                 <input
