@@ -270,9 +270,8 @@ export default function SettingsPage(): ReactElement {
                     <div>
                       склад <b>{it.stock}</b> шт
                     </div>
-                    <div className="muted">
-                      закуп {money(it.buy)} · прод {money(it.sell)}
-                    </div>
+                    <div className="muted">закуп {money(it.buy)}</div>
+                    <div className="muted">прод {money(it.sell)}</div>
                   </div>
                   <button
                     className="icon-btn"
