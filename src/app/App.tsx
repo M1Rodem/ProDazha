@@ -1,6 +1,9 @@
 import { useState, useEffect, type ReactNode, type ReactElement } from 'react';
+import { getVersion } from '@tauri-apps/api/app';
+import { invoke } from '@tauri-apps/api/core';
 import { StateProvider } from './providers/StateProvider';
 import { I18nProvider, useI18n } from '@/shared/i18n';
+import { toast } from '@/shared/lib/toast';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import Toasts from '@/shared/ui/Toasts';
@@ -65,6 +68,26 @@ function Shell(): ReactElement {
     };
     document.addEventListener('wheel', onWheel, { passive: true });
     return () => document.removeEventListener('wheel', onWheel);
+  }, []);
+
+  // проверка версии один раз при запуске: вышла новая — тост-подсказка в настройки
+  useEffect(() => {
+    void (async () => {
+      try {
+        const v = await getVersion();
+        const res = await invoke<{
+          latest: string;
+          update_available: boolean;
+          download_url: string | null;
+        }>('updater_check', { currentVersion: v, token: '' });
+        if (res.update_available && res.download_url) {
+          toast(t.updater.launchToast(res.latest), 7000);
+        }
+      } catch {
+        // оффлайн/сбой при старте — молча, без спама
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

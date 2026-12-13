@@ -332,6 +332,7 @@ export const ru = {
     upToDate: (v: string) => `У тебя последняя версия — v${v}`,
     available: (v: string) => `Доступна новая версия: v${v}`,
     availableNow: (v: string) => `Доступна новая версия: v${v}`,
+    launchToast: (v: string) => `Новая версия v${v} — перейди в Настройки → Обновления → Установить`,
     noAsset: (v: string) => `Релиз v${v} есть, но файл установщика не найден`,
     downloadingToast: 'Скачиваю обновление — не закрывайте окно…',
     installingToast:

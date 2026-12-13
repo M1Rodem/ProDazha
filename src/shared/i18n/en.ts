@@ -326,6 +326,7 @@ export const en: Dictionary = {
     upToDate: (v: string) => `You are on the latest version — v${v}`,
     available: (v: string) => `New version available: v${v}`,
     availableNow: (v: string) => `New version available: v${v}`,
+    launchToast: (v: string) => `New version v${v} — go to Settings → Updates → Install`,
     noAsset: (v: string) => `Release v${v} exists but the installer file was not found`,
     downloadingToast: 'Downloading the update — do not close the window…',
     installingToast:
