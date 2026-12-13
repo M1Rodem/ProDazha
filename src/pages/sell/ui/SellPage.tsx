@@ -2,8 +2,7 @@ import { useState, type ReactElement } from 'react';
 import './sell.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
-import { money, moneyCur, dt, clampNum } from '@/shared/lib/format';
-import { curSuffix } from '@/shared/lib/format';
+import { money, moneyCur, dt, clampNum, curSuffix } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
@@ -113,7 +112,7 @@ export default function SellPage(): ReactElement {
                 onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || 0))}
               />
               <em className="hint">
-                {t.sell.priceHint(`${money(unit)}${cur !== '—' ? ` ${cur}` : ''}`, t.sell.pcs)}
+                {t.sell.priceHint(`${money(unit)}${curSuffix(cur)}`, t.sell.pcs)}
               </em>
             </div>
             <div className="fld">
