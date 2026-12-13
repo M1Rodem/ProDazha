@@ -43,24 +43,24 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 function defaultItems(): Item[] {
-  const mk = (name: string, buy: number, sell: number): Item => ({
+  const mk = (name: string): Item => ({
     id: uid(),
     name,
-    buy,
-    sell,
+    buy: 0,
+    sell: 0,
     stock: 0,
-    lotSize: 100,
+    lotSize: 1,
     auctionId: '',
     category: '',
     active: true,
     iconData: null,
   });
   return [
-    mk('Огромный подарок', 16500, 18000),
-    mk('Большой подарок', 7000, 9500),
-    mk('Обычный подарок', 4000, 6000),
-    mk('Маленький подарок', 3000, 6000),
-    mk('Скромный подарок', 3000, 6000),
+    mk('Огромный подарок'),
+    mk('Большой подарок'),
+    mk('Обычный подарок'),
+    mk('Маленький подарок'),
+    mk('Скромный подарок'),
   ];
 }
 
