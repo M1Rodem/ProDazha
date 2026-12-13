@@ -11,8 +11,34 @@ mod domain;
 mod infra;
 mod services;
 
+use sysinfo::System;
+
+/// Убить осиротевшие WebView2-процессы предыдущего запуска:
+/// при жёстком убийстве приложения msedgewebview2 остаются висеть и держат
+/// блокировку папки данных — новый запуск получает чёрный экран.
+/// Вызывается ДО создания своего WebView, поэтому задевает только «мертвецов».
+fn kill_orphaned_webviews() {
+    let mut sys = System::new();
+    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+    for (pid, proc) in sys.processes() {
+        let name = proc.name().to_string_lossy().to_lowercase();
+        let cmd = proc
+            .cmd()
+            .iter()
+            .map(|a| a.to_string_lossy())
+            .collect::<Vec<_>>()
+            .join(" ");
+        if name.contains("msedgewebview2") && cmd.contains("com.staro.prodazhnik") {
+            let _ = proc.kill();
+            let _ = pid; // для отладки при необходимости
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    kill_orphaned_webviews();
+
     tauri::Builder::default()
         // второй экземпляр приложения не запускается: фокус уходит в первое
         // (двойной запуск блокировал папку данных WebView2 -> чёрный экран)

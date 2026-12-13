@@ -28,6 +28,7 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "nat
 thiserror = "2"
 tauri-plugin-single-instance = "2"
 rfd = "0.15"
+sysinfo = "0.33"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
