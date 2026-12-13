@@ -29,7 +29,6 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
   const [dragId, setDragId] = useState<string | null>(null);
   const [ghost, setGhost] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [settling, setSettling] = useState(false);
-  const [dragging, setDragging] = useState(false);
   const scrollRaf = useRef(0);
   const lastY = useRef(0);
 
@@ -117,7 +116,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     dragRef.current = { id: item.id, index, grabY: e.clientY - rect.top };
     setDragId(item.id);
     setGhost({ x: rect.left, y: rect.top, w: rect.width, h: rect.height });
-    setDragging(true);
+    
     ensureScrollLoop();
 
     function onMove(ev: MouseEvent): void {
@@ -149,7 +148,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
         setGhost(null);
         setSettling(false);
         dragRef.current = null;
-        setDragging(false);
+        
       }, 170);
     }
 
