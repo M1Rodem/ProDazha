@@ -1,0 +1,41 @@
+.calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: stretch; margin-bottom: 16px; }
+.calc-grid > .card { margin-bottom: 0; }
+.qty-row { display: flex; gap: 10px; align-items: flex-end; }
+.qty-row .grow { flex: 1; }
+.quick-lots { display: flex; gap: 6px; padding-bottom: 14px; }
+.res-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-soft); }
+.res-row:first-of-type { border-top: none; }
+.res-big {
+  margin-top: 10px; padding: 16px;
+  border: 1px solid var(--accent); border-radius: 12px;
+  background: var(--accent-soft);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.res-big b { font-size: 26px; }
+.inverse { margin-top: 16px; padding-top: 6px; border-top: 1px dashed var(--border); }
+.qty-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.qty-input { width: 110px; }
+.qchip { padding: 7px 12px; font-size: 12.5px; border-radius: 999px; min-width: 0; }
+.qchip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.price-wrap { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.price-wrap .in { width: 180px; }
+.price-wrap .hint { text-align: right; }
+.profit-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin: 6px 0;
+}
+.profit-row.is-ok { border-color: var(--ok); background: rgba(74, 222, 128, 0.08); }
+.profit-row.is-bad { border-color: var(--bad); background: rgba(255, 107, 94, 0.08); }
+.res-row.profit-row { justify-content: flex-start; gap: 10px; }
+.res-row.profit-row.is-ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+.res-row.profit-row.is-bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); }
+.result .res-row { border-top: 1px solid var(--border-soft); }
+.result .res-row:first-of-type { border-top: none; }
+.row-val { display: inline-flex; align-items: center; gap: 6px; }
+.copy-btn { width: 22px; height: 22px; }
+.copy-btn:hover { color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 640px) {
+  .res-big b { font-size: 20px; }
+}

@@ -1,0 +1,74 @@
+.price-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.price-grid.big-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 16px; }
+.stock-card { margin-bottom: 0; padding: 16px 18px; }
+.pos-card { margin-bottom: 0; padding: 14px 16px; }
+.pos-head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+.pos-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; }
+.stock-card .pos-name { font-weight: 600; font-size: 15px; }
+.pos-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-bottom: 12px; }
+.pos-fld { display: flex; flex-direction: column; gap: 4px; }
+.pos-fld > span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.pos-fld .in { width: 100%; padding: 6px 9px; }
+.pos-math { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; border-top: 1px dashed var(--border); padding-top: 10px; }
+.pos-math > div { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+
+/* ── склад: быстрый расчёт скупки в карточке ── */
+.pos-quick {
+  display: flex; align-items: center; gap: 8px;
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+  border: 1px dashed var(--accent);
+  border-radius: 10px; padding: 8px 10px; margin-bottom: 6px;
+}
+.pos-quick-label { color: var(--muted); font-size: 12px; flex-shrink: 0; }
+.pos-quick .in { width: 90px; padding: 5px 8px; }
+.pos-quick .pay { font-weight: 700; font-size: 14.5px; margin-left: auto; }
+.pos-quick-sub { font-size: 12px; margin: -2px 0 8px; }
+
+.stock-count-row {
+  display: flex; align-items: baseline; gap: 0;
+  margin: 14px 0 12px;
+}
+.stock-count { font-size: 15px; letter-spacing: 0.06em; color: var(--text); }
+.stock-count b { font-size: 20px; color: var(--accent); font-family: Consolas, ui-monospace, monospace; }
+.stock-slash { color: var(--muted); margin: 0 3px 0 1px; font-size: 15px; }
+.stock-avg { font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
+.stock-avg .click-copy { border-bottom: none; }
+.stock-nums {
+  background: var(--panel-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.stock-nums-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12.5px;
+}
+.stock-nums-row + .stock-nums-row { border-top: 1px solid var(--border-soft); margin-top: 8px; padding-top: 8px; }
+.stock-econ {
+  display: flex;
+  background: var(--panel-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  overflow: hidden;
+}
+.stock-econ .econ-col {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 2px 12px;
+}
+.stock-econ .econ-col + .econ-col { border-left: 1px solid var(--border); }
+.stock-econ .econ-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.stock-econ b { font-size: 14px; font-weight: 700; }
+.stock-profit {
+  display: flex; justify-content: space-between; align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.stock-profit.is-ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+.stock-profit.is-bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); }

@@ -1,0 +1,134 @@
+/* ─── ProDazha · темы и переменные ─── */
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0e0d;
+  --panel: #121615;
+  --panel-2: #171c1a;
+  --border: #232b28;
+  --border-soft: #1a211e;
+  --text: #e9e7e0;
+  --muted: #96a19b;
+  --ok: #4ade80;
+  --warn: #f5b53f;
+  --bad: #ff6b5e;
+  --gold: #ffd166;
+}
+
+html[data-accent='amber'] { --accent: #ffb02e; --accent-ink: #1a1204; --accent-soft: rgba(255, 176, 46, 0.13); }
+html[data-accent='green'] { --accent: #a8ff3e; --accent-ink: #101c02; --accent-soft: rgba(168, 255, 62, 0.12); }
+html[data-accent='cyan']  { --accent: #38e0ff; --accent-ink: #04181f; --accent-soft: rgba(56, 224, 255, 0.12); }
+html[data-accent='red']   { --accent: #ff5a52; --accent-ink: #2a0505; --accent-soft: rgba(255, 90, 82, 0.13); }
+html[data-accent='pink']  { --accent: #e05adf; --accent-ink: #250824; --accent-soft: rgba(224, 90, 223, 0.12); }
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --bg: #e2e4e0;
+  --panel: #f6f6f4;
+  --panel-2: #ebebe8;
+  --border: #d3d5cf;
+  --border-soft: #dde0d9;
+  --text: #17191b;
+  --muted: #5b635f;
+  --ok: #15803d;
+  --warn: #a16207;
+  --bad: #b91c1c;
+  --gold: #a16207;
+}
+
+/* на светлом акценты темнее — не сливаются с фоном */
+html[data-theme='light'][data-accent='amber'] { --accent: #9a6200; --accent-ink: #ffffff; --accent-soft: rgba(154, 98, 0, 0.14); }
+html[data-theme='light'][data-accent='green'] { --accent: #3f7d00; --accent-ink: #ffffff; --accent-soft: rgba(63, 125, 0, 0.13); }
+html[data-theme='light'][data-accent='cyan']  { --accent: #0b7c99; --accent-ink: #ffffff; --accent-soft: rgba(11, 124, 153, 0.13); }
+html[data-theme='light'][data-accent='red']   { --accent: #b4241c; --accent-ink: #ffffff; --accent-soft: rgba(180, 36, 28, 0.13); }
+html[data-theme='light'][data-accent='pink']  { --accent: #a826a4; --accent-ink: #ffffff; --accent-soft: rgba(168, 38, 164, 0.13); }
+
+/* тема «Выброс» — багровое небо: кровь, оранж, бордо */
+html[data-theme='emission'] {
+  color-scheme: dark;
+  --bg: #0c0809;
+  --panel: rgba(24, 15, 16, 0.78);
+  --panel-2: rgba(34, 19, 19, 0.78);
+  --border: #3d211c;
+  --border-soft: #2c1a17;
+  --text: #ecddd8;
+  --muted: #a88f88;
+}
+
+html[data-theme='emission'][data-accent='amber'] { --accent: #ffb02e; --accent-ink: #2a0505; }
+html[data-theme='emission'][data-accent='green'] { --accent: #8fdc5a; --accent-ink: #0a1404; }
+html[data-theme='emission'][data-accent='cyan']  { --accent: #5cd8ff; --accent-ink: #04181f; }
+html[data-theme='emission'][data-accent='red']   { --accent: #ff6b62; --accent-ink: #2a0505; }
+html[data-theme='emission'][data-accent='pink']  { --accent: #ef7bee; --accent-ink: #250824; }
+
+/* тема «Снежная буря» — ночь, северное сияние */
+html[data-theme='snow'] {
+  color-scheme: dark;
+  --bg: #090e16;
+  --panel: #0f1722;
+  --panel-2: #131d2d;
+  --border: #22314b;
+  --border-soft: #1a2537;
+  --text: #e6edf8;
+  --muted: #8296b5;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --gold: #fbbf24;
+}
+
+html[data-theme='snow'] body::before {
+  background:
+    radial-gradient(800px 460px at 15% -6%, rgba(70, 220, 155, 0.11), transparent 55%),
+    radial-gradient(650px 380px at 88% 0%, rgba(110, 130, 250, 0.11), transparent 55%),
+    radial-gradient(900px 520px at 50% 118%, rgba(55, 85, 150, 0.16), transparent 60%);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  overflow: hidden;
+  user-select: none;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 500px at 8% -10%, var(--accent-soft), transparent 60%),
+    radial-gradient(700px 420px at 105% 110%, rgba(255, 107, 94, 0.05), transparent 60%);
+}
+
+html[data-theme='emission'] body::before {
+  background:
+    radial-gradient(750px 430px at 12% -8%, rgba(225, 55, 40, 0.26), transparent 55%),
+    radial-gradient(650px 400px at 88% 4%, rgba(235, 125, 30, 0.24), transparent 55%),
+    radial-gradient(800px 500px at 100% 100%, rgba(125, 18, 26, 0.26), transparent 60%),
+    radial-gradient(500px 320px at 42% 62%, rgba(190, 75, 22, 0.16), transparent 55%);
+}
+
+html[data-theme='snow'] body::before {
+  background:
+    radial-gradient(900px 500px at 8% -10%, rgba(120, 160, 210, 0.18), transparent 60%),
+    radial-gradient(700px 420px at 105% 110%, rgba(90, 130, 180, 0.12), transparent 60%);
+}
+
+.mono, input.mono, td.mono, b.mono {
+  font-family: Consolas, 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+input, select, textarea, button { font: inherit; color: inherit; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2b3430; border-radius: 8px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: #3a4640; }
+::-webkit-scrollbar-track { background: transparent; }

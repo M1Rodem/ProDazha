@@ -1,0 +1,9 @@
+.item-ph {
+  display: grid; place-items: center; flex-shrink: 0;
+  color: var(--muted);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-weight: 700;
+}
+.item-img { border-radius: 5px; background: #000; object-fit: cover; flex-shrink: 0; image-rendering: auto; }

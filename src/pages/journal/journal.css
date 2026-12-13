@@ -1,0 +1,2 @@
+.journal-tbl td.num, .journal-tbl th:nth-child(n + 4) { text-align: right; }
+.journal-tbl td.chip-cell, .journal-tbl th:nth-child(2) { text-align: left; }

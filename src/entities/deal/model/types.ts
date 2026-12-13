@@ -1,0 +1,22 @@
+export type DealKind = 'buy' | 'sell';
+
+export interface Deal {
+  id: string;
+  /** epoch ms */
+  ts: number;
+  /** покупка у продавца или продажа на аукционе */
+  kind: DealKind;
+  /** ссылка на позицию прайса (для новых сделок) */
+  itemId?: string;
+  /** название позиции на момент сделки */
+  itemName: string;
+  qty: number;
+  /** цена за штуку в этой сделке */
+  price: number;
+  /** buy: сумма продавцу; sell: себестоимость (средняя закупка × кол-во) */
+  paid: number;
+  /** buy: 0; sell: чистыми после комиссии */
+  got: number;
+  /** buy: 0; sell: got − paid */
+  profit: number;
+}

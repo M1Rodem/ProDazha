@@ -1,0 +1,14 @@
+.dash-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.gift-rows { display: flex; flex-direction: column; gap: 14px; }
+.gift-row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gift-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gift-row-nums { font-size: 12.5px; margin-top: 3px; }
+.mbar { height: 5px; border-radius: 4px; background: var(--border-soft); margin-top: 7px; overflow: hidden; }
+.mbar-fill { height: 100%; border-radius: 4px; }
+.deal-mini { display: flex; flex-direction: column; }
+.deal-mini-row {
+  display: grid; grid-template-columns: 92px 82px 1fr auto;
+  gap: 10px; padding: 7px 2px; font-size: 12.5px;
+  border-top: 1px solid var(--border-soft); align-items: center;
+}
+.deal-mini-row .chip { padding: 2px 8px; font-size: 11px; min-width: 72px; justify-content: center; }

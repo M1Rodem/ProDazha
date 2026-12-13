@@ -1,0 +1,102 @@
+import { useState, useEffect, type ReactNode, type ReactElement } from 'react';
+import { StateProvider } from './providers/StateProvider';
+import { Icon, type IconName } from '@/shared/ui/Icon';
+import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
+import { getDict } from '@/shared/i18n';
+import DashboardPage from '@/pages/dashboard/ui/DashboardPage';
+import BuyPage from '@/pages/buy/ui/BuyPage';
+import StockPage from '@/pages/stock/ui/StockPage';
+import SellPage from '@/pages/sell/ui/SellPage';
+import AuctionPage from '@/pages/auction/ui/AuctionPage';
+import JournalPage from '@/pages/journal/ui/JournalPage';
+import AdsPage from '@/pages/ads/ui/AdsPage';
+import SettingsPage from '@/pages/settings/ui/SettingsPage';
+
+interface Tab {
+  id: string;
+  title: string;
+  sub: string;
+  icon: IconName;
+  node: (go: (tab: string) => void) => ReactNode;
+}
+
+// словарь читается при старте сессии; смена языка на лету придёт вместе с переключателем
+const t = getDict();
+
+const TABS: Tab[] = [
+  { id: 'dash', title: t.nav.dashboard, sub: t.nav.dashboardSub, icon: 'dash', node: () => <DashboardPage /> },
+  { id: 'buy', title: t.nav.buy, sub: t.nav.buySub, icon: 'cart', node: () => <BuyPage /> },
+  { id: 'stock', title: t.nav.stock, sub: t.nav.stockSub, icon: 'warehouse', node: () => <StockPage /> },
+  { id: 'sell', title: t.nav.sell, sub: t.nav.sellSub, icon: 'trend', node: () => <SellPage /> },
+  { id: 'auction', title: t.nav.auction, sub: t.nav.auctionSub, icon: 'globe', node: (go) => <AuctionPage go={go} /> },
+  { id: 'journal', title: t.nav.journal, sub: t.nav.journalSub, icon: 'book', node: () => <JournalPage /> },
+  { id: 'ads', title: t.nav.ads, sub: t.nav.adsSub, icon: 'ads', node: () => <AdsPage /> },
+  { id: 'settings', title: t.nav.settings, sub: t.nav.settingsSub, icon: 'gear', node: () => <SettingsPage /> },
+];
+
+function Shell(): ReactElement {
+  const [active, setActive] = useState('dash');
+  const tab = TABS.find((x) => x.id === active) ?? TABS[0];
+
+  // колесо мыши не должно менять число в number-инпутах
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      const el = e.target as HTMLElement;
+      if (el instanceof HTMLInputElement && el.type === 'number') el.blur();
+    };
+    document.addEventListener('wheel', onWheel, { passive: true });
+    return () => document.removeEventListener('wheel', onWheel);
+  }, []);
+
+  return (
+    <div className="shell">
+      <aside className="sidebar">
+        <div className="logo">
+          <div className="logo-mark">
+            <LogoTrefoil size={26} />
+          </div>
+          <div className="logo-text">
+            <div className="logo-title">{t.app.title}</div>
+            <div className="logo-sub">{t.app.subtitle}</div>
+          </div>
+        </div>
+        <nav className="nav">
+          {TABS.map((x) => (
+            <button
+              key={x.id}
+              className={`nav-item ${active === x.id ? 'active' : ''}`}
+              onClick={() => setActive(x.id)}
+              title={x.title}
+            >
+              <Icon name={x.icon} size={17} />
+              <span className="nav-label">{x.title}</span>
+              {active === x.id && <i className="nav-dot" />}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-foot mono">
+          v1.0.2 · {t.app.footer}
+        </div>
+      </aside>
+      <main className="main">
+        <header className="topbar">
+          <div>
+            <h1>{tab.title}</h1>
+            <div className="topbar-sub">{tab.sub}</div>
+          </div>
+        </header>
+        <div className="content" key={tab.id}>
+          {tab.node(setActive)}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default function App(): ReactElement {
+  return (
+    <StateProvider>
+      <Shell />
+    </StateProvider>
+  );
+}

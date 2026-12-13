@@ -1,0 +1,19 @@
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0, 0, 0, 0.6);
+  display: grid; place-items: center;
+  animation: fadeIn 0.15s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } }
+.modal {
+  width: min(680px, calc(100vw - 48px));
+  max-height: 80vh;
+  display: flex; flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.confirm-title { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.confirm-message { color: var(--muted); margin-bottom: 6px; }

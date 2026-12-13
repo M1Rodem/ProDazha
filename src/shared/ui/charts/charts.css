@@ -1,0 +1,23 @@
+.spark-wrap { display: flex; justify-content: center; padding: 6px 0; }
+.spark { max-width: 100%; }
+.spark-mini { display: flex; flex-direction: column; justify-content: space-between; }
+.spark-empty {
+  display: grid; place-items: center;
+  color: var(--muted); font-size: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border-soft); border-radius: 10px;
+}
+.chart-block { position: relative; padding: 4px 0 22px; cursor: crosshair; }
+.chart-block svg { display: block; }
+.chart-tip {
+  position: absolute; z-index: 20; transform: translateX(-50%);
+  background: var(--panel); border: 1px solid var(--accent); border-radius: 10px;
+  padding: 8px 12px; font-size: 12.5px; pointer-events: none;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+.chart-tip-price { font-size: 14.5px; font-weight: 800; }
+.chart-axis {
+  position: absolute; left: 8px; right: 8px; bottom: 2px;
+  display: flex; justify-content: space-between; font-size: 11px; pointer-events: none;
+}

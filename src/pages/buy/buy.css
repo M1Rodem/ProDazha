@@ -1,0 +1,31 @@
+.cell-in { width: 92px; padding: 5px 8px; }
+.ops-strip { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+
+/* ── скупка: экран скорости ── */
+.buy-tbl td { vertical-align: middle; }
+.buy-tbl tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
+.buy-tbl tbody tr:hover, .buy-tbl tbody tr:nth-child(odd):hover { background: var(--accent-soft); }
+.buy-tbl .cell-in { width: 130px; padding: 8px 10px; font-size: 14px; }
+.buy-tbl .qty-in { width: 110px; }
+.buy-name { font-weight: 600; }
+.qty-in { width: 110px; }
+.total-hero {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 14px;
+  padding: 14px 20px;
+  margin-top: 14px;
+}
+.total-hero .btn-accent { margin-left: auto; }
+.total-hero .btn-accent:disabled { margin-left: auto; }
+.total-label {
+  color: var(--muted); font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.total-num { font-size: 30px; font-weight: 800; color: var(--accent); }
+.total-cur { color: var(--text); font-size: 15px; font-weight: 600; opacity: 0.85; }
+.wide-btn { width: 100%; justify-content: center; padding: 11px; }
+.item-cell { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+.buy-cell-text { min-width: 0; }
+.item-cell .buy-name { font-weight: 600; }

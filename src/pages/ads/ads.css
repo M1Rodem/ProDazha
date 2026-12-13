@@ -1,0 +1,20 @@
+.ads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.ad-card { margin-bottom: 0; }
+.ad-text {
+  margin: 0; white-space: pre-wrap; font-size: 13px; line-height: 1.55;
+  background: color-mix(in srgb, var(--bg) 60%, var(--panel));
+  border: 1px dashed var(--border); border-radius: 10px; padding: 12px;
+  user-select: text;
+}
+.ad-text.big {
+  font-family: Consolas, ui-monospace, monospace;
+  font-size: 13.5px; user-select: text; word-break: normal;
+  white-space: pre; overflow-x: auto; line-height: 1.8;
+  max-height: 200px;
+}
+.placeholders { font-size: 12px; margin-bottom: 10px; }
+.placeholders code { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; }
+.two-flds { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.seg { display: inline-flex; gap: 4px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+.seg-btn { border: none; background: none; }
+.seg-btn.active { background: var(--accent-soft); color: var(--accent); }

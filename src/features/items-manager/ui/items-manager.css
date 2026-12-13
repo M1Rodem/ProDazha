@@ -1,0 +1,24 @@
+.modal-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.modal-row {
+  display: grid; grid-template-columns: auto auto 1fr 120px 36px; gap: 14px;
+  align-items: center;
+  background: var(--panel-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+}
+.modal-wide { width: min(840px, calc(100vw - 48px)); }
+.act-check { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+.modal-icon { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.modal-icon-btns { display: flex; gap: 4px; }
+.modal-icon-btns .icon-btn { padding: 3px; opacity: .7; }
+.modal-icon-btns .icon-btn:hover { opacity: 1; }
+.modal-row.row-off .modal-icon img,
+.modal-row.row-off .modal-fields,
+.modal-row.row-off .modal-meta { opacity: .45; }
+.modal-fields { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.modal-fields .in { width: 100%; }
+.modal-meta { text-align: right; font-size: 12px; line-height: 1.5; white-space: nowrap; }
+.name-in { width: 150px; }
+.id-in { width: 100%; }
