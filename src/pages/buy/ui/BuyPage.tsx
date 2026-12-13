@@ -64,7 +64,7 @@ export default function BuyNow(): ReactElement {
   async function copyTotal(): Promise<void> {
     try {
       await writeText(String(Math.round(total)));
-      toast('✓ Итог скопирован — вставь продавцу в чат');
+      toast('Итог скопирован — вставь продавцу в чат');
     } catch {
       toast('Не удалось скопировать итог');
     }
@@ -85,7 +85,7 @@ export default function BuyNow(): ReactElement {
         dispatch({ type: 'updateItem', id: it.id, patch: { buy: r.price } });
       }
     }
-    toast(`✓ Закупка записана: склад и капитал обновлены (${filled} поз.)`);
+    toast(`Закупка записана: склад и капитал обновлены (${filled} поз.)`);
     clearQty();
   }
 
@@ -124,7 +124,7 @@ export default function BuyNow(): ReactElement {
                       <div className="buy-cell-text">
                         <div className="buy-name">{it.name}</div>
                         <div className="hint mono">
-                          продаёшь по {money(it.sell)} → прибыль {unitProfit >= 0 ? '+' : ''}
+                          продаёшь по {money(it.sell)} · прибыль {unitProfit >= 0 ? '+' : ''}
                           {money(unitProfit)}/шт
                         </div>
                       </div>
@@ -169,7 +169,7 @@ export default function BuyNow(): ReactElement {
           <ClickNum raw={total}>
             <span className="total-num mono">{money(total)}</span>
           </ClickNum>
-          <span className="total-cur">{cur}</span>
+          <span className="total-cur">{cur !== '—' ? cur : ''}</span>
           {filled > 0 && <span className="hint">· {filled} поз.</span>}
           <button className="btn btn-accent" disabled={total <= 0} onClick={() => void copyTotal()}>
             <Icon name="copy" size={16} /> Копировать итог

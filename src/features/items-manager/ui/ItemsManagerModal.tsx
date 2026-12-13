@@ -33,7 +33,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     try {
       const data = await fileToIconData(file);
       dispatch({ type: 'updateItem', id, patch: { iconData: data } });
-      toast('✓ Иконка обновлена');
+      toast('Иконка обновлена');
     } catch (err) {
       toast(`Ошибка: ${String(err)}`);
     }
@@ -60,7 +60,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
             </span>
           </div>
           <button className="icon-btn" title="Закрыть" onClick={onClose}>
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
         <div className="modal-list">

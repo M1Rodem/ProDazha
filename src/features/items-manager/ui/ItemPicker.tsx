@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { useApp } from '@/app/providers/StateProvider';
+import { Icon } from '@/shared/ui/Icon';
 import type { CatalogEntry } from '@/entities/item/model/types';
 
 interface Props {
@@ -70,7 +71,7 @@ export default function ItemPicker({ onPick, taken }: Props): ReactElement {
         />
         {query && (
           <button className="icon-btn" title="Очистить" onClick={() => setQuery('')}>
-            ✕
+            <Icon name="close" size={14} />
           </button>
         )}
       </div>

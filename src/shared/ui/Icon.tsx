@@ -22,6 +22,7 @@ import {
   LuArrowLeftRight,
   LuImagePlus,
   LuImageOff,
+  LuX,
 } from 'react-icons/lu';
 
 const ICONS: Record<string, IconType> = {
@@ -46,6 +47,7 @@ const ICONS: Record<string, IconType> = {
   swap: LuArrowLeftRight,
   image: LuImagePlus,
   imageOff: LuImageOff,
+  close: LuX,
 };
 
 export type IconName = keyof typeof ICONS;

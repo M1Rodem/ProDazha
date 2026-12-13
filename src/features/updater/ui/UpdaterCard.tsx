@@ -59,7 +59,7 @@ export default function UpdaterCard(): ReactElement {
       } else if (res.update_available && !res.download_url) {
         toast(`Релиз v${res.latest} есть, но файл установщика не найден`);
       } else {
-        toast(`✓ У тебя последняя версия — v${appVersion}`);
+        toast(`У тебя последняя версия — v${appVersion}`);
       }
     } catch (e) {
       toast(String(e));

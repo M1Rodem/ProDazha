@@ -129,7 +129,7 @@ export default function PriceChart({ points, currency, height = 220 }: Props): R
         >
           <div className="chart-tip-price accent">
             {money(hoverPt.price)}
-            {currency ? ` ${currency}` : ''}
+            {currency && currency !== '—' ? ` ${currency}` : ''}
           </div>
           <div className="muted">кол-во: {hoverPt.amount} шт</div>
           <div className="muted">

@@ -157,7 +157,7 @@ export default function SettingsPage(): ReactElement {
                       iconData: null,
                     },
                   });
-                  toast(`✓ «${entry.n}» добавлен в склад и на аукцион`);
+                  toast(`«${entry.n}» добавлен в склад и на аукцион`);
                 }}
               />
               <em className="hint">Выбранный предмет появится в Складе и на вкладке Аукцион.</em>
@@ -213,7 +213,7 @@ export default function SettingsPage(): ReactElement {
                     });
                     setManualId('');
                     setManualName('');
-                    toast('✓ Предмет добавлен в склад');
+                    toast('Предмет добавлен в склад');
                   }}
                 >
                   <Icon name="plus" size={15} /> Добавить предмет

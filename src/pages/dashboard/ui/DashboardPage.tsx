@@ -127,10 +127,11 @@ export default function Dashboard(): ReactElement {
                     <span className={`chip tone-${tone}`}>{MARGIN_LABEL[tone]}</span>
                   </div>
                   <div className="gift-row-nums mono">
-                    {moneyCur(i.buy, cur)} → {moneyCur(i.sell, cur)}
+                    {moneyCur(i.buy, cur)}
+                    <Icon name="swap" size={11} />
                     <span className="muted">
                       {' '}
-                      · {profitPerUnit(i.buy, i.sell, comm) >= 0 ? '+' : ''}
+                      {moneyCur(i.sell, cur)} · {profitPerUnit(i.buy, i.sell, comm) >= 0 ? '+' : ''}
                       {moneyCur(profitPerUnit(i.buy, i.sell, comm), cur)}/шт · {pct(m)} · лот {i.lotSize}
                     </span>
                   </div>

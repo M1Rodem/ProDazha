@@ -43,7 +43,7 @@ export default function SellTab(): ReactElement {
   function doSell(): void {
     if (!item || qtyCapped <= 0 || unit <= 0) return;
     dispatch({ type: 'sell', itemId: item.id, qty: qtyCapped, price: unit });
-    toast(`✓ Продано ${qtyCapped} шт · чистыми ${moneyCur(net, cur)} · профит ${money(profit)}`);
+    toast(`Продано ${qtyCapped} шт · чистыми ${moneyCur(net, cur)} · профит ${money(profit)}`);
     setQty(0);
   }
 

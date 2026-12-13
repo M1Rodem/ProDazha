@@ -1,5 +1,7 @@
-.journal-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.journal-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
 .journal-cols .card.stat { margin-bottom: 0; }
+.journal-head { padding: 12px 18px 10px; }
+.journal-head .card-head { margin-bottom: 0; }
 @media (max-width: 640px) {
   .journal-cols { grid-template-columns: 1fr; }
 }

@@ -84,7 +84,7 @@ export default function Ads(): ReactElement {
           </div>
           {mode === 'line' ? (
             <button className="btn btn-accent" onClick={() => void copy(lineAd, '__line')}>
-              <Icon name="copy" size={15} /> {copied === '__line' ? 'Скопировано ✓' : 'Копировать строку'}
+              <Icon name="copy" size={15} /> {copied === '__line' ? 'Скопировано ' : 'Копировать строку'}
             </button>
           ) : (
             <button
@@ -183,7 +183,7 @@ export default function Ads(): ReactElement {
                   <div className="card-head">
                     <div className="card-title">{r.name}</div>
                     <button className="btn" onClick={() => void copy(r.text, r.id)}>
-                      <Icon name="copy" size={14} /> {copied === r.id ? 'Готово ✓' : 'Копировать'}
+                      <Icon name="copy" size={14} /> {copied === r.id ? 'Готово ' : 'Копировать'}
                     </button>
                   </div>
                   <pre className="ad-text">{r.text}</pre>

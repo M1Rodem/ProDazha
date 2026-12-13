@@ -160,7 +160,7 @@ export default function LineChart({
           {valueLabel && <div className="muted" style={{ fontSize: 11, marginBottom: 3 }}>{valueLabel}:</div>}
           <div className="chart-tip-price" style={{ color: hoverPt.value >= 0 ? 'var(--ok)' : 'var(--bad)' }}>
             {money(hoverPt.value)}
-            {currency ? ` ${currency}` : ''}
+            {currency && currency !== '—' ? ` ${currency}` : ''}
           </div>
           <div className="muted">{hoverPt.label}</div>
           {hoverPt.sub && <div className="muted">{hoverPt.sub}</div>}

@@ -33,7 +33,7 @@ export default function Journal(): ReactElement {
   return (
     <div className="page">
       {/* 1. шапка журнала */}
-      <div className="card">
+      <div className="card journal-head">
         <div className="card-head">
           <div className="card-title">
             Журнал <span className="muted">· {deals.length}</span>
@@ -147,7 +147,7 @@ export default function Journal(): ReactElement {
           onConfirm={() => {
             dispatch({ type: 'clearDeals' });
             setClearOpen(false);
-            toast('✓ Журнал очищен');
+            toast('Журнал очищен');
           }}
           onCancel={() => setClearOpen(false)}
         />
