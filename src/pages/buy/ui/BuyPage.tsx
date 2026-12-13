@@ -1,9 +1,10 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import './buy.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { capitalOf, stockEconomics } from '@/shared/lib/calc';
 import { money, moneyCur, clampNum, dt } from '@/shared/lib/format';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
+import { toast } from '@/shared/lib/toast';
 import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
 
@@ -12,15 +13,33 @@ interface RowState {
   qty: number;
 }
 
+const ROWS_KEY = 'prodaza-buy-rows-v1';
+
+function loadRows(): Record<string, RowState> {
+  try {
+    const raw = localStorage.getItem(ROWS_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, RowState>) : {};
+  } catch {
+    return {};
+  }
+}
+
 export default function BuyNow(): ReactElement {
   const { state, dispatch } = useApp();
   const { items, deals, settings } = state;
   const cur = settings.currency;
   const comm = settings.commission;
 
-  // правки сессии: цена/кол-во по каждой позиции (по умолчанию — из прайса)
-  const [rows, setRows] = useState<Record<string, RowState>>({});
-  const [msg, setMsg] = useState('');
+  // правки по каждой позиции: цена/кол-во — сохраняются между сессиями
+  const [rows, setRows] = useState<Record<string, RowState>>(loadRows);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ROWS_KEY, JSON.stringify(rows));
+    } catch {
+      // хранилище недоступно — работаем в памяти
+    }
+  }, [rows]);
 
   const rowFor = (id: string, fallback: number): RowState => rows[id] ?? { price: fallback, qty: 0 };
   const setRow = (id: string, fallback: number, patch: Partial<RowState>): void =>
@@ -45,10 +64,9 @@ export default function BuyNow(): ReactElement {
   async function copyTotal(): Promise<void> {
     try {
       await writeText(String(Math.round(total)));
-      setMsg('✓ Итог скопирован — вставь продавцу в чат');
-      window.setTimeout(() => setMsg(''), 2000);
+      toast('✓ Итог скопирован — вставь продавцу в чат');
     } catch {
-      setMsg('');
+      toast('Не удалось скопировать итог');
     }
   }
 
@@ -67,8 +85,7 @@ export default function BuyNow(): ReactElement {
         dispatch({ type: 'updateItem', id: it.id, patch: { buy: r.price } });
       }
     }
-    setMsg(`✓ Закупка записана: склад и капитал обновлены (${filled} позиций)`);
-    window.setTimeout(() => setMsg(''), 2500);
+    toast(`✓ Закупка записана: склад и капитал обновлены (${filled} поз.)`);
     clearQty();
   }
 
@@ -158,7 +175,6 @@ export default function BuyNow(): ReactElement {
             <Icon name="copy" size={16} /> Копировать итог
           </button>
         </div>
-        {msg && <div className="note ok-note" style={{ marginTop: 10 }}>{msg}</div>}
       </div>
 
       <div className="card">
@@ -187,7 +203,7 @@ export default function BuyNow(): ReactElement {
         </div>
         <div className="stat mini">
           <div className="stat-label">Ожидаемый профит склада</div>
-          <div className={`stat-value small ${econ.profit >= 0 ? 'ok' : 'bad'}`}>
+          <div className="stat-value small accent">
             {moneyCur(econ.profit, cur)}
           </div>
         </div>

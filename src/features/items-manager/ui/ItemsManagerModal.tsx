@@ -1,7 +1,8 @@
-import { useRef, useState, type ChangeEvent, type ReactElement } from 'react';
+import { useRef, type ChangeEvent, type ReactElement } from 'react';
 import { useApp } from '@/app/providers/StateProvider';
 import { fileToIconData } from '../lib/file-to-icon';
 import { money } from '@/shared/lib/format';
+import { toast } from '@/shared/lib/toast';
 import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import './items-manager.css';
@@ -15,15 +16,9 @@ interface Props {
 export default function ItemsManagerModal({ open, onClose }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { items } = state;
-  const [msg, setMsg] = useState('');
 
   const iconInputRef = useRef<HTMLInputElement>(null);
   const iconTarget = useRef<string | null>(null);
-
-  function flash(text: string): void {
-    setMsg(text);
-    window.setTimeout(() => setMsg(''), 2000);
-  }
 
   function pickIcon(id: string): void {
     iconTarget.current = id;
@@ -38,9 +33,9 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     try {
       const data = await fileToIconData(file);
       dispatch({ type: 'updateItem', id, patch: { iconData: data } });
-      flash('✓ Иконка обновлена');
+      toast('✓ Иконка обновлена');
     } catch (err) {
-      flash(`Ошибка: ${String(err)}`);
+      toast(`Ошибка: ${String(err)}`);
     }
   }
 
@@ -68,7 +63,6 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
             ✕
           </button>
         </div>
-        {msg && <div className="note ok-note">{msg}</div>}
         <div className="modal-list">
           {items.map((it) => (
             <div className={`modal-row ${it.active ? '' : 'row-off'}`} key={it.id}>

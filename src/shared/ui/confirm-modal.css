@@ -9,7 +9,7 @@
   width: min(680px, calc(100vw - 48px));
   max-height: 80vh;
   display: flex; flex-direction: column;
-  background: var(--panel);
+  background: var(--panel-solid);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 18px;

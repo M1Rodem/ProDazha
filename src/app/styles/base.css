@@ -145,8 +145,7 @@ option { background: var(--panel); color: var(--text); }
   select.in::picker-icon { display: none; }
   select.in::picker(select) {
     appearance: base-select;
-    background: color-mix(in srgb, var(--panel) 72%, transparent);
-    backdrop-filter: blur(18px) saturate(1.35);
+    background: var(--panel-solid);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 6px;
@@ -276,9 +275,34 @@ option { background: var(--panel); color: var(--text); }
   border-radius: 10px; padding: 10px 13px; font-size: 13px;
   margin-bottom: 12px;
 }
-.warn-note { color: var(--warn); background: rgba(245, 181, 63, 0.08); border: 1px solid rgba(245, 181, 63, 0.25); }
-.bad-note { color: var(--bad); background: rgba(255, 107, 94, 0.08); border: 1px solid rgba(255, 107, 94, 0.25); word-break: break-word; }
-.ok-note { color: var(--ok); background: rgba(74, 222, 128, 0.08); border: 1px solid rgba(74, 222, 128, 0.25); }
+.warn-note { color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--panel-solid)); border: 1px solid rgba(245, 181, 63, 0.25); }
+.bad-note { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--panel-solid)); border: 1px solid rgba(255, 107, 94, 0.25); word-break: break-word; }
+.ok-note { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--panel-solid)); border: 1px solid rgba(74, 222, 128, 0.25); }
+
+.accent { color: var(--accent); }
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+
+/* ── тосты: уведомления в правом верхнем углу ── */
+.toast-stack {
+  position: fixed; top: 18px; right: 20px; z-index: 300;
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto; cursor: pointer;
+  max-width: 420px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  animation: toastIn 0.18s ease;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(14px); } }
 
 .chip-btn { padding: 6px 12px; font-size: 12.5px; border-radius: 999px; }
 .chip-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }

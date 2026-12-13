@@ -5,6 +5,7 @@
   --bg: #0b0e0d;
   --panel: #121615;
   --panel-2: #171c1a;
+  --panel-solid: #121615;
   --border: #232b28;
   --border-soft: #1a211e;
   --text: #e9e7e0;
@@ -26,6 +27,7 @@ html[data-theme='light'] {
   --bg: #e2e4e0;
   --panel: #f6f6f4;
   --panel-2: #ebebe8;
+  --panel-solid: #f6f6f4;
   --border: #d3d5cf;
   --border-soft: #dde0d9;
   --text: #17191b;
@@ -49,6 +51,7 @@ html[data-theme='emission'] {
   --bg: #0c0809;
   --panel: rgba(24, 15, 16, 0.78);
   --panel-2: rgba(34, 19, 19, 0.78);
+  --panel-solid: #181010;
   --border: #3d211c;
   --border-soft: #2c1a17;
   --text: #ecddd8;
@@ -67,6 +70,7 @@ html[data-theme='snow'] {
   --bg: #090e16;
   --panel: #0f1722;
   --panel-2: #131d2d;
+  --panel-solid: #0f1722;
   --border: #22314b;
   --border-soft: #1a2537;
   --text: #e6edf8;

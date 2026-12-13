@@ -2,6 +2,7 @@ import { useState, useEffect, type ReactNode, type ReactElement } from 'react';
 import { StateProvider } from './providers/StateProvider';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
+import Toasts from '@/shared/ui/Toasts';
 import { getDict } from '@/shared/i18n';
 import DashboardPage from '@/pages/dashboard/ui/DashboardPage';
 import BuyPage from '@/pages/buy/ui/BuyPage';
@@ -89,6 +90,7 @@ function Shell(): ReactElement {
           {tab.node(setActive)}
         </div>
       </main>
+      <Toasts />
     </div>
   );
 }

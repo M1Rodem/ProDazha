@@ -82,7 +82,7 @@ export default function Stock(): ReactElement {
           </div>
           <div className="stat mini">
             <div className="stat-label">Ожидаемый профит</div>
-            <div className={`stat-value small ${econ.profit >= 0 ? 'ok' : 'bad'}`}>
+            <div className="stat-value small accent">
               {moneyCur(econ.profit, cur)}
             </div>
           </div>
@@ -152,7 +152,7 @@ export default function Stock(): ReactElement {
               </div>
             </div>
 
-            <div className={`stock-profit ${r.profit >= 0 ? 'is-ok' : 'is-bad'}`}>
+            <div className="stock-profit">
               <span>Ожидаемый профит</span>
               <ClickNum raw={r.profit}>
                 <b className="mono">

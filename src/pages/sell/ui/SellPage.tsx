@@ -3,6 +3,7 @@ import './sell.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
 import { money, moneyCur, dt } from '@/shared/lib/format';
+import { toast } from '@/shared/lib/toast';
 import { Icon } from '@/shared/ui/Icon';
 
 const QTY_PRESETS = [1, 2, 25, 50, 100, 500];
@@ -17,7 +18,6 @@ export default function SellTab(): ReactElement {
   const [idx, setIdx] = useState(0);
   const [qty, setQty] = useState(0);
   const [price, setPrice] = useState(sellable[0]?.sell ?? 0);
-  const [msg, setMsg] = useState('');
 
   const item = sellable[idx];
   const capital = capitalOf(state);
@@ -38,15 +38,13 @@ export default function SellTab(): ReactElement {
     const it = sellable[idx];
     if (it) setPrice(it.sell);
     setQty(0);
-    setMsg('');
   }
 
   function doSell(): void {
     if (!item || qtyCapped <= 0 || unit <= 0) return;
     dispatch({ type: 'sell', itemId: item.id, qty: qtyCapped, price: unit });
-    setMsg(`✓ Продано ${qtyCapped} шт · чистыми ${money(net)} ${cur} · профит ${money(profit)}`);
+    toast(`✓ Продано ${qtyCapped} шт · чистыми ${money(net)} ${cur} · профит ${money(profit)}`);
     setQty(0);
-    window.setTimeout(() => setMsg(''), 2500);
   }
 
   const sales = deals.filter((d) => d.kind === 'sell').slice(0, 6);
@@ -142,7 +140,7 @@ export default function SellTab(): ReactElement {
           </div>
           <div className="res-row profit-row">
             <span>Прибыль</span>
-            <b className={`mono ${profit >= 0 ? 'ok' : 'bad'}`}>
+            <b className="mono accent">
               {profit >= 0 ? '+' : ''}
               {moneyCur(profit, cur)}
             </b>
@@ -155,7 +153,6 @@ export default function SellTab(): ReactElement {
           >
             <Icon name="tag" size={15} /> Записать
           </button>
-          {msg && <div className="note ok-note" style={{ marginTop: 10 }}>{msg}</div>}
         </div>
       </div>
 
@@ -183,7 +180,7 @@ export default function SellTab(): ReactElement {
                       <td>{d.itemName}</td>
                       <td className="mono num">{d.qty} шт</td>
                       <td className="mono num">{moneyCur(d.got, cur)}</td>
-                      <td className={`mono num ${d.profit >= 0 ? 'ok' : 'bad'}`}>
+                      <td className="mono num accent">
                         {d.profit >= 0 ? '+' : ''}
                         {moneyCur(d.profit, cur)}
                       </td>

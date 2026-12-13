@@ -74,7 +74,7 @@ export default function Dashboard(): ReactElement {
           <div className="stat-value accent">{moneyCur(capital, cur)}</div>
           <div className="stat-sub">
             старт {moneyCur(settings.startCapital, cur)} · профит всего{' '}
-            <b className={totalProfit >= 0 ? 'ok' : 'bad'}>
+            <b className="accent">
               {totalProfit >= 0 ? '+' : ''}
               {moneyCur(totalProfit, cur)}
             </b>
@@ -91,7 +91,7 @@ export default function Dashboard(): ReactElement {
           <div className="stat-label">
             <Icon name="trend" size={13} /> Ожидаемый профит склада
           </div>
-          <div className={`stat-value ${econ.profit >= 0 ? 'ok' : 'bad'}`}>
+          <div className="stat-value accent">
             {moneyCur(econ.profit, cur)}
           </div>
           <div className="stat-sub">продажа всего по ценам прайса</div>
@@ -160,7 +160,7 @@ export default function Dashboard(): ReactElement {
                   {d.kind === 'buy' ? 'покупка' : 'продажа'}
                 </span>
                 <span className="gift-name">{d.itemName}</span>
-                <span className={d.kind === 'buy' ? 'warn' : d.profit >= 0 ? 'ok' : 'bad'}>
+                <span className="accent">
                   {d.kind === 'buy' ? `−${moneyCur(d.paid, cur)}` : `+${moneyCur(d.got, cur)}`}
                 </span>
               </div>

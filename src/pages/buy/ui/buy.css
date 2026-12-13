@@ -2,10 +2,14 @@
 .ops-strip { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 
 /* ── скупка: экран скорости ── */
+.buy-tbl { table-layout: fixed; min-width: 720px; }
+.buy-tbl th:nth-child(2) { width: 170px; }
+.buy-tbl th:nth-child(3) { width: 150px; }
+.buy-tbl th:nth-child(4) { width: 130px; }
 .buy-tbl td { vertical-align: middle; }
 .buy-tbl tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
 .buy-tbl tbody tr:hover, .buy-tbl tbody tr:nth-child(odd):hover { background: var(--accent-soft); }
-.buy-tbl .cell-in { width: 130px; padding: 8px 10px; font-size: 14px; }
+.buy-tbl .cell-in { width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: 14px; text-align: center; }
 .buy-tbl .qty-in { width: 110px; }
 .buy-name { font-weight: 600; }
 .qty-in { width: 110px; }

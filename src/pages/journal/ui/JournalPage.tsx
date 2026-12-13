@@ -72,7 +72,7 @@ export default function Journal(): ReactElement {
             <div className="stat-grid kpi">
               <div className="stat mini">
                 <div className="stat-label">Профит продаж</div>
-                <div className={`stat-value small ${total >= 0 ? 'ok' : 'bad'}`}>
+                <div className="stat-value small accent">
                   {total >= 0 ? '+' : ''}
                   {moneyCur(total, cur)}
                 </div>
@@ -122,7 +122,7 @@ export default function Journal(): ReactElement {
                         <td className="mono num">{moneyCur(d.paid, cur)}</td>
                         <td className="mono num">{d.got > 0 ? moneyCur(d.got, cur) : '—'}</td>
                         <td
-                          className={`mono num ${d.kind === 'buy' ? 'muted' : d.profit >= 0 ? 'ok' : 'bad'}`}
+                          className={`mono num ${d.kind === 'buy' ? 'muted' : 'accent'}`}
                         >
                           {d.kind === 'buy' ? '—' : `${d.profit >= 0 ? '+' : ''}${moneyCur(d.profit, cur)}`}
                         </td>

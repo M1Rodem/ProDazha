@@ -10,6 +10,7 @@ import ConfirmModal from '@/shared/ui/ConfirmModal';
 import ItemPicker from '@/features/items-manager/ui/ItemPicker';
 import ItemsManagerModal from '@/features/items-manager/ui/ItemsManagerModal';
 import UpdaterCard from '@/features/updater/ui/UpdaterCard';
+import { toast } from '@/shared/lib/toast';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import './settings.css';
 
@@ -24,7 +25,6 @@ const ACCENT_NAMES: Record<string, string> = {
 export default function SettingsPage(): ReactElement {
   const { state, dispatch, catalog, setCatalog } = useApp();
   const { settings, items, deals } = state;
-  const [msg, setMsg] = useState('');
   const [idxBusy, setIdxBusy] = useState(false);
   const [idxMsg, setIdxMsg] = useState('');
   const [manualId, setManualId] = useState('');
@@ -49,8 +49,7 @@ export default function SettingsPage(): ReactElement {
   }, [catalog, setCatalog]);
 
   function flash(text: string): void {
-    setMsg(text);
-    window.setTimeout(() => setMsg(''), 2000);
+    toast(text);
   }
 
   function upd(patch: Partial<typeof settings>): void {
@@ -96,8 +95,6 @@ export default function SettingsPage(): ReactElement {
 
   return (
     <div className="page">
-      {msg && <div className="note ok-note">{msg}</div>}
-
       {resetOpen && (
         <ConfirmModal
           open
@@ -160,8 +157,7 @@ export default function SettingsPage(): ReactElement {
                       iconData: null,
                     },
                   });
-                  setMsg(`✓ «${entry.n}» добавлен в склад и на аукцион`);
-                  window.setTimeout(() => setMsg(''), 2000);
+                  toast(`✓ «${entry.n}» добавлен в склад и на аукцион`);
                 }}
               />
               <em className="hint">Выбранный предмет появится в Складе и на вкладке Аукцион.</em>
@@ -217,8 +213,7 @@ export default function SettingsPage(): ReactElement {
                     });
                     setManualId('');
                     setManualName('');
-                    setMsg('✓ Предмет добавлен в склад');
-                    window.setTimeout(() => setMsg(''), 2000);
+                    toast('✓ Предмет добавлен в склад');
                   }}
                 >
                   <Icon name="plus" size={15} /> Добавить предмет
@@ -236,22 +231,25 @@ export default function SettingsPage(): ReactElement {
 
         <div className="card">
           <div className="card-title">Торговля</div>
-          <label className="fld row">
-            <span>Комиссия аукциона, %</span>
-            <input
-              className="in mono"
-              type="number"
-              min={0}
-              max={50}
-              step={0.5}
-              value={Math.round(settings.commission * 1000) / 10}
-              onChange={(e) => upd({ commission: clampNum(Number(e.target.value) / 100, 0, 0.5) })}
-            />
-          </label>
-          <label className="fld row">
-            <span>Валюта</span>
+          <div className="set-row">
+            <span className="set-label">Комиссия аукциона</span>
+            <div className="set-control">
+              <input
+                className="in mono"
+                type="number"
+                min={0}
+                max={50}
+                step={0.5}
+                value={Math.round(settings.commission * 1000) / 10}
+                onChange={(e) => upd({ commission: clampNum(Number(e.target.value) / 100, 0, 0.5) })}
+              />
+              <span className="hint">%</span>
+            </div>
+          </div>
+          <div className="set-row">
+            <span className="set-label">Валюта</span>
             <select
-              className="in"
+              className="in set-select"
               value={settings.currency}
               onChange={(e) => upd({ currency: e.target.value })}
             >
@@ -261,16 +259,16 @@ export default function SettingsPage(): ReactElement {
                 </option>
               ))}
             </select>
-          </label>
-          <label className="fld row">
-            <span>Стартовый капитал</span>
+          </div>
+          <div className="set-row">
+            <span className="set-label">Стартовый капитал</span>
             <input
               className="in mono"
               type="number"
               value={settings.startCapital}
               onChange={(e) => upd({ startCapital: Number(e.target.value) })}
             />
-          </label>
+          </div>
         </div>
 
         <div className="card">
