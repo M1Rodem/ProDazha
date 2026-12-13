@@ -119,6 +119,7 @@ export const en: Dictionary = {
   sell: {
     title: 'Sell on the auction',
     position: 'Position',
+    noPositions: 'No positions',
     optionStock: (name: string, stock: number) => `${name} — stock ${stock} pcs`,
     qty: 'Qty, pcs',
     qtyOver: '— more than in stock!',

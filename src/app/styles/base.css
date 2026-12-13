@@ -485,16 +485,7 @@ select.in::picker(select) { animation: menuIn 0.16s ease; }
 }
 
 /* ── живая иконка Дашборда: 4 квадрата, у каждого своя траектория ── */
-[data-icon='dash'] rect { transform-box: fill-box; transform-origin: center; }
-.nav-item:hover [data-icon='dash'] .dsq1, .stat:hover [data-icon='dash'] .dsq1 { animation: sqPulse 0.6s ease; }
-.nav-item:hover [data-icon='dash'] .dsq2, .stat:hover [data-icon='dash'] .dsq2 { animation: sqUp 0.6s ease; }
-.nav-item:hover [data-icon='dash'] .dsq3, .stat:hover [data-icon='dash'] .dsq3 { animation: sqRight 0.6s ease; }
-.nav-item:hover [data-icon='dash'] .dsq4, .stat:hover [data-icon='dash'] .dsq4 { animation: sqSpin 0.6s ease; }
-.stat-label:hover [data-icon='dash'] .dsq1 { animation: sqPulse 0.6s ease; }
-@keyframes sqPulse { 50% { transform: scale(1.4); } }
-@keyframes sqUp { 50% { transform: translateY(-3px); } }
-@keyframes sqRight { 50% { transform: translateX(3px); } }
-@keyframes sqSpin { to { transform: rotate(90deg); } }
+
 @keyframes trashRide {
   0% { transform: translateX(0) rotate(0); opacity: 1; }
   30% { transform: translateX(70%) rotate(220deg); opacity: 0.7; }

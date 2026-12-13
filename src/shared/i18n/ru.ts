@@ -124,6 +124,7 @@ export const ru = {
   sell: {
     title: 'Продажа на аукционе',
     position: 'Позиция',
+    noPositions: 'Нет позиций',
     optionStock: (name: string, stock: number) => `${name} — склад ${stock} шт`,
     qty: 'Кол-во, шт',
     qtyOver: '— больше склада!',

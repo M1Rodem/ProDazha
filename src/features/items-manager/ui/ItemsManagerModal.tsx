@@ -62,14 +62,6 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     }, 180);
   }
 
-  // сдвиг строк, «расступающихся» под перетаскиваемым предметом
-  function shiftFor(i: number): number {
-    if (dragIdx === null || hoverIdx === null || dragIdx === hoverIdx) return 0;
-    const H = shiftH.current;
-    if (hoverIdx > dragIdx) return i > dragIdx && i <= hoverIdx ? -H : 0;
-    return i >= hoverIdx && i < dragIdx ? H : 0;
-  }
-
   function onRowDragOver(e: DragEvent, i: number): void {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';

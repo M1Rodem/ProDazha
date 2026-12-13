@@ -36,6 +36,15 @@ export default function SellPage(): ReactElement {
   const profit = net - cost;
   const capitalAfter = capital + net;
 
+  const [posOpen, setPosOpen] = useState(false);
+  const [posClosing, setPosClosing] = useState(false);
+
+  function closePosMenu(): void {
+    setPosOpen(false);
+    setPosClosing(true);
+    window.setTimeout(() => setPosClosing(false), 190);
+  }
+
   function pick(idx: number): void {
     setIdx(idx);
     const it = sellable[idx];
@@ -58,15 +67,33 @@ export default function SellPage(): ReactElement {
         <div className="card">
           <div className="card-title">{t.sell.title}</div>
 
-          <label className="fld">
+          <label className="fld pos-fld-wrap">
             <span>{t.sell.position}</span>
-            <select className="in" value={idx} onChange={(e) => pick(Number(e.target.value))}>
-              {sellable.map((it, i) => (
-                <option key={it.id} value={i}>
-                  {t.sell.optionStock(it.name, it.stock)}
-                </option>
-              ))}
-            </select>
+            <div className="pos-select" onClick={() => (posOpen ? closePosMenu() : setPosOpen(true))}>
+              <span className="pos-select-label">
+                {item ? t.sell.optionStock(item.name, item.stock) : t.sell.noPositions}
+              </span>
+              <Icon name="down" size={14} />
+            </div>
+            {posOpen || posClosing ? (
+              <div
+                className={`pos-menu ${posClosing ? 'closing' : ''}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {sellable.map((it, i) => (
+                  <button
+                    key={it.id}
+                    className={`pos-menu-item ${i === idx ? 'active' : ''}`}
+                    onClick={() => {
+                      pick(i);
+                      closePosMenu();
+                    }}
+                  >
+                    {t.sell.optionStock(it.name, it.stock)}
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </label>
 
           <div className="fld">
