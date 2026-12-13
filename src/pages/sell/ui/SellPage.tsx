@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import './sell.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
