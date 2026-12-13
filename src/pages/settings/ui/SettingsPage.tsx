@@ -3,7 +3,7 @@ import { getVersion } from '@tauri-apps/api/app';
 import { useApp } from '@/app/providers/StateProvider';
 import { useI18n } from '@/shared/i18n';
 import { loadItemsIndex, updateItemsIndex } from '@/entities/item/api/itemsIndex';
-import { clampNum, uid } from '@/shared/lib/format';
+import { uid } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { invoke } from '@tauri-apps/api/core';
 import { Icon } from '@/shared/ui/Icon';
