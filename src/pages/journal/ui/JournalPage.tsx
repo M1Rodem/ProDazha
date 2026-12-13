@@ -134,10 +134,9 @@ export default function JournalPage(): ReactElement {
         </>
       )}
 
-      {clearOpen && (
-        <ConfirmModal
-          open
-          title={t.journal.clearTitle}
+      <ConfirmModal
+        open={clearOpen}
+        title={t.journal.clearTitle}
           message={t.journal.clearText}
           confirmLabel={t.journal.clearConfirm}
           cancelLabel={t.common.cancel}
@@ -148,7 +147,6 @@ export default function JournalPage(): ReactElement {
           }}
           onCancel={() => setClearOpen(false)}
         />
-      )}
     </div>
   );
 }

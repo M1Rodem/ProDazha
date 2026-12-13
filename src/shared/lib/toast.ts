@@ -3,6 +3,7 @@ export interface ToastItem {
   text: string;
   /** время жизни в мс; 0 = висит пока не закроют */
   ttl: number;
+  closing?: boolean;
 }
 
 type Listener = (items: ToastItem[]) => void;
@@ -17,8 +18,15 @@ function emit(): void {
 }
 
 export function dismiss(id: number): void {
-  items = items.filter((t) => t.id !== id);
+  const item = items.find((t) => t.id === id);
+  if (!item || item.closing) return;
+  // плавное исчезновение: помечаем, убираем после анимации
+  items = items.map((t) => (t.id === id ? { ...t, closing: true } : t));
   emit();
+  window.setTimeout(() => {
+    items = items.filter((t) => t.id !== id);
+    emit();
+  }, 170);
 }
 
 /**

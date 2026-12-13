@@ -108,10 +108,9 @@ export default function SettingsPage(): ReactElement {
 
   return (
     <div className="page">
-      {resetOpen && (
-        <ConfirmModal
-          open
-          title={t.settings.resetTitle}
+      <ConfirmModal
+        open={resetOpen}
+        title={t.settings.resetTitle}
           message={t.settings.resetText}
           confirmLabel={t.settings.resetConfirm}
           cancelLabel={t.common.cancel}
@@ -122,7 +121,6 @@ export default function SettingsPage(): ReactElement {
           }}
           onCancel={() => setResetOpen(false)}
         />
-      )}
 
       <ItemsManagerModal open={positionsOpen} onClose={() => setPositionsOpen(false)} />
 

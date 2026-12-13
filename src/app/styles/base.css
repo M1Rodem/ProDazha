@@ -71,6 +71,7 @@
 }
 .lang-btn:hover { filter: brightness(1.15); }
 .lang-menu {
+  animation: menuIn 0.16s ease;
   position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 60;
   background: var(--panel-solid);
   border: 1px solid var(--border); border-radius: 10px;
@@ -255,6 +256,10 @@ option { background: var(--panel); color: var(--text); }
   color: var(--muted); cursor: pointer;
 }
 .icon-btn:hover { color: var(--bad); background: rgba(255, 107, 94, 0.1); }
+.icon-btn svg { transition: transform 0.15s ease; }
+.icon-btn:hover svg { transform: scale(1.15); }
+.nav-item svg { transition: transform 0.15s ease; }
+.nav-item:hover svg { transform: scale(1.12) rotate(-5deg); }
 
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
 
@@ -271,6 +276,7 @@ option { background: var(--panel); color: var(--text); }
   white-space: nowrap;
 }
 .tbl td { padding: 8px 12px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; user-select: text; }
+.tbl tbody tr { transition: background 0.15s ease; }
 .tbl tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
 .tbl.zebra tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
 .tbl.zebra tbody tr:nth-child(odd):hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }

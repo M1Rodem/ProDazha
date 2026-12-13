@@ -19,5 +19,3 @@
 .stat-label { display: flex; align-items: center; gap: 6px; }
 .cap-edit { margin-left: auto; opacity: 0.6; }
 .cap-edit:hover { opacity: 1; color: var(--accent); background: var(--accent-soft); }
-.cap-edit-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-.cap-edit-row .in { width: 200px; }

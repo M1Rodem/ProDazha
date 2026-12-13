@@ -1,6 +1,7 @@
-import { useRef, useState, type ChangeEvent, type ReactElement } from 'react';
+import { useRef, useState, type ChangeEvent, type DragEvent, type ReactElement } from 'react';
 import { useApp } from '@/app/providers/StateProvider';
 import { useI18n } from '@/shared/i18n';
+import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { fileToIconData } from '../lib/file-to-icon';
 import { money } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
@@ -13,14 +14,20 @@ interface Props {
   onClose(): void;
 }
 
-/** Модалка «Все предметы»: переименование, ID, чекбокс активности, своя иконка */
+/** Модалка «Все предметы»: переименование, ID, чекбокс активности, своя иконка,
+ *  перетаскивание мышкой (за рукоятку, плавная расстановка) */
 export default function ItemsManagerModal({ open, onClose }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items } = state;
-  const dragFrom = useRef<number | null>(null);
-  const [dropIdx, setDropIdx] = useState<number | null>(null);
+  const { visible, closing } = useModalLifecycle(open);
+
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  const shiftH = useRef(76); // высота строки + отступ, измеряется при старте перетаскивания
+
+  const [removingIds, setRemovingIds] = useState<string[]>([]);
 
   const iconInputRef = useRef<HTMLInputElement>(null);
   const iconTarget = useRef<string | null>(null);
@@ -44,11 +51,62 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     }
   }
 
-  if (!open) return <></>;
+  function deleteItem(id: string): void {
+    if (removingIds.includes(id)) return;
+    setRemovingIds((s) => [...s, id]);
+    window.setTimeout(() => {
+      dispatch({ type: 'removeItem', id });
+      setRemovingIds((s) => s.filter((x) => x !== id));
+    }, 180);
+  }
+
+  // сдвиг строк, «расступающихся» под перетаскиваемым предметом
+  function shiftFor(i: number): number {
+    if (dragIdx === null || hoverIdx === null || dragIdx === hoverIdx) return 0;
+    const H = shiftH.current;
+    if (hoverIdx > dragIdx) return i > dragIdx && i <= hoverIdx ? -H : 0;
+    return i >= hoverIdx && i < dragIdx ? H : 0;
+  }
+
+  function onRowDragOver(e: DragEvent, i: number): void {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragIdx !== null) setHoverIdx(i);
+  }
+
+  function onRowDrop(e: DragEvent): void {
+    e.preventDefault();
+    const from = dragIdx;
+    if (from !== null && hoverIdx !== null && from !== hoverIdx) {
+      dispatch({ type: 'moveItem', from, to: hoverIdx });
+    }
+    setDragIdx(null);
+    setHoverIdx(null);
+    setDragging(false);
+  }
+
+  function onGripDragStart(e: DragEvent, i: number): void {
+    setDragIdx(i);
+    setDragging(true);
+    const row = (e.currentTarget as HTMLElement).closest('.modal-row');
+    shiftH.current = (row?.getBoundingClientRect().height ?? 66) + 8;
+    e.dataTransfer.effectAllowed = 'move';
+  }
+
+  function onGripDragEnd(): void {
+    setDragIdx(null);
+    setHoverIdx(null);
+    setDragging(false);
+  }
+
+  if (!visible) return <></>;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
+    <div className={`modal-overlay ${closing ? 'closing' : ''}`} onClick={onClose}>
+      <div
+        className={`modal modal-wide ${closing ? 'closing' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <input
           ref={iconInputRef}
           type="file"
@@ -71,39 +129,27 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
         <div className="modal-list">
           {items.map((it, i) => (
             <div
-              className={`modal-row ${it.active ? '' : 'row-off'} ${
-                dragging ? 'dragging' : ''
-              } ${
-                dropIdx === i && dragFrom.current !== null && dragFrom.current !== i ? 'drop-target' : ''
-              }`}
+              className={[
+                'modal-row',
+                it.active ? '' : 'row-off',
+                dragIdx === i && dragging ? 'dragging' : '',
+                dragging && dragIdx !== i ? 'row-dim' : '',
+                hoverIdx === i && dragIdx !== null && dragIdx !== i ? 'drop-target' : '',
+                removingIds.includes(it.id) ? 'removing' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               key={it.id}
-              onDragOver={(e) => {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-                setDropIdx(i);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                const from = dragFrom.current;
-                if (from !== null && from !== i) dispatch({ type: 'moveItem', from, to: i });
-                dragFrom.current = null;
-                setDropIdx(null);
-              }}
+              style={{ transform: `translateY(${shiftFor(i)}px)` }}
+              onDragOver={(e) => onRowDragOver(e, i)}
+              onDrop={onRowDrop}
             >
               <span
                 className="row-grip"
                 draggable
                 title={t.itemsManager.dragHint}
-                onDragStart={(e) => {
-                  dragFrom.current = i;
-                  setDragging(true);
-                  e.dataTransfer.effectAllowed = 'move';
-                }}
-                onDragEnd={() => {
-                  dragFrom.current = null;
-                  setDragging(false);
-                  setDropIdx(null);
-                }}
+                onDragStart={(e) => onGripDragStart(e, i)}
+                onDragEnd={onGripDragEnd}
               >
                 <Icon name="grip" size={14} />
               </span>
@@ -180,7 +226,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
               <button
                 className="icon-btn"
                 title={t.itemsManager.deleteItem}
-                onClick={() => dispatch({ type: 'removeItem', id: it.id })}
+                onClick={() => deleteItem(it.id)}
               >
                 <Icon name="trash" size={16} />
               </button>

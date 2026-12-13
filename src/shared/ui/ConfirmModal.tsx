@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import './confirm-modal.css';
 
 interface Props {
@@ -21,11 +22,15 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }: Props): ReactElement {
-  if (!open) return <></>;
+  const { visible, closing } = useModalLifecycle(open);
+  if (!visible) return <></>;
 
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal confirm-modal" onClick={(e) => e.stopPropagation()}>
+    <div className={`modal-overlay ${closing ? 'closing' : ''}`} onClick={onCancel}>
+      <div
+        className={`modal confirm-modal ${closing ? 'closing' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="confirm-title">{title}</div>
         <div className="confirm-message">{message}</div>
         <div className="btn-row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>

@@ -10,9 +10,11 @@ export default function Toasts(): ReactElement {
   return (
     <div className="toast-stack">
       {items.map((t) => (
-        <div key={t.id} className="toast" onClick={() => dismiss(t.id)}>
+        <div key={t.id} className={`toast ${t.closing ? 'closing' : ''}`} onClick={() => dismiss(t.id)}>
           {t.text}
-          {t.ttl > 0 && <i className="toast-bar" style={{ animationDuration: `${t.ttl}ms` }} />}
+          {t.ttl > 0 && !t.closing && (
+            <i className="toast-bar" style={{ animationDuration: `${t.ttl}ms` }} />
+          )}
         </div>
       ))}
     </div>

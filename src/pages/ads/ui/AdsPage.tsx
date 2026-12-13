@@ -85,13 +85,16 @@ export default function Ads(): ReactElement {
             </button>
           </div>
           {mode === 'line' ? (
-            <button className="btn btn-accent" onClick={() => void copy(lineAd, '__line')}>
-              <Icon name="copy" size={15} /> {copied === '__line' ? ' ' : 'Копировать строку'}
+            <button
+              className={`btn btn-accent ${copied === '__line' ? 'pulse' : ''}`}
+              onClick={() => void copy(lineAd, '__line')}
+            >
+              <Icon name="copy" size={15} /> {copied === '__line' ? t.ads.copied : t.ads.copyLine}
             </button>
           ) : (
             <button
-              className="btn btn-accent"
-              onClick={() => void copy(rendered.map((r) => `— ${r.name} —\n${r.text}`).join('\n\n'), '__all')}
+              className={`btn btn-accent ${copied === '__all' ? 'pulse' : ''}`}
+              onClick={() => void copy(rendered.map((r) => `- ${r.name} -\n${r.text}`).join('\n\n'), '__all')}
             >
               <Icon name="copy" size={15} /> Копировать все
             </button>
@@ -185,8 +188,11 @@ export default function Ads(): ReactElement {
                 <div className="card ad-card" key={r.id}>
                   <div className="card-head">
                     <div className="card-title">{r.name}</div>
-                    <button className="btn" onClick={() => void copy(r.text, r.id)}>
-                      <Icon name="copy" size={14} /> {copied === r.id ? 'Готово ' : 'Копировать'}
+                    <button
+                      className={`btn ${copied === r.id ? 'pulse' : ''}`}
+                      onClick={() => void copy(r.text, r.id)}
+                    >
+                      <Icon name="copy" size={14} /> {copied === r.id ? t.common.done : t.ads.copy}
                     </button>
                   </div>
                   <pre className="ad-text">{r.text}</pre>
