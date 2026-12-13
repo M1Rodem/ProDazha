@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent, type ReactElement } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactElement } from 'react';
 import { useApp } from '@/app/providers/StateProvider';
 import { useI18n } from '@/shared/i18n';
 import { fileToIconData } from '../lib/file-to-icon';
