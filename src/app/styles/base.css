@@ -379,7 +379,6 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 /* ── дизайн-полировка: глубина, свечение, анимации ── */
 .card { transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
 .card:hover {
-  transform: translateY(-2px);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
 }
