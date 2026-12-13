@@ -148,7 +148,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
                 transform:
                   dragIdx === i && dragging
                     ? `translateY(${followY}px) scale(1.02)`
-                    : `translateY(${shiftFor(i)}px)`,
+                    : undefined,
               }}
               onDragOver={(e) => onRowDragOver(e, i)}
               onDrop={onRowDrop}
