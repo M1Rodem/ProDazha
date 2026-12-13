@@ -466,7 +466,7 @@ option { background: var(--panel); color: var(--text); }
 .price-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
 .pos-card { margin-bottom: 0; padding: 14px 16px; }
 .pos-head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
-.pos-name { font-weight: 600; flex: 1; min-width: 0; }
+.pos-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; }
 .pos-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-bottom: 12px; }
 .pos-fld { display: flex; flex-direction: column; gap: 4px; }
 .pos-fld > span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }

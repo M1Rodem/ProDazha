@@ -99,13 +99,9 @@ export default function Stock(): ReactElement {
                 size={48}
                 iconData={r.it.iconData}
               />
-              <input
-                className="in pos-name"
-                value={r.it.name}
-                onChange={(e) =>
-                  dispatch({ type: 'updateItem', id: r.it.id, patch: { name: e.target.value } })
-                }
-              />
+              <div className="pos-name" title="Имя меняется в Настройки → Все предметы">
+                {r.it.name}
+              </div>
             </div>
 
             <div className="stock-count-row">
