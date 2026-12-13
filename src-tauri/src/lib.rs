@@ -16,7 +16,7 @@ pub fn run() {
     tauri::Builder::default()
         // второй экземпляр приложения не запускается: фокус уходит в первое
         // (двойной запуск блокировал папку данных WebView2 -> чёрный экран)
-        .plugin(tauri_plugin_single_instance::init(|_args, _cwd| {}))
+        .plugin(tauri_plugin_single_instance::init(|_args, _cwd, _pid| {}))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![
