@@ -25,6 +25,8 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [followY, setFollowY] = useState(0);
+  const startCursorY = useRef(0);
   const shiftH = useRef(76); // высота строки + отступ, измеряется при старте перетаскивания
 
   const [removingIds, setRemovingIds] = useState<string[]>([]);
@@ -74,6 +76,13 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     if (dragIdx !== null) setHoverIdx(i);
   }
 
+  function onListDragOver(e: DragEvent): void {
+    if (dragIdx === null) return;
+    e.preventDefault();
+    // перетаскиваемый предмет следует за курсором
+    setFollowY(e.clientY - startCursorY.current);
+  }
+
   function onRowDrop(e: DragEvent): void {
     e.preventDefault();
     const from = dragIdx;
@@ -83,11 +92,13 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     setDragIdx(null);
     setHoverIdx(null);
     setDragging(false);
+    setFollowY(0);
   }
 
   function onGripDragStart(e: DragEvent, i: number): void {
     setDragIdx(i);
     setDragging(true);
+    startCursorY.current = e.clientY;
     const row = (e.currentTarget as HTMLElement).closest('.modal-row');
     shiftH.current = (row?.getBoundingClientRect().height ?? 66) + 8;
     e.dataTransfer.effectAllowed = 'move';
@@ -97,6 +108,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     setDragIdx(null);
     setHoverIdx(null);
     setDragging(false);
+    setFollowY(0);
   }
 
   if (!visible) return <></>;
@@ -126,7 +138,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
             <Icon name="close" size={14} />
           </button>
         </div>
-        <div className="modal-list">
+        <div className="modal-list" onDragOver={onListDragOver}>
           {items.map((it, i) => (
             <div
               className={[
@@ -140,7 +152,12 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
                 .filter(Boolean)
                 .join(' ')}
               key={it.id}
-              style={{ transform: `translateY(${shiftFor(i)}px)` }}
+              style={{
+                transform:
+                  dragIdx === i && dragging
+                    ? `translateY(${followY}px) scale(1.02)`
+                    : `translateY(${shiftFor(i)}px)`,
+              }}
               onDragOver={(e) => onRowDragOver(e, i)}
               onDrop={onRowDrop}
             >

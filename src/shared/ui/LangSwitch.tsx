@@ -10,19 +10,26 @@ const LANGS: Array<{ id: Lang; label: string }> = [
 export default function LangSwitch(): ReactElement {
   const { lang, setLang } = useI18n();
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+
+  function closeMenu(): void {
+    setOpen(false);
+    setClosing(true);
+    window.setTimeout(() => setClosing(false), 150);
+  }
 
   useEffect(() => {
     function onDoc(e: MouseEvent): void {
-      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+      if (boxRef.current && !boxRef.current.contains(e.target as Node) && open) closeMenu();
     }
     document.addEventListener('mousedown', onDoc);
     return () => document.removeEventListener('mousedown', onDoc);
-  }, []);
+  }, [open]);
 
   return (
     <div className="lang-switch" ref={boxRef}>
-      <button className="lang-btn" title="Язык интерфейса" onClick={() => setOpen((o) => !o)}>
+      <button className="lang-btn" title="Язык интерфейса" onClick={() => (open ? closeMenu() : setOpen(true))}>
         {lang.toUpperCase()} <span className="lang-caret">▾</span>
       </button>
       {open && (
@@ -33,7 +40,7 @@ export default function LangSwitch(): ReactElement {
               className={`lang-item ${lang === l.id ? 'active' : ''}`}
               onClick={() => {
                 setLang(l.id);
-                setOpen(false);
+                closeMenu();
               }}
             >
               {l.label}

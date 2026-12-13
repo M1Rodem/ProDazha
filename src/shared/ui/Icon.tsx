@@ -62,6 +62,19 @@ export type IconName = keyof typeof ICONS;
 
 export function Icon({ name, size = 18 }: { name: IconName; size?: number }): ReactElement {
   const Cmp = ICONS[name];
+  if (name === 'dash') {
+    // кастомная иконка: 4 отдельных квадрата — каждый анимируется своей траекторией
+    return (
+      <span className="icon-wrap" data-icon="dash" style={{ fontSize: size }} aria-hidden>
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+          <rect className="dsq1" width="7" height="9" x="3" y="3" rx="1" />
+          <rect className="dsq2" width="7" height="5" x="14" y="3" rx="1" />
+          <rect className="dsq3" width="7" height="9" x="14" y="12" rx="1" />
+          <rect className="dsq4" width="7" height="5" x="3" y="12" rx="1" />
+        </svg>
+      </span>
+    );
+  }
   return (
     <span className="icon-wrap" data-icon={name} style={{ fontSize: size }} aria-hidden>
       <Cmp size={size} strokeWidth={1.8} />

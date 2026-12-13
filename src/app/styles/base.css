@@ -457,7 +457,7 @@ select.in::picker(select) { animation: menuIn 0.16s ease; }
 .btn:hover [data-icon='copy'] { animation: copyWiggle 0.4s ease; }
 .btn:hover [data-icon='save'] { animation: stamp 0.35s ease; }
 .btn:hover [data-icon='plus'] { animation: plusSpin 0.3s ease; }
-.btn-danger-ghost:hover [data-icon='trash'], .icon-btn:hover [data-icon='trash'] { animation: shake 0.4s ease; }
+.btn-danger-ghost:hover [data-icon='trash'], .icon-btn:hover [data-icon='trash'], .btn:hover [data-icon='trash'] { animation: trashRide 0.85s ease; }
 .btn:hover [data-icon='tag'] { animation: tagSwing 0.45s ease; }
 .btn:hover [data-icon='book'] { animation: flip 0.45s ease; }
 .btn:hover [data-icon='gear'] { animation: gearSpin 0.5s ease; }
@@ -498,3 +498,32 @@ select.in::picker(select) { animation: menuIn 0.16s ease; }
 @keyframes pencilWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) translateX(-1px); } 75% { transform: rotate(10deg) translateX(1px); } }
 @keyframes dashPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
 @keyframes rise { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* ── hover для мини-статов (Скупка) ── */
+.stat.mini { transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
+.stat.mini:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel-2));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--accent-soft);
+}
+
+/* ── живая иконка Дашборда: 4 квадрата, у каждого своя траектория ── */
+[data-icon='dash'] rect { transform-box: fill-box; transform-origin: center; }
+.nav-item:hover [data-icon='dash'] .dsq1, .stat:hover [data-icon='dash'] .dsq1 { animation: sqPulse 0.6s ease; }
+.nav-item:hover [data-icon='dash'] .dsq2, .stat:hover [data-icon='dash'] .dsq2 { animation: sqUp 0.6s ease; }
+.nav-item:hover [data-icon='dash'] .dsq3, .stat:hover [data-icon='dash'] .dsq3 { animation: sqRight 0.6s ease; }
+.nav-item:hover [data-icon='dash'] .dsq4, .stat:hover [data-icon='dash'] .dsq4 { animation: sqSpin 0.6s ease; }
+.stat-label:hover [data-icon='dash'] .dsq1 { animation: sqPulse 0.6s ease; }
+@keyframes sqPulse { 50% { transform: scale(1.4); } }
+@keyframes sqUp { 50% { transform: translateY(-3px); } }
+@keyframes sqRight { 50% { transform: translateX(3px); } }
+@keyframes sqSpin { to { transform: rotate(90deg); } }
+@keyframes trashRide {
+  0% { transform: translateX(0) rotate(0); opacity: 1; }
+  30% { transform: translateX(70%) rotate(220deg); opacity: 0.7; }
+  31% { transform: translateX(-70%) rotate(220deg); opacity: 0.7; }
+  60% { transform: translateX(0) rotate(360deg); opacity: 1; }
+  75% { transform: translateX(2px) rotate(400deg); }
+  100% { transform: translateX(0) rotate(360deg); }
+}

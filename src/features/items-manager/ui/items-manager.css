@@ -11,9 +11,9 @@
 .row-grip { cursor: grab; color: var(--muted); display: inline-grid; place-items: center; touch-action: none; }
 .row-grip:hover { color: var(--accent); }
 .row-grip:active { cursor: grabbing; }
-.modal-row { transition: transform 0.22s ease, box-shadow 0.2s ease, border-color 0.15s ease, opacity 0.2s ease, filter 0.2s ease; }
+.modal-row { transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.2s ease, border-color 0.15s ease, opacity 0.2s ease, filter 0.2s ease; }
 .modal-row.drop-target { border-color: var(--accent); background: var(--accent-soft); }
-.modal-row.dragging { position: relative; z-index: 3; background: var(--panel-solid); border-color: var(--accent); transform: scale(1.02); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5); }
+.modal-row.dragging { position: relative; z-index: 3; background: var(--panel-solid); border-color: var(--accent); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5); }
 .modal-row.row-dim { opacity: 0.45; filter: grayscale(0.25); }
 .modal-row.removing { animation: rowOut 0.18s ease forwards; pointer-events: none; }
 @keyframes rowOut { to { opacity: 0; transform: translateX(26px); } }
