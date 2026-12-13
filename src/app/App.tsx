@@ -18,18 +18,25 @@ import AuctionPage from '@/pages/auction/ui/AuctionPage';
 import JournalPage from '@/pages/journal/ui/JournalPage';
 import AdsPage from '@/pages/ads/ui/AdsPage';
 import SettingsPage from '@/pages/settings/ui/SettingsPage';
+import type { NavFocus } from '@/shared/lib/nav';
 
 interface Tab {
   id: string;
   title: string;
   sub: string;
   icon: IconName;
-  node: (go: (tab: string) => void) => ReactNode;
+  node: (go: (tab: string, focus?: NavFocus) => void) => ReactNode;
 }
 
 function Shell(): ReactElement {
   const { t } = useI18n();
   const [active, setActive] = useState('dash');
+  // фокус перехода: подсветить конкретный предмет на Складе / операцию в Журнале
+  const [focus, setFocus] = useState<NavFocus>({});
+  const go = (tab: string, f?: NavFocus): void => {
+    setActive(tab);
+    setFocus(f ?? {});
+  };
   const [onboarding, setOnboarding] = useState(() => {
     // только при самом первом запуске: нет сохранённых данных и обучение не показывали.
     // Сброс данных флаг не снимает — повторное обучение только через кнопку в сайдбаре.
@@ -48,12 +55,34 @@ function Shell(): ReactElement {
   }, []);
 
   const TABS: Tab[] = [
-    { id: 'dash', title: t.nav.dashboard, sub: t.nav.dashboardSub, icon: 'dash', node: () => <DashboardPage /> },
-    { id: 'buy', title: t.nav.buy, sub: t.nav.buySub, icon: 'cart', node: () => <BuyPage /> },
-    { id: 'stock', title: t.nav.stock, sub: t.nav.stockSub, icon: 'warehouse', node: () => <StockPage /> },
-    { id: 'sell', title: t.nav.sell, sub: t.nav.sellSub, icon: 'trend', node: () => <SellPage /> },
+    { id: 'dash', title: t.nav.dashboard, sub: t.nav.dashboardSub, icon: 'dash', node: (go) => <DashboardPage go={go} /> },
+    { id: 'buy', title: t.nav.buy, sub: t.nav.buySub, icon: 'cart', node: (go) => <BuyPage go={go} /> },
+    {
+      id: 'stock',
+      title: t.nav.stock,
+      sub: t.nav.stockSub,
+      icon: 'warehouse',
+      node: () => (
+        <StockPage
+          focusItem={focus.stockItem}
+          onFocused={() => setFocus((f) => ({ ...f, stockItem: undefined }))}
+        />
+      ),
+    },
+    { id: 'sell', title: t.nav.sell, sub: t.nav.sellSub, icon: 'trend', node: (go) => <SellPage go={go} /> },
     { id: 'auction', title: t.nav.auction, sub: t.nav.auctionSub, icon: 'globe', node: (go) => <AuctionPage go={go} /> },
-    { id: 'journal', title: t.nav.journal, sub: t.nav.journalSub, icon: 'book', node: () => <JournalPage /> },
+    {
+      id: 'journal',
+      title: t.nav.journal,
+      sub: t.nav.journalSub,
+      icon: 'book',
+      node: () => (
+        <JournalPage
+          focusDeal={focus.deal}
+          onFocused={() => setFocus((f) => ({ ...f, deal: undefined }))}
+        />
+      ),
+    },
     { id: 'ads', title: t.nav.ads, sub: t.nav.adsSub, icon: 'ads', node: () => <AdsPage /> },
     { id: 'settings', title: t.nav.settings, sub: t.nav.settingsSub, icon: 'gear', node: () => <SettingsPage /> },
   ];
@@ -136,7 +165,7 @@ function Shell(): ReactElement {
           </div>
         </header>
         <div className="content" key={tab.id}>
-          {tab.node(setActive)}
+          {tab.node(go)}
         </div>
       </main>
       <OnboardingModal

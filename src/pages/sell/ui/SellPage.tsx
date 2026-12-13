@@ -7,10 +7,11 @@ import { toast } from '@/shared/lib/toast';
 import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { Icon } from '@/shared/ui/Icon';
+import type { NavFocus } from '@/shared/lib/nav';
 
 const QTY_PRESETS = [1, 2, 25, 50, 100, 500];
 
-export default function SellPage(): ReactElement {
+export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): void }): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items, deals, settings } = state;
@@ -260,7 +261,13 @@ export default function SellPage(): ReactElement {
                 </thead>
                 <tbody>
                   {sales.map((d) => (
-                    <tr key={d.id}>
+                    <tr
+                      key={d.id}
+                      data-deal-id={d.id}
+                      className="row-link"
+                      title={t.common.openInJournal}
+                      onClick={() => go('journal', { deal: d.id })}
+                    >
                       <td className="muted">{dt(d.ts)}</td>
                       <td>{d.itemName}</td>
                       <td className="mono num">

@@ -38,6 +38,8 @@ export const ru = {
     copy: 'Копировать',
     cleared: 'Сброшено',
     language: 'Язык интерфейса',
+    openInStock: 'Открыть на Складе',
+    openInJournal: 'Открыть в Журнале',
   },
   dashboard: {
     capital: 'Капитал на счёте',

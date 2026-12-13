@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import './journal.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { useI18n } from '@/shared/i18n';
@@ -8,7 +8,13 @@ import LineChart from '@/shared/ui/charts/LineChart';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import { Icon } from '@/shared/ui/Icon';
 
-export default function JournalPage(): ReactElement {
+interface Props {
+  /** подсветить операцию при переходе с другой вкладки (Дашборд, Скупка, Продажа) */
+  focusDeal?: string;
+  onFocused?(): void;
+}
+
+export default function JournalPage({ focusDeal, onFocused }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { deals, settings } = state;
@@ -31,6 +37,27 @@ export default function JournalPage(): ReactElement {
       };
     });
   }, [deals, t]);
+
+  // переход с другой вкладки: скролл к строке операции и подсветка
+  useEffect(() => {
+    if (!focusDeal) return;
+    const el = document.querySelector<HTMLElement>(`.journal-tbl tr[data-deal-id="${CSS.escape(focusDeal)}"]`);
+    if (!el) {
+      onFocused?.();
+      return;
+    }
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.add('flash-row');
+    const timer = window.setTimeout(() => {
+      el.classList.remove('flash-row');
+      onFocused?.();
+    }, 1600);
+    return () => {
+      window.clearTimeout(timer);
+      el.classList.remove('flash-row');
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusDeal]);
 
   return (
     <div className="page">
@@ -101,7 +128,7 @@ export default function JournalPage(): ReactElement {
                 </thead>
                 <tbody>
                   {deals.map((d) => (
-                    <tr key={d.id}>
+                    <tr key={d.id} data-deal-id={d.id}>
                       <td className="muted">{dt(d.ts)}</td>
                       <td>
                         <span className={`chip ${d.kind === 'buy' ? 'tone-warn' : 'tone-ok'}`}>

@@ -3,13 +3,18 @@ import './dashboard.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { moneyCur, money, pct, dt } from '@/shared/lib/format';
 import { marginTone, MARGIN_LABEL, profitPerUnit, marginPct, capitalOf, stockEconomics } from '@/shared/lib/calc';
+import type { NavFocus } from '@/shared/lib/nav';
 import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import LineChart from '@/shared/ui/charts/LineChart';
 import { Icon } from '@/shared/ui/Icon';
 
-export default function DashboardPage(): ReactElement {
+interface Props {
+  go(tab: string, focus?: NavFocus): void;
+}
+
+export default function DashboardPage({ go }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items, deals, settings } = state;
@@ -171,7 +176,12 @@ export default function DashboardPage(): ReactElement {
               const m = marginPct(i.buy, i.sell, comm);
               const tone = marginTone(m);
               return (
-                <div className="gift-row" key={i.id}>
+                <div
+                  className="gift-row clickable"
+                  key={i.id}
+                  title={t.common.openInStock}
+                  onClick={() => go('stock', { stockItem: i.id })}
+                >
                   <div className="gift-row-head">
                     <span className="gift-name">{i.name}</span>
                     <span className={`chip tone-${tone}`}>{MARGIN_LABEL[tone]}</span>
@@ -205,7 +215,12 @@ export default function DashboardPage(): ReactElement {
           )}
           <div className="deal-mini">
             {recent.map((d) => (
-              <div className="deal-mini-row" key={d.id}>
+              <div
+                className="deal-mini-row clickable"
+                key={d.id}
+                title={t.common.openInJournal}
+                onClick={() => go('journal', { deal: d.id })}
+              >
                 <span className="muted">{dt(d.ts)}</span>
                 <span className={`chip ${d.kind === 'buy' ? 'tone-warn' : 'tone-ok'}`}>
                   {d.kind === 'buy' ? t.dashboard.dealBuy : t.dashboard.dealSell}

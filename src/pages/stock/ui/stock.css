@@ -82,3 +82,9 @@
 .price-grid .stock-card:nth-child(6) { animation-delay: 0.15s; }
 .price-grid .stock-card:nth-child(7) { animation-delay: 0.18s; }
 .price-grid .stock-card:nth-child(8) { animation-delay: 0.21s; }
+
+/* подсветка карточки предмета при переходе с Дашборда */
+.stock-card.flash { animation: stockFlash 1.6s ease; }
+@keyframes stockFlash {
+  0% { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 24px var(--accent-soft); }
+}

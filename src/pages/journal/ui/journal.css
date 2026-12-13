@@ -5,3 +5,9 @@
 @media (max-width: 640px) {
   .journal-cols { grid-template-columns: 1fr; }
 }
+
+/* подсветка строки операции при переходе с Дашборда / Скупки / Продажи */
+.journal-tbl tr.flash-row td { animation: journalFlash 1.6s ease; }
+@keyframes journalFlash {
+  0% { background: var(--accent-soft); }
+}

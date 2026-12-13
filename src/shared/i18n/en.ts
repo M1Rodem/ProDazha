@@ -35,6 +35,8 @@ export const en: Dictionary = {
     copy: 'Copy',
     cleared: 'Cleared',
     language: 'Interface language',
+    openInStock: 'Open in Stock',
+    openInJournal: 'Open in Journal',
   },
   dashboard: {
     capital: 'Capital on hand',

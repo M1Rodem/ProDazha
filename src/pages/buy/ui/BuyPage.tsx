@@ -9,6 +9,7 @@ import { useCountUp } from '@/shared/lib/useCountUp';
 import { useI18n, getDict } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
+import type { NavFocus } from '@/shared/lib/nav';
 
 interface RowState {
   price: number;
@@ -26,7 +27,7 @@ function loadRows(): Record<string, RowState> {
   }
 }
 
-export default function BuyPage(): ReactElement {
+export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): void }): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items, deals, settings } = state;
@@ -229,7 +230,13 @@ export default function BuyPage(): ReactElement {
                 </thead>
                 <tbody>
                   {buys.map((d) => (
-                    <tr key={d.id}>
+                    <tr
+                      key={d.id}
+                      data-deal-id={d.id}
+                      className="row-link"
+                      title={t.common.openInJournal}
+                      onClick={() => go('journal', { deal: d.id })}
+                    >
                       <td className="muted">{dt(d.ts)}</td>
                       <td>{d.itemName}</td>
                       <td className="mono num">

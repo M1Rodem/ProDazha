@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import './stock.css';
 import { useApp } from '@/app/providers/StateProvider';
 import { avgBuyPrice, stockEconomics } from '@/shared/lib/calc';
@@ -7,7 +7,13 @@ import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { useI18n, getDict } from '@/shared/i18n';
 import ItemImg from '@/entities/item/ui/ItemImg';
 
-export default function StockPage(): ReactElement {
+interface Props {
+  /** подсветить предмет при переходе с другой вкладки (например, с Дашборда) */
+  focusItem?: string;
+  onFocused?(): void;
+}
+
+export default function StockPage({ focusItem, onFocused }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items, deals, settings } = state;
@@ -32,6 +38,27 @@ export default function StockPage(): ReactElement {
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
   const stockedCount = items.filter((i) => i.active && i.stock > 0).length;
+
+  // переход с другой вкладки: скролл к карточке предмета и подсветка
+  useEffect(() => {
+    if (!focusItem) return;
+    const el = document.querySelector<HTMLElement>(`.stock-card[data-id="${CSS.escape(focusItem)}"]`);
+    if (!el) {
+      onFocused?.();
+      return;
+    }
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.add('flash');
+    const timer = window.setTimeout(() => {
+      el.classList.remove('flash');
+      onFocused?.();
+    }, 1600);
+    return () => {
+      window.clearTimeout(timer);
+      el.classList.remove('flash');
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusItem]);
 
   return (
     <div className="page">
@@ -71,7 +98,7 @@ export default function StockPage(): ReactElement {
 
       <div className="price-grid big-cards">
         {rows.map((r) => (
-          <div className="card stock-card" key={r.it.id}>
+          <div className="card stock-card" key={r.it.id} data-id={r.it.id}>
             <div className="pos-head">
               <ItemImg
                 auctionId={r.it.auctionId}

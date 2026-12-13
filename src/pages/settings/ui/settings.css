@@ -80,7 +80,7 @@ html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background
 }
 
 /* ── о приложении ── */
-.about { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.about { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
 .about-logo {
   width: 88px; height: 88px; flex-shrink: 0;
   display: grid; place-items: center;

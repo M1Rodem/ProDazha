@@ -278,6 +278,8 @@ option { background: var(--panel); color: var(--text); }
 .tbl td { padding: 8px 12px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; user-select: text; }
 .tbl tbody tr { transition: background 0.15s ease; }
 .tbl tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
+/* кликабельная строка таблицы: переход к операции в Журнале */
+.tbl tbody tr.row-link { cursor: pointer; }
 .tbl.zebra tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
 .tbl.zebra tbody tr:nth-child(odd):hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
 .tbl tfoot td { border-top: 1px solid var(--border); border-bottom: none; font-weight: 700; background: var(--panel-2); }
