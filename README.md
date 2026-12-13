@@ -73,13 +73,13 @@
 скрывается со всех вкладок) и загрузка своей иконки. Предметы перетаскиваются мышкой —
 расставь порядок, в котором тебе удобно вводить кол-во.
 
-![Все предметы](docs/screenshots/vse predmeti.png)
+![Все предметы](docs/screenshots/vse-predmeti.png)
 
 ### Два языка интерфейса
 
 Русский и английский — переключаются одной кнопкой в сайдбаре, выбор сохраняется.
 
-![English interface](docs/screenshots/dash + en.png)
+![English interface](docs/screenshots/dash+en.png)
 
 ---
 
