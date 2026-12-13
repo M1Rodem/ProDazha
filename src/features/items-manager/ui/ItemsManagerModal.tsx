@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type ReactElement } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactElement, type MouseEvent as ReactMouseEvent } from 'react';
 import { useApp } from '@/app/providers/StateProvider';
 import { useI18n } from '@/shared/i18n';
 import { fileToIconData } from '../lib/file-to-icon';
@@ -13,13 +13,26 @@ interface Props {
   onClose(): void;
 }
 
-/** Модалка «Все предметы»: переименование, ID, чекбокс активности, своя иконка */
+/** Модалка «Все предметы»: переименование, ID, чекбокс активности, своя иконка,
+ *  перетаскивание мышкой: предмет следует за курсором, ряды плавно расступаются */
 export default function ItemsManagerModal({ open, onClose }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items } = state;
-  const dragFrom = useRef<number | null>(null);
-  const [dropIdx, setDropIdx] = useState<number | null>(null);
+
+  const listRef = useRef<HTMLDivElement>(null);
+  const dragIdxRef = useRef<number | null>(null);
+  const hoverIdxRef = useRef<number | null>(null);
+  const startYRef = useRef(0);
+  const shiftHRef = useRef(78); // высота строки + отступ, измеряется при старте
+
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [followY, setFollowY] = useState(0);
+  const [rowTop, setRowTop] = useState(0); // отступ строки от верха списка
+  const [dragging, setDragging] = useState(false);
+
+  const [removingIds, setRemovingIds] = useState<string[]>([]);
 
   const iconInputRef = useRef<HTMLInputElement>(null);
   const iconTarget = useRef<string | null>(null);
@@ -41,6 +54,81 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     } catch (err) {
       toast(t.itemsManager.iconFail(String(err)));
     }
+  }
+
+  function deleteItem(id: string): void {
+    if (removingIds.includes(id)) return;
+    setRemovingIds((s) => [...s, id]);
+    window.setTimeout(() => {
+      dispatch({ type: 'removeItem', id });
+      setRemovingIds((s) => s.filter((x) => x !== id));
+    }, 180);
+  }
+
+  // клемп: предмет не выходит за границы списка
+  function clampFollow(raw: number): number {
+    const list = listRef.current;
+    if (!list) return raw;
+    const listH = list.getBoundingClientRect().height;
+    const min = -rowTop;
+    const max = listH - 74 - rowTop; // 74 — примерная высота строки
+    return Math.max(min, Math.min(max, raw));
+  }
+
+  // сдвиг рядов, плавно расступающихся под перетаскиваемым предметом
+  function shiftFor(i: number): number {
+    if (dragIdx === null || hoverIdx === null || dragIdx === hoverIdx) return 0;
+    const H = shiftHRef.current;
+    if (hoverIdx > dragIdx) return i > dragIdx && i <= hoverIdx ? -H : 0;
+    return i >= hoverIdx && i < dragIdx ? H : 0;
+  }
+
+  function onGripMouseDown(e: ReactMouseEvent, i: number): void {
+    e.preventDefault();
+    const row = (e.currentTarget as HTMLElement).closest('.modal-row');
+    const list = listRef.current;
+    if (!row || !list) return;
+    const rowRect = row.getBoundingClientRect();
+    const listRect = list.getBoundingClientRect();
+    setRowTop(rowRect.top - listRect.top);
+    shiftHRef.current = rowRect.height + 8;
+    startYRef.current = e.clientY;
+    dragIdxRef.current = i;
+    hoverIdxRef.current = i;
+    setDragIdx(i);
+    setHoverIdx(i);
+    setFollowY(0);
+    setDragging(true);
+
+    function onMove(ev: MouseEvent): void {
+      setFollowY(clampFollow(ev.clientY - startYRef.current));
+      // строка под курсором
+      const rel = ev.clientY - listRef.current!.getBoundingClientRect().top + listRef.current!.scrollTop;
+      const idx = Math.max(0, Math.min(items.length - 1, Math.floor(rel / shiftHRef.current)));
+      if (hoverIdxRef.current !== idx) {
+        hoverIdxRef.current = idx;
+        setHoverIdx(idx);
+      }
+    }
+
+    function onUp(): void {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      const from = dragIdxRef.current;
+      const to = hoverIdxRef.current;
+      if (from !== null && to !== null && from !== to) {
+        dispatch({ type: 'moveItem', from, to });
+      }
+      dragIdxRef.current = null;
+      hoverIdxRef.current = null;
+      setDragIdx(null);
+      setHoverIdx(null);
+      setDragging(false);
+      setFollowY(0);
+    }
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
   }
 
   if (!open) return <></>;
@@ -67,38 +155,33 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
             <Icon name="close" size={14} />
           </button>
         </div>
-        <div className="modal-list">
+        <div className="modal-list" ref={listRef}>
           {items.map((it, i) => (
             <div
-              className={`modal-row ${it.active ? '' : 'row-off'} ${
-                dropIdx === i && dragFrom.current !== null && dragFrom.current !== i ? 'drop-target' : ''
-              }`}
+              className={[
+                'modal-row',
+                it.active ? '' : 'row-off',
+                dragIdx === i && dragging ? 'dragging' : '',
+                dragging && dragIdx !== null && dragIdx !== i ? 'row-dim' : '',
+                dragging && hoverIdx === i && dragIdx !== null && dragIdx !== i ? 'drop-target' : '',
+                removingIds.includes(it.id) ? 'removing' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               key={it.id}
-              onDragOver={(e) => {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-                setDropIdx(i);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                const from = dragFrom.current;
-                if (from !== null && from !== i) dispatch({ type: 'moveItem', from, to: i });
-                dragFrom.current = null;
-                setDropIdx(null);
-              }}
+              style={
+                dragIdx === i && dragging
+                  ? {
+                      transform: `translateY(${followY}px) scale(0.9)`,
+                      zIndex: 3,
+                    }
+                  : { transform: `translateY(${shiftFor(i)}px)` }
+              }
             >
               <span
                 className="row-grip"
-                draggable
                 title={t.itemsManager.dragHint}
-                onDragStart={(e) => {
-                  dragFrom.current = i;
-                  e.dataTransfer.effectAllowed = 'move';
-                }}
-                onDragEnd={() => {
-                  dragFrom.current = null;
-                  setDropIdx(null);
-                }}
+                onMouseDown={(e) => onGripMouseDown(e, i)}
               >
                 <Icon name="grip" size={14} />
               </span>
@@ -175,7 +258,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
               <button
                 className="icon-btn"
                 title={t.itemsManager.deleteItem}
-                onClick={() => dispatch({ type: 'removeItem', id: it.id })}
+                onClick={() => deleteItem(it.id)}
               >
                 <Icon name="trash" size={16} />
               </button>
