@@ -24,7 +24,8 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
   const { visible, closing } = useModalLifecycle(open);
 
   const listRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{ id: string; index: number; grabY: number } | null>(null);
+  const dragRef = useRef<{ id: string; index: number; grabY: number; h: number } | null>(null);
+  const modalRectRef = useRef<DOMRect | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [ghost, setGhost] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [settling, setSettling] = useState(false);
@@ -130,15 +131,21 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     const row = (e.currentTarget as HTMLElement).closest('.modal-row');
     if (!row) return;
     const rect = row.getBoundingClientRect();
-    dragRef.current = { id: item.id, index, grabY: e.clientY - rect.top };
+    modalRectRef.current = row.closest('.modal')?.getBoundingClientRect() ?? null;
+    dragRef.current = { id: item.id, index, grabY: e.clientY - rect.top, h: rect.height };
     setDragId(item.id);
     setGhost({ x: rect.left, y: rect.top, w: rect.width, h: rect.height });
     ensureScrollLoop();
 
     function onMove(ev: MouseEvent): void {
       lastY.current = ev.clientY;
-      if (!dragRef.current) return;
-      setGhost((g) => (g ? { ...g, y: ev.clientY - dragRef.current!.grabY } : g));
+      const drag = dragRef.current;
+      if (!drag) return;
+      // призрак не выходит за границы модалки
+      let y = ev.clientY - drag.grabY;
+      const m = modalRectRef.current;
+      if (m) y = Math.max(m.top, Math.min(m.bottom - drag.h, y));
+      setGhost((g) => (g ? { ...g, y } : g));
       hoverAt(ev.clientY);
     }
 

@@ -10,7 +10,7 @@
   transition: transform 0.22s ease, box-shadow 0.2s ease, border-color 0.15s ease, opacity 0.2s ease, filter 0.2s ease, background 0.15s ease;
 }
 .modal-row.row-dim { opacity: 0.45; filter: grayscale(0.25); }
-.modal-row.drag-placeholder { opacity: 0.25; }
+.modal-row.drag-placeholder { opacity: 0; }
 .row-grip { cursor: grab; color: var(--muted); display: inline-grid; place-items: center; touch-action: none; }
 .row-grip:hover { color: var(--accent); }
 .row-grip:active { cursor: grabbing; }
