@@ -16,7 +16,7 @@
 .buy-tbl td:nth-child(5) { min-width: 150px; max-width: 150px; }
 /* колонка предмета — фиксированная ширина, длинные имена/подсказки обрезаются,
    чтобы редактирование предметов не дёргало таблицу */
-.buy-tbl th:nth-child(1), .buy-tbl td:nth-child(1) { min-width: 230px; max-width: 230px; }
+.buy-tbl th:nth-child(1), .buy-tbl td:nth-child(1) { min-width: 300px; max-width: 300px; }
 .buy-tbl .buy-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .buy-tbl .buy-cell-text .hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .buy-name { font-weight: 600; }
