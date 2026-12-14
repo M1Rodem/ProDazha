@@ -104,7 +104,22 @@ export default function StockPage({ focusItem, onFocused }: Props): ReactElement
 
             <div className="stock-count-row">
               <span className="stock-count">
-                {t.stock.stockLabel} <ClickNum raw={r.stock}><b>{r.stock}</b></ClickNum> {t.stock.pcs}
+                {t.stock.stockLabel}{' '}
+                <input
+                  className="in mono stock-count-in"
+                  type="number"
+                  min={0}
+                  title={t.stock.editStockHint}
+                  value={r.stock === 0 ? '' : r.stock}
+                  onChange={(e) =>
+                    dispatch({
+                      type: 'updateItem',
+                      id: r.it.id,
+                      patch: { stock: Math.max(0, Math.floor(Number(e.target.value) || 0)) },
+                    })
+                  }
+                />{' '}
+                {t.stock.pcs}
               </span>
               <span className="stock-slash">/</span>
               <span className="stock-avg">{t.stock.avgPrice} <ClickNum raw={r.avg}>{money(r.avg)}</ClickNum></span>

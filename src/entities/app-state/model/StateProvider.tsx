@@ -132,6 +132,15 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, deals: [] };
     case 'updateSettings':
       return { ...state, settings: { ...state.settings, ...action.patch } };
+    case 'applyCapital':
+      // ручная установка капитала: журнал и кол-во на складе сбрасываются
+      // (сумма капитала становится стартовой точкой, сделки не влияют)
+      return {
+        ...state,
+        settings: { ...state.settings, startCapital: Math.max(0, action.value) },
+        deals: [],
+        items: state.items.map((i) => ({ ...i, stock: 0 })),
+      };
     case 'import':
       return action.state;
     case 'reset':

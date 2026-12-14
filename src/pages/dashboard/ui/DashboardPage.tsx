@@ -7,6 +7,7 @@ import type { NavFocus } from '@/shared/lib/nav';
 import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
+import ConfirmModal from '@/shared/ui/ConfirmModal';
 import LineChart from '@/shared/ui/charts/LineChart';
 import { Icon } from '@/shared/ui/Icon';
 
@@ -29,10 +30,12 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const [editCap, setEditCap] = useState(false);
   const capModal = useModalLifecycle(editCap);
   const [capInput, setCapInput] = useState('');
+  const [capConfirm, setCapConfirm] = useState(false);
 
+  // «Сохранить» открывает подтверждение: журнал и склад будут сброшены
   function saveCap(): void {
-    dispatch({ type: 'updateSettings', patch: { startCapital: Math.max(0, Number(capInput) || 0) } });
-    setEditCap(false);
+    if ((Number(capInput) || 0) < 0) return;
+    setCapConfirm(true);
   }
 
   const capPoints = useMemo(() => {
@@ -76,7 +79,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const topMargin = useMemo(
     () =>
       [...items]
-        .filter((i) => i.buy > 0)
+        .filter((i) => i.buy > 0 && i.sell > 0)
         .sort((a, b) => marginPct(b.buy, b.sell, comm) - marginPct(a.buy, a.sell, comm))
         .slice(0, 6),
     [items, comm],
@@ -151,6 +154,9 @@ export default function DashboardPage({ go }: Props): ReactElement {
                 }}
               />
             </label>
+            <div className="hint accent" style={{ marginTop: 6 }}>
+              {t.dashboard.capWillBecome} {moneyCur(Number(capInput) || 0, cur)}
+            </div>
             <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
               <button className="btn" onClick={() => setEditCap(false)}>
                 {t.common.cancel}
@@ -161,6 +167,22 @@ export default function DashboardPage({ go }: Props): ReactElement {
             </div>
           </div>
         </div>
+      )}
+
+      {capConfirm && (
+        <ConfirmModal
+          open
+          title={t.dashboard.editCapital}
+          message={t.dashboard.capResetWarn}
+          confirmLabel={t.common.confirm}
+          cancelLabel={t.common.cancel}
+          onConfirm={() => {
+            dispatch({ type: 'applyCapital', value: Math.max(0, Number(capInput) || 0) });
+            setCapConfirm(false);
+            setEditCap(false);
+          }}
+          onCancel={() => setCapConfirm(false)}
+        />
       )}
 
       <div className="card">

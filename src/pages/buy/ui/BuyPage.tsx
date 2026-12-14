@@ -70,7 +70,10 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
       const r = rowFor(it.id, it.buy);
       const sum = r.qty * r.price;
       const unitProfit = r.qty > 0 ? it.sell * (1 - comm) - r.price : 0;
-      return { it, r, sum, unitProfit };
+      // маржа за шт: чистыми с продажи минус закупка; прочерк, если нет цены продажи или закупки
+      const margin =
+        it.sell > 0 && r.price > 0 ? it.sell * (1 - comm) - r.price : null;
+      return { it, r, sum, unitProfit, margin };
     });
 
   const total = rowsData.reduce((s, x) => s + x.sum, 0);
@@ -122,10 +125,11 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
                 <th>{t.buy.thPrice}</th>
                 <th>{t.buy.thQty}</th>
                 <th>{t.buy.thSum}</th>
+                <th>{t.buy.thMargin}</th>
               </tr>
             </thead>
             <tbody>
-              {rowsData.map(({ it, r, sum, unitProfit }) => (
+              {rowsData.map(({ it, r, sum, unitProfit, margin }) => (
                 <tr key={it.id}>
                   <td>
                     <div className="item-cell">
@@ -150,9 +154,12 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
                       type="number"
                       min={0}
                       value={r.price === 0 ? '' : r.price}
-                      onChange={(e) =>
-                        setRow(it.id, it.buy, { price: Math.max(0, Number(e.target.value) || 0) })
-                      }
+                      onChange={(e) => {
+                        const price = Math.max(0, Number(e.target.value) || 0);
+                        setRow(it.id, it.buy, { price });
+                        // цена закупки сразу становится прайс-ценой предмета
+                        dispatch({ type: 'updateItem', id: it.id, patch: { buy: price } });
+                      }}
                     />
                   </td>
                   <td>
@@ -171,6 +178,16 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
                   </td>
                   <td>
                     <ClickNum raw={sum}>{money(sum)}</ClickNum>
+                  </td>
+                  <td className="mono num">
+                    {margin === null ? (
+                      <span className="muted">—</span>
+                    ) : (
+                      <span className={margin >= 0 ? 'accent' : 'bad'}>
+                        {margin >= 0 ? '+' : ''}
+                        {money(margin)}
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}

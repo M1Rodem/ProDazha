@@ -12,6 +12,11 @@ import type { NavFocus } from '@/shared/lib/nav';
 
 const QTY_PRESETS = [1, 2, 25, 50, 100, 500];
 
+/** размер лота предмета (1, если не задан/некорректен) */
+function lotUnitsOf(it?: { lotSize: number }): number {
+  return it && it.lotSize > 0 ? it.lotSize : 1;
+}
+
 export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): void }): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
@@ -22,14 +27,17 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
   const sellable = items.filter((it) => it.active);
   const [idx, setIdx] = useState(0);
   const [qty, setQty] = useState(0);
-  const [price, setPrice] = useState(sellable[0]?.sell ?? 0);
+  // цена лота: цена за весь лот (sell за шт × размер лота)
+  const [price, setPrice] = useState(() =>
+    sellable[0] ? sellable[0].sell * lotUnitsOf(sellable[0]) : 0,
+  );
 
   const item = sellable[idx];
   const capital = capitalOf(state);
   const lotSize = item && item.lotSize > 0 ? item.lotSize : 1;
   const avg = item ? avgBuyPrice(deals, item.id) : null;
 
-  const unit = price / lotSize; // цена всегда за лот
+  const unit = price / lotSize; // цена за 1 шт при продаже лотом
   const qtyCapped = item ? Math.min(Math.max(0, qty), item.stock) : 0;
   const blocked = item ? qty > item.stock : false;
   const gross = unit * qtyCapped;
@@ -42,7 +50,7 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
   useEffect(() => {
     if (idx >= sellable.length && sellable.length > 0) {
       setIdx(0);
-      setPrice(sellable[0]?.sell ?? 0);
+      setPrice(sellable[0].sell * lotUnitsOf(sellable[0]));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx, sellable.length]);
@@ -50,7 +58,7 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
   function pick(idx: number): void {
     setIdx(idx);
     const it = sellable[idx];
-    if (it) setPrice(it.sell);
+    if (it) setPrice(it.sell * lotUnitsOf(it));
     setQty(0);
   }
 
@@ -123,7 +131,14 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
                 type="number"
                 min={0}
                 value={price === 0 ? '' : price}
-                onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(e) => {
+                  const p = Math.max(0, Number(e.target.value) || 0);
+                  setPrice(p);
+                  // цена лота сразу становится прайс-ценой продажи (за шт)
+                  if (item) {
+                    dispatch({ type: 'updateItem', id: item.id, patch: { sell: p / lotSize } });
+                  }
+                }}
               />
               <em className="hint">
                 {t.sell.priceHint(`${money(unit)}${curSuffix(cur)}`, t.sell.pcs)}
@@ -215,7 +230,6 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
                     <th>{t.sell.thPrice}</th>
                     <th>{t.sell.thNet}</th>
                     <th>{t.sell.thProfit}</th>
-                    <th />
                   </tr>
                 </thead>
                 <tbody>
@@ -237,15 +251,6 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
                       <td className="mono num accent">
                         {d.profit >= 0 ? '+' : ''}
                         {moneyCur(d.profit, cur)}
-                      </td>
-                      <td>
-                        <button
-                          className="icon-btn"
-                          title={t.sell.delete}
-                          onClick={() => dispatch({ type: 'removeDeal', id: d.id })}
-                        >
-                          <Icon name="trash" size={15} />
-                        </button>
                       </td>
                     </tr>
                   ))}

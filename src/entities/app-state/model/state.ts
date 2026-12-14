@@ -20,6 +20,7 @@ export type Action =
   | { type: 'removeDeal'; id: string }
   | { type: 'clearDeals' }
   | { type: 'updateSettings'; patch: Partial<Settings> }
+  | { type: 'applyCapital'; value: number }
   | { type: 'import'; state: AppState }
   | { type: 'reset' }
   | { type: 'moveItem'; from: number; to: number };

@@ -77,7 +77,10 @@ export const ru = {
     deltaSpent: (v: string) => `${v} потрачено`,
     deltaGot: (v: string) => `${v} получено`,
     topTitle: 'Топ позиций по марже',
-    topEmpty: 'Добавь позиции в прайсе.',
+    topEmpty: 'Укажи цены закупки (Скупка) и продажи (Склад или Продажа) — здесь появится маржа.',
+    capWillBecome: 'Станет:',
+    capResetWarn:
+      'При изменении капитала журнал операций и количество на складе будут сброшены. Продолжить?',
     recentTitle: 'Последние операции',
     recentEmpty: 'Операций пока нет — начни на вкладке «Скупка».',
     dealBuy: 'покупка',
@@ -92,6 +95,7 @@ export const ru = {
     thPrice: 'Цена закупки /шт',
     thQty: 'Кол-во, шт',
     thSum: 'Сумма',
+    thMargin: 'Маржа',
     hint: (sell: string, sign: string, profit: string) =>
       `продаёшь по ${sell} ${sign} прибыль ${profit}/шт`,
     payTo: 'К оплате продавцу:',
@@ -126,6 +130,7 @@ export const ru = {
     invested: 'Вложено',
     expectedProfit: 'Ожидаемый профит',
     renameHint: 'Имя меняется в Настройки → Все предметы',
+    editStockHint: 'Кол-во на складе можно менять вручную',
     stockLabel: 'СКЛАД:',
     pcs: 'шт',
     lot: 'лот',
