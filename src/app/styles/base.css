@@ -32,6 +32,12 @@
   font-size: 11px; font-weight: 700; font-style: normal;
   display: grid; place-items: center;
   box-shadow: 0 0 10px var(--accent-soft);
+  animation: badgeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes badgeIn {
+  0% { transform: translateY(-50%) scale(0); }
+  70% { transform: translateY(-50%) scale(1.25); }
+  100% { transform: translateY(-50%) scale(1); }
 }
 
 /* сегмент-переключатели (Объявления, Журнал) */

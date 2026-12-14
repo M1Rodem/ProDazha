@@ -5,7 +5,7 @@ import { markOnboardingSeen } from '../lib/flag';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import './onboarding.css';
 
-const STEP_ICONS: IconName[] = ['gear', 'cart', 'warehouse', 'tag', 'book', 'dash'];
+const STEP_ICONS: IconName[] = ['gear', 'dash', 'cart', 'warehouse', 'trend', 'book'];
 
 interface Props {
   open: boolean;

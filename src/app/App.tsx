@@ -168,7 +168,11 @@ function Shell(): ReactElement {
             >
               <Icon name={x.icon} size={17} />
               <span className="nav-label">{x.title}</span>
-              {x.id === 'buy' && buyPending > 0 && <i className="nav-badge">{buyPending}</i>}
+              {x.id === 'buy' && buyPending > 0 && (
+                <i key={buyPending} className="nav-badge">
+                  {buyPending}
+                </i>
+              )}
               {active === x.id && <i className="nav-dot" />}
             </button>
           ))}

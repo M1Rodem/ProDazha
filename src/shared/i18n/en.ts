@@ -77,6 +77,9 @@ export const en: Dictionary = {
     todayProfit: (today: string, week: string) => `today ${today} · 7 days ${week}`,
     goalLabel: (v: string) => `daily goal: ${v}`,
     goalDone: 'goal reached',
+    goalTitleDay: 'Daily goal',
+    goalNone: 'not set',
+    editGoal: 'Edit daily goal',
     capWillBecome: 'New capital:',
     capResetWarn:
       'Changing the capital resets the journal. Stock quantities stay untouched. Continue?',
@@ -328,9 +331,7 @@ export const en: Dictionary = {
       'All data will be deleted: stock items, price list, operations journal, auction tracking. Settings return to defaults (capital 0). This cannot be undone.',
     resetConfirm: 'Reset',
     resetToast: 'Cleared',
-    goalTitle: 'Daily goal',
     targetDaily: 'Daily profit goal',
-    targetDailyHint: 'Progress bar on the Dashboard. 0 — off.',
   },
   itemsManager: {
     title: 'All items',
@@ -386,27 +387,27 @@ export const en: Dictionary = {
     steps: [
       {
         title: 'Settings',
-        text: 'Pick currency, theme and accent. Add items — from the catalog by search or manually, drag them into a convenient order.',
+        text: 'Currency, theme and accent. Add items — from the catalog by search or manually, drag them into a convenient order by the handle.',
       },
       {
         title: 'Dashboard',
-        text: 'Set your starting capital — the pencil in the "Capital on hand" card.',
+        text: 'The pencil next to "Capital on hand" sets your starting point. In the header — the daily goal with a progress bar: the pencil changes it, a green bar means the goal is reached.',
       },
       {
         title: 'Buying',
-        text: 'Enter prices and qty for every item. Copy the total and send it to the seller, then press "Record purchase into stock".',
+        text: 'Buy price and qty — the margin is calculated instantly. Copy the total and send it to the seller, then press "Record purchase into stock". The tab badge reminds you about unsaved rows.',
       },
       {
         title: 'Stock',
-        text: 'Update sell prices and lot size right in the cards.',
+        text: 'Edit the quantity right in the card. Sell price and lot size are next to it. Clicking an item name opens it on Selling instantly.',
       },
       {
         title: 'Selling',
-        text: 'Pick a position, enter qty and lot price, commission is right next to it → "Record". Selling without commission? Set 0%.',
+        text: 'Position, qty, lot price and commission. The break-even line under the price shows where a deal goes negative. Selling without commission? Set 0%.',
       },
       {
         title: 'Journal',
-        text: 'Keeps every operation, the profit of each sale and the capital curve.',
+        text: 'Every operation with filters by type, item and day, per-day summaries and marketplace fees. The profit curve is your progress.',
       },
     ],
   },
