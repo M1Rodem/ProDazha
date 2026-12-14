@@ -8,6 +8,7 @@ import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 import LineChart from '@/shared/ui/charts/LineChart';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import Select from '@/shared/ui/Select';
+import StatCard from '@/shared/ui/StatCard';
 import { Icon } from '@/shared/ui/Icon';
 
 /** ключ дня для группировки/фильтра: дд.мм.гггг */
@@ -125,23 +126,23 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
 
       {deals.length > 0 && (
         <>
-          {/* 2. профит + операции, в ряд */}
+          {/* 2. профит + операции + комиссии, в ряд */}
           <div className="journal-cols">
-            <div className="card stat">
-              <div className="stat-label">{t.journal.salesProfit}</div>
-              <div className="stat-value small accent">
-                {total >= 0 ? '+' : ''}
-                {moneyCur(total, cur)}
-              </div>
-            </div>
-            <div className="card stat">
-              <div className="stat-label">{t.journal.operations}</div>
-              <div className="stat-value small">{t.journal.opsCount(buys.length, sells.length)}</div>
-            </div>
-            <div className="card stat">
-              <div className="stat-label">{t.journal.commissionTotal}</div>
-              <div className="stat-value small bad">−{moneyCur(commissionTotal, cur)}</div>
-            </div>
+            <StatCard
+              label={t.journal.salesProfit}
+              valueClass="small accent"
+              value={`${total >= 0 ? '+' : ''}${moneyCur(total, cur)}`}
+            />
+            <StatCard
+              label={t.journal.operations}
+              valueClass="small"
+              value={t.journal.opsCount(buys.length, sells.length)}
+            />
+            <StatCard
+              label={t.journal.commissionTotal}
+              valueClass="small bad"
+              value={`−${moneyCur(commissionTotal, cur)}`}
+            />
           </div>
 
           {/* 3. кривая профита */}

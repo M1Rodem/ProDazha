@@ -1,4 +1,4 @@
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { useI18n } from '@/shared/i18n';
 
@@ -11,6 +11,13 @@ interface Props {
 export default function ClickNum({ raw, children }: Props): ReactElement {
   const { t } = useI18n();
   const [flash, setFlash] = useState(false);
+  const flashTimer = useRef<number | null>(null);
+
+  // чистим таймер подсветки при размонтировании
+  useEffect(() => () => {
+    if (flashTimer.current) window.clearTimeout(flashTimer.current);
+  }, []);
+
   return (
     <span
       className={`click-copy mono ${flash ? 'flash' : ''}`}
@@ -19,7 +26,8 @@ export default function ClickNum({ raw, children }: Props): ReactElement {
         try {
           await writeText(String(Math.round(raw)));
           setFlash(true);
-          window.setTimeout(() => setFlash(false), 800);
+          if (flashTimer.current) window.clearTimeout(flashTimer.current);
+          flashTimer.current = window.setTimeout(() => setFlash(false), 800);
         } catch {
           setFlash(false);
         }

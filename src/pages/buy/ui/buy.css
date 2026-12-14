@@ -3,8 +3,7 @@
 
 /* ── скупка: экран скорости ── */
 /* автo-layout: браузер сам подбирает ширину колонок по содержимому */
-.buy-tbl { min-width: 560px; }
-.buy-tbl td { vertical-align: middle; }
+.buy-tbl { min-width: 560px; }.buy-tbl td { vertical-align: middle; }
 .buy-tbl tbody tr:hover { background: var(--accent-soft); }
 .buy-tbl .cell-in { width: 135px; box-sizing: border-box; padding: 8px 10px; font-size: 14px; }
 .buy-tbl .qty-in { width: 70px; padding: 8px 8px; }
@@ -20,7 +19,6 @@
 .buy-tbl .buy-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .buy-tbl .buy-cell-text .hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .buy-name { font-weight: 600; }
-.qty-in { width: 110px; }
 .total-hero {
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
   border: 1px solid var(--accent);

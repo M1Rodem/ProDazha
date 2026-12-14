@@ -4,6 +4,7 @@ import {
   useEffect,
   useMemo,
   useReducer,
+  useRef,
   useState,
   type Dispatch,
   type ReactElement,
@@ -170,13 +171,34 @@ let catalogRef: Catalog | null = null;
 export function StateProvider({ children }: { children: ReactNode }): ReactElement {
   const [state, dispatch] = useReducer(reducer, null, loadState);
   const [catalog, setCatalogState] = useState<Catalog | null>(catalogRef);
+  const saveTimer = useRef<number | null>(null);
 
+  // запись состояния с debounce 300мс: переименование не должно писать весь JSON на каждый символ
   useEffect(() => {
-    try {
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
-    } catch {
-      // хранилище недоступно — работаем в памяти
-    }
+    if (saveTimer.current) window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(() => {
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      } catch {
+        // хранилище недоступно — работаем в памяти
+      }
+    }, 300);
+    return () => {
+      if (saveTimer.current) window.clearTimeout(saveTimer.current);
+    };
+  }, [state]);
+
+  // мгновенная запись при закрытии окна — последние правки не теряются
+  useEffect(() => {
+    const flush = (): void => {
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      } catch {
+        // хранилище недоступно — работаем в памяти
+      }
+    };
+    window.addEventListener('beforeunload', flush);
+    return () => window.removeEventListener('beforeunload', flush);
   }, [state]);
 
   useEffect(() => {

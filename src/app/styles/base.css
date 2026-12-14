@@ -547,15 +547,6 @@ select.in::picker(select) { animation: menuIn 0.16s ease; }
 
 /* ── живая иконка Дашборда: 4 квадрата, у каждого своя траектория ── */
 
-@keyframes trashRide {
-  0% { transform: translateX(0) rotate(0); opacity: 1; }
-  30% { transform: translateX(70%) rotate(220deg); opacity: 0.7; }
-  31% { transform: translateX(-70%) rotate(220deg); opacity: 0.7; }
-  60% { transform: translateX(0) rotate(360deg); opacity: 1; }
-  75% { transform: translateX(2px) rotate(400deg); }
-  100% { transform: translateX(0) rotate(360deg); }
-}
-
 @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } }
 
 /* ── кастомный Select (вместо нативного select) ── */

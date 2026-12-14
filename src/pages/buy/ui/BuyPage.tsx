@@ -45,15 +45,18 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
   const cur = settings.currency;
   const comm = settings.commission;
 
-  // правки по каждой позиции: цена/кол-во — сохраняются между сессиями
+  // правки по каждой позиции: цена/кол-во — сохраняются между сессиями (debounce 300мс)
   const [rows, setRows] = useState<Record<string, RowState>>(loadRows);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(BUY_ROWS_KEY, JSON.stringify(rows));
-    } catch {
-      // хранилище недоступно — работаем в памяти
-    }
+    const t = window.setTimeout(() => {
+      try {
+        localStorage.setItem(BUY_ROWS_KEY, JSON.stringify(rows));
+      } catch {
+        // хранилище недоступно — работаем в памяти
+      }
+    }, 300);
+    return () => window.clearTimeout(t);
   }, [rows]);
 
   const rowFor = (id: string, fallback: number): RowState => rows[id] ?? { price: fallback, qty: 0 };

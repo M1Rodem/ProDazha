@@ -9,6 +9,7 @@ import { useCountUp } from '@/shared/lib/useCountUp';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import LineChart from '@/shared/ui/charts/LineChart';
+import StatCard from '@/shared/ui/StatCard';
 import { Icon } from '@/shared/ui/Icon';
 
 interface Props {
@@ -88,45 +89,59 @@ export default function DashboardPage({ go }: Props): ReactElement {
   return (
     <div className="page">
       <div className="stat-grid">
-        <div className="card stat">
-          <div className="stat-label with-icon">
-            <Icon name="dash" size={13} /> {t.dashboard.capital}
-            <button
-              className="icon-btn cap-edit"
-              title={t.dashboard.editCapital}
-              onClick={() => {
-                setCapInput(settings.startCapital === 0 ? '' : String(settings.startCapital));
-                setEditCap(true);
-              }}
-            >
-              <Icon name="edit" size={13} />
-            </button>
-          </div>
-          <div className="stat-value accent">{moneyCur(useCountUp(capital), cur)}</div>
-          <div className="stat-sub">
-            {t.dashboard.capitalSub(moneyCur(settings.startCapital, cur), `${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`)}
-          </div>
-        </div>
-        <div className="card stat clickable" title={t.common.openInStock} onClick={() => go('stock')}>
-          <div className="stat-label with-icon">
-            <Icon name="warehouse" size={13} /> {t.dashboard.invested}
-          </div>
-          <div className="stat-value">{moneyCur(econ.invested, cur)}</div>
-          <div className="stat-sub">{t.dashboard.investedSub(units)}</div>
-        </div>
-        <div className="card stat clickable" title={t.common.openInStock} onClick={() => go('stock')}>
-          <div className="stat-label with-icon">
-            <Icon name="trend" size={13} /> {t.dashboard.stockProfit}
-          </div>
-          <div className="stat-value accent">
-            {moneyCur(econ.profit, cur)}
-          </div>
-        </div>
-        <div className="card stat clickable" title={t.common.openInJournal} onClick={() => go('journal')}>
-          <div className="stat-label with-icon">
-            <Icon name="book" size={13} /> {t.dashboard.dealsCount(buys, sells)}
-          </div>
-        </div>
+        <StatCard
+          labelClass="with-icon"
+          label={
+            <>
+              <Icon name="dash" size={13} /> {t.dashboard.capital}
+              <button
+                className="icon-btn cap-edit"
+                title={t.dashboard.editCapital}
+                onClick={() => {
+                  setCapInput(settings.startCapital === 0 ? '' : String(settings.startCapital));
+                  setEditCap(true);
+                }}
+              >
+                <Icon name="edit" size={13} />
+              </button>
+            </>
+          }
+          value={<span className="accent">{moneyCur(useCountUp(capital), cur)}</span>}
+          sub={t.dashboard.capitalSub(
+            moneyCur(settings.startCapital, cur),
+            `${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`,
+          )}
+        />
+        <StatCard
+          clickable={{ title: t.common.openInStock, onOpen: () => go('stock') }}
+          labelClass="with-icon"
+          label={
+            <>
+              <Icon name="warehouse" size={13} /> {t.dashboard.invested}
+            </>
+          }
+          value={moneyCur(econ.invested, cur)}
+          sub={t.dashboard.investedSub(units)}
+        />
+        <StatCard
+          clickable={{ title: t.common.openInStock, onOpen: () => go('stock') }}
+          labelClass="with-icon"
+          label={
+            <>
+              <Icon name="trend" size={13} /> {t.dashboard.stockProfit}
+            </>
+          }
+          value={<span className="accent">{moneyCur(econ.profit, cur)}</span>}
+        />
+        <StatCard
+          clickable={{ title: t.common.openInJournal, onOpen: () => go('journal') }}
+          labelClass="with-icon"
+          label={
+            <>
+              <Icon name="book" size={13} /> {t.dashboard.dealsCount(buys, sells)}
+            </>
+          }
+        />
       </div>
 
       {capModal.visible && (

@@ -33,7 +33,7 @@ export function lotMath(buy: number, sell: number, comm: number, qty: number): L
 /** Реальный капитал: стартовый − суммы закупок + чистыми с продаж */
 export function capitalOf(state: {
   settings: { startCapital: number };
-  deals: { kind?: string; paid: number; got: number }[];
+  deals: { kind?: 'buy' | 'sell'; paid: number; got: number }[];
 }): number {
   let c = state.settings.startCapital;
   for (const d of state.deals) {
@@ -44,7 +44,10 @@ export function capitalOf(state: {
 }
 
 /** Средняя цена закупки позиции по истории покупок */
-export function avgBuyPrice(deals: { kind?: string; itemId?: string; paid: number; qty: number }[], itemId?: string): number | null {
+export function avgBuyPrice(
+  deals: { kind?: 'buy' | 'sell'; itemId?: string; paid: number; qty: number }[],
+  itemId?: string,
+): number | null {
   if (!itemId) return null;
   let paid = 0;
   let qty = 0;
@@ -58,14 +61,17 @@ export function avgBuyPrice(deals: { kind?: string; itemId?: string; paid: numbe
 }
 
 /** Себестоимость единицы склада: средняя закупка из сделок, иначе цена из прайса */
-export function itemCostBasis(item: { id: string; buy: number }, deals: { kind?: string; itemId?: string; paid: number; qty: number }[]): number {
+export function itemCostBasis(
+  item: { id: string; buy: number },
+  deals: { kind?: 'buy' | 'sell'; itemId?: string; paid: number; qty: number }[],
+): number {
   return avgBuyPrice(deals, item.id) ?? item.buy;
 }
 
 /** Вложено в склад и ожидаемый профит при продаже всего по ценам прайса */
 export function stockEconomics(
   items: { id: string; buy: number; sell: number; stock: number }[],
-  deals: { kind?: string; itemId?: string; paid: number; qty: number }[],
+  deals: { kind?: 'buy' | 'sell'; itemId?: string; paid: number; qty: number }[],
   comm: number,
 ): { invested: number; netAll: number; profit: number } {
   let invested = 0;
