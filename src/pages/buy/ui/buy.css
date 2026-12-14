@@ -4,14 +4,16 @@
 /* ── скупка: экран скорости ── */
 .buy-tbl { table-layout: fixed; min-width: 880px; }
 .buy-tbl th:nth-child(2) { width: 150px; }
-.buy-tbl th:nth-child(3) { width: 110px; }
-.buy-tbl th:nth-child(4) { width: 120px; }
+.buy-tbl th:nth-child(3) { width: 74px; }
+.buy-tbl th:nth-child(4) { width: 110px; }
 .buy-tbl th:nth-child(5) { width: 135px; }
 .buy-tbl td { vertical-align: middle; }
+/* колонки цен/кол-во/сумма/маржа прижаты влево, без лишнего левого отступа */
+.buy-tbl th:nth-child(n+2), .buy-tbl td:nth-child(n+2) { padding-left: 0; }
 .buy-tbl tbody tr:hover { background: var(--accent-soft); }
 .buy-tbl .buy-cell-text .hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .buy-tbl .cell-in { width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: 14px; }
-.buy-tbl .qty-in { width: 110px; }
+.buy-tbl .qty-in { width: 100%; padding: 8px 8px; }
 .buy-name { font-weight: 600; }
 .qty-in { width: 110px; }
 .total-hero {
