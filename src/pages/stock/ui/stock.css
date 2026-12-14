@@ -30,7 +30,7 @@
 }
 .stock-count { font-size: 15px; letter-spacing: 0.06em; color: var(--text); }
 .stock-count b { font-size: 20px; color: var(--accent); font-family: Consolas, ui-monospace, monospace; }
-.stock-count-in { width: 70px; height: 24px; font-size: 14px; color: var(--accent); text-align: center; padding: 0 6px; border-radius: 8px; font-family: Consolas, ui-monospace, monospace; }
+.stock-count-in { width: 70px; height: 32px; font-size: 14px; color: var(--accent); text-align: center; padding: 0 6px; border-radius: 8px; font-family: Consolas, ui-monospace, monospace; }
 .stock-slash { color: var(--muted); margin: 0 3px 0 1px; font-size: 15px; }
 .stock-avg { font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
 .stock-avg .click-copy { border-bottom: none; }
