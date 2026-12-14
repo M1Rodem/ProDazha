@@ -28,27 +28,6 @@ export function lotMath(buy: number, sell: number, comm: number, qty: number): L
   return { pay, netT, spent, profit: netT - spent };
 }
 
-export interface DealMath {
-  commission: number;
-  netT: number;
-  profit: number;
-}
-
-/** Калькулятор сделки (как в Excel): отдать продавцу → покупатель платит → комиссия → прибыль */
-export function dealMath(_qty: number, payToSeller: number, buyerPays: number, comm: number): DealMath {
-  const commission = buyerPays * comm;
-  const netT = buyerPays - commission;
-  return { commission, netT, profit: netT - payToSeller };
-}
-
-/** Максимальная цена закупки за шт, чтобы получить wantPerUnit прибыли */
-export const maxBuyForProfit = (sell: number, comm: number, wantPerUnit: number): number =>
-  netPerUnit(sell, comm) - wantPerUnit;
-
-/** Минимальная цена продажи, чтобы выйти в ноль (с учётом комиссии) */
-export const breakEvenSell = (buy: number, comm: number): number =>
-  comm < 1 ? buy / (1 - comm) : buy;
-
 // ── реальный торговый цикл: закупки/продажи двигают склад и капитал ──
 
 /** Реальный капитал: стартовый − суммы закупок + чистыми с продаж */

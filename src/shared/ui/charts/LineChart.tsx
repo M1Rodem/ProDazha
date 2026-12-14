@@ -51,7 +51,9 @@ export default function LineChart({
     const min = Math.min(...values);
     const max = Math.max(...values);
     const pad = (max - min) * 0.12 || 100;
-    return { pts, min: min - pad, max: max + pad };
+    // min/max — реальные значения данных (для подписей);
+    // viewMin/viewMax — ось с визуальным паддингом (для отрисовки)
+    return { pts, min, max, viewMin: min - pad, viewMax: max + pad };
   }, [points, baseline]);
 
   const padL = 10;
@@ -59,15 +61,15 @@ export default function LineChart({
   const padY = 16;
   const innerW = Math.max(60, width - padL - padR);
   const innerH = height - padY * 2;
-  const span = data.max - data.min || 1;
+  const span = data.viewMax - data.viewMin || 1;
 
   const xy = (i: number): { x: number; y: number } => ({
     x: padL + (i / Math.max(1, data.pts.length - 1)) * innerW,
-    y: padY + (1 - (data.pts[i].value - data.min) / span) * innerH,
+    y: padY + (1 - (data.pts[i].value - data.viewMin) / span) * innerH,
   });
 
   const fillBaseY =
-    padY + (1 - ((baseline?.value ?? data.min) - data.min) / span) * innerH;
+    padY + (1 - ((baseline?.value ?? data.viewMin) - data.viewMin) / span) * innerH;
 
   const line = data.pts.map((_, i) => {
     const { x, y } = xy(i);
@@ -106,12 +108,12 @@ export default function LineChart({
           </linearGradient>
         </defs>
         {/* нулевая линия — видна, когда прибыль уходит ниже нуля */}
-        {data.min < 0 && data.max > 0 && (
+        {data.viewMin < 0 && data.viewMax > 0 && (
           <line
             x1={padL}
-            y1={padY + (1 - (0 - data.min) / span) * innerH}
+            y1={padY + (1 - (0 - data.viewMin) / span) * innerH}
             x2={padL + innerW}
-            y2={padY + (1 - (0 - data.min) / span) * innerH}
+            y2={padY + (1 - (0 - data.viewMin) / span) * innerH}
             stroke="var(--muted)"
             strokeDasharray="3 5"
             opacity={0.4}
@@ -121,9 +123,9 @@ export default function LineChart({
         {baseline && baseline.value >= data.min && baseline.value <= data.max && (
           <line
             x1={padL}
-            y1={padY + (1 - (baseline.value - data.min) / span) * innerH}
+            y1={padY + (1 - (baseline.value - data.viewMin) / span) * innerH}
             x2={padL + innerW}
-            y2={padY + (1 - (baseline.value - data.min) / span) * innerH}
+            y2={padY + (1 - (baseline.value - data.viewMin) / span) * innerH}
             stroke="var(--muted)"
             strokeDasharray="6 5"
             opacity={0.55}

@@ -69,7 +69,7 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
     .map((it) => {
       const r = rowFor(it.id, it.buy);
       const sum = r.qty * r.price;
-      const unitProfit = r.qty > 0 ? it.sell * (1 - comm) - r.price : 0;
+      const unitProfit = it.sell * (1 - comm) - r.price;
       // маржа за шт: чистыми с продажи минус закупка; прочерк, если нет цены продажи или закупки
       const margin =
         it.sell > 0 && r.price > 0 ? it.sell * (1 - comm) - r.price : null;
