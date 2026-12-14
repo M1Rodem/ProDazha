@@ -238,34 +238,34 @@ function Shell(): ReactElement {
           </div>
           {active === 'dash' && (
             <div className={`topbar-goal ${goalDone ? 'done' : ''}`}>
-              <div className="topbar-goal-info">
+              <div className="topbar-goal-top">
                 <span className="topbar-goal-label">{t.dashboard.goalTitleDay}</span>
+                <button
+                  className="icon-btn topbar-goal-edit"
+                  title={t.dashboard.editGoal}
+                  onClick={() => {
+                    setGoalInput(goal > 0 ? String(goal) : '');
+                    setEditGoal(true);
+                  }}
+                >
+                  <Icon name="edit" size={12} />
+                </button>
+              </div>
+              <div className="topbar-goal-nums">
                 <b className="topbar-goal-num">{moneyCur(todayCount, cur)}</b>
-                {goal > 0 ? (
-                  <>
-                    <span className="topbar-goal-max muted">/ {moneyCur(goal, cur)}</span>
-                    <div className="topbar-goal-bar">
-                      <div
-                        className={`goal-fill ${goalDone ? 'done' : ''}`}
-                        style={{ width: `${goalPct}%` }}
-                      />
-                    </div>
-                    <span className="topbar-goal-pct">{goalPct}%</span>
-                  </>
-                ) : (
-                  <span className="muted">{t.dashboard.goalNone}</span>
+                {goal > 0 && <span className="topbar-goal-max">/ {moneyCur(goal, cur)}</span>}
+                {goal > 0 && (
+                  <span className={`topbar-goal-pct ${goalDone ? 'ok' : ''}`}>{goalPct}%</span>
                 )}
               </div>
-              <button
-                className="icon-btn topbar-goal-edit"
-                title={t.dashboard.editGoal}
-                onClick={() => {
-                  setGoalInput(goal > 0 ? String(goal) : '');
-                  setEditGoal(true);
-                }}
-              >
-                <Icon name="edit" size={13} />
-              </button>
+              <div className="topbar-goal-bar">
+                {goal > 0 && (
+                  <div
+                    className={`goal-fill ${goalDone ? 'done' : ''}`}
+                    style={{ width: `${goalPct}%` }}
+                  />
+                )}
+              </div>
             </div>
           )}
         </header>

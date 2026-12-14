@@ -128,21 +128,26 @@
 .topbar h1 { margin: 0; font-size: 22px; letter-spacing: 0.02em; }
 .topbar-sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
 
-/* цель на день — блок справа в шапке дашборда */
+/* цель на день — компактный блок справа в шапке дашборда */
 .topbar-goal {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  display: flex; flex-direction: column; gap: 5px; width: 210px;
   padding: 8px 14px;
   background: var(--panel); border: 1px solid var(--border-soft); border-radius: 12px;
   animation: goalIn 0.3s ease;
 }
-.topbar-goal-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-.topbar-goal-num { font-size: 15px; font-family: Consolas, ui-monospace, monospace; }
-.topbar-goal-max { font-size: 12px; }
-.topbar-goal-bar { width: 110px; height: 8px; border-radius: 4px; background: var(--border-soft); overflow: hidden; }
+.topbar-goal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.topbar-goal-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.topbar-goal-edit { opacity: 0.7; padding: 2px; }
+.topbar-goal-edit:hover { opacity: 1; }
+.topbar-goal-nums { display: flex; align-items: baseline; gap: 6px; }
+.topbar-goal-num { font-size: 16px; font-family: Consolas, ui-monospace, monospace; }
+.topbar-goal-max { font-size: 11.5px; }
+.topbar-goal-pct { font-size: 11px; margin-left: auto; font-family: Consolas, ui-monospace, monospace; }
+.topbar-goal-bar { width: 100%; height: 6px; border-radius: 4px; background: var(--border-soft); overflow: hidden; }
 .goal-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.3s ease; }
 .goal-fill.done { background: var(--ok); }
-.topbar-goal-pct { font-size: 12px; font-family: Consolas, ui-monospace, monospace; }
 .topbar-goal.done .topbar-goal-num, .topbar-goal.done .topbar-goal-pct { color: var(--ok); }
+.topbar-goal.done .topbar-goal-bar { background: color-mix(in srgb, var(--ok) 25%, var(--border-soft)); }
 @keyframes goalIn { from { opacity: 0; transform: translateY(-6px); } }
 
 .content { flex: 1; overflow-y: auto; padding: 22px 28px 40px; }
