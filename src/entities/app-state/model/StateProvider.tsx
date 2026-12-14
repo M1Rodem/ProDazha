@@ -133,13 +133,12 @@ function reducer(state: AppState, action: Action): AppState {
     case 'updateSettings':
       return { ...state, settings: { ...state.settings, ...action.patch } };
     case 'applyCapital':
-      // ручная установка капитала: журнал и кол-во на складе сбрасываются
-      // (сумма капитала становится стартовой точкой, сделки не влияют)
+      // ручная установка капитала: журнал сбрасывается — введённая сумма
+      // становится стартовой точкой; склад не трогаем
       return {
         ...state,
         settings: { ...state.settings, startCapital: Math.max(0, action.value) },
         deals: [],
-        items: state.items.map((i) => ({ ...i, stock: 0 })),
       };
     case 'import':
       return action.state;

@@ -107,14 +107,14 @@ export default function DashboardPage({ go }: Props): ReactElement {
             {t.dashboard.capitalSub(moneyCur(settings.startCapital, cur), `${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`)}
           </div>
         </div>
-        <div className="card stat">
+        <div className="card stat clickable" title={t.common.openInStock} onClick={() => go('stock')}>
           <div className="stat-label with-icon">
             <Icon name="warehouse" size={13} /> {t.dashboard.invested}
           </div>
           <div className="stat-value">{moneyCur(econ.invested, cur)}</div>
           <div className="stat-sub">{t.dashboard.investedSub(units)}</div>
         </div>
-        <div className="card stat">
+        <div className="card stat clickable" title={t.common.openInStock} onClick={() => go('stock')}>
           <div className="stat-label with-icon">
             <Icon name="trend" size={13} /> {t.dashboard.stockProfit}
           </div>
@@ -122,7 +122,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
             {moneyCur(econ.profit, cur)}
           </div>
         </div>
-        <div className="card stat">
+        <div className="card stat clickable" title={t.common.openInJournal} onClick={() => go('journal')}>
           <div className="stat-label with-icon">
             <Icon name="book" size={13} /> {t.dashboard.dealsCount(buys, sells)}
           </div>

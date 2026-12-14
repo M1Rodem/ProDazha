@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import './buy.css';
 import { useApp } from '@/entities/app-state';
-import { capitalOf, stockEconomics } from '@/shared/lib/calc';
-import { money, moneyCur, clampNum, dt } from '@/shared/lib/format';
+import { capitalOf, stockEconomics, marginPct } from '@/shared/lib/calc';
+import { money, moneyCur, clampNum, dt, pct } from '@/shared/lib/format';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { toast } from '@/shared/lib/toast';
 import { useCountUp } from '@/shared/lib/useCountUp';
@@ -184,8 +184,8 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
                       <span className="muted">—</span>
                     ) : (
                       <span className={margin >= 0 ? 'accent' : 'bad'}>
-                        {margin >= 0 ? '+' : ''}
-                        {money(margin)}
+                        ({margin >= 0 ? '+' : ''}
+                        {money(margin)} / {pct(marginPct(r.price, it.sell, comm))})
                       </span>
                     )}
                   </td>

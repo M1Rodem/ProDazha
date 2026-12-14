@@ -76,7 +76,7 @@ export const en: Dictionary = {
     topEmpty: 'Set buy (Buying tab) and sell (Stock or Selling) prices — top margin will show here.',
     capWillBecome: 'New capital:',
     capResetWarn:
-      'Changing the capital resets the journal and stock quantities. Continue?',
+      'Changing the capital resets the journal. Stock quantities stay untouched. Continue?',
     recentTitle: 'Recent operations',
     recentEmpty: 'No operations yet — start on the Buying tab.',
     dealBuy: 'buy',

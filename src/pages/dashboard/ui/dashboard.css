@@ -21,5 +21,6 @@
 
 /* капитал: инлайн-редактор стартового капитала */
 .stat-label.with-icon { display: flex; align-items: center; gap: 6px; }
+.stat.clickable { cursor: pointer; }
 .cap-edit { margin-left: auto; opacity: 0.6; }
 .cap-edit:hover { opacity: 1; color: var(--accent); background: var(--accent-soft); }
