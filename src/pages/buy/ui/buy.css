@@ -3,10 +3,12 @@
 
 /* ── скупка: экран скорости ── */
 .buy-tbl { table-layout: fixed; min-width: 560px; }
-.buy-tbl th:nth-child(2) { width: 150px; }
-.buy-tbl th:nth-child(3) { width: 80px; }
-.buy-tbl th:nth-child(4) { width: 110px; }
-.buy-tbl th:nth-child(5) { width: 135px; }
+/* доли в % — при расширении окна все колонки растут пропорционально */
+.buy-tbl th:nth-child(1) { width: 14%; }
+.buy-tbl th:nth-child(2) { width: 27%; }
+.buy-tbl th:nth-child(3) { width: 13%; }
+.buy-tbl th:nth-child(4) { width: 20%; }
+.buy-tbl th:nth-child(5) { width: 26%; }
 .buy-tbl td { vertical-align: middle; }
 /* колонки цен/кол-во/сумма/маржа прижаты влево, без лишнего левого отступа */
 .buy-tbl th:nth-child(n+2), .buy-tbl td:nth-child(n+2) { padding-left: 0; }
