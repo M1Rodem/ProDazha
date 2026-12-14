@@ -1,9 +1,12 @@
-import { useState, useEffect, type ReactNode, type ReactElement } from 'react';
+import { useState, useEffect, useMemo, type ReactNode, type ReactElement } from 'react';
 import { appVersion } from '@/shared/lib/version';
 import { invoke } from '@tauri-apps/api/core';
-import { StateProvider } from '@/entities/app-state';
+import { StateProvider, useApp } from '@/entities/app-state';
 import { I18nProvider, useI18n } from '@/shared/i18n';
+import { moneyCur } from '@/shared/lib/format';
+import { useCountUp } from '@/shared/lib/useCountUp';
 import { toast } from '@/shared/lib/toast';
+import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import Toasts from '@/shared/ui/Toasts';
@@ -30,7 +33,33 @@ interface Tab {
 
 function Shell(): ReactElement {
   const { t } = useI18n();
+  const { state, dispatch } = useApp();
+  const { deals, settings } = state;
+  const cur = settings.currency;
+  const goal = settings.targetDaily;
   const [active, setActive] = useState('dash');
+  // цель на день — блок справа в шапке (только на Дашборде)
+  const [editGoal, setEditGoal] = useState(false);
+  const goalModal = useModalLifecycle(editGoal);
+  const [goalInput, setGoalInput] = useState('');
+  const dayStart = new Date();
+  dayStart.setHours(0, 0, 0, 0);
+  const todayProfit = useMemo(
+    () =>
+      deals.filter((d) => d.kind !== 'buy' && d.ts >= dayStart.getTime()).reduce((s, d) => s + d.profit, 0),
+    [deals],
+  );
+  const todayCount = useCountUp(todayProfit);
+  const goalPct = goal > 0 ? Math.max(0, Math.min(100, Math.round((todayProfit / goal) * 100))) : 0;
+  const goalDone = goal > 0 && todayProfit >= goal;
+
+  function saveGoal(): void {
+    dispatch({
+      type: 'updateSettings',
+      patch: { targetDaily: Math.max(0, Math.floor(Number(goalInput) || 0)) },
+    });
+    setEditGoal(false);
+  }
   // версия приложения — из getVersion() через shared/lib/version (без хардкода)
   const [ver, setVer] = useState('');
   useEffect(() => {
@@ -44,10 +73,19 @@ function Shell(): ReactElement {
     setActive(tab);
     setFocus(f ?? {});
   };
-  // незаписанные позиции в Скупке (бейдж на вкладке)
-  const [buyPending, setBuyPending] = useState(0);
+  // незаписанные позиции в Скупке (бейдж на вкладке, с анимацией исчезновения)
+  const [badge, setBadge] = useState({ n: 0, closing: false });
   useEffect(() => {
-    const onPending = (e: Event): void => setBuyPending((e as CustomEvent<number>).detail ?? 0);
+    const onPending = (e: Event): void => {
+      const n = (e as CustomEvent<number>).detail ?? 0;
+      setBadge((b) => {
+        if (n === 0 && b.n > 0) {
+          window.setTimeout(() => setBadge({ n: 0, closing: false }), 300);
+          return { n: b.n, closing: true };
+        }
+        return { n, closing: false };
+      });
+    };
     window.addEventListener('buy-pending', onPending);
     return () => window.removeEventListener('buy-pending', onPending);
   }, []);
@@ -168,9 +206,12 @@ function Shell(): ReactElement {
             >
               <Icon name={x.icon} size={17} />
               <span className="nav-label">{x.title}</span>
-              {x.id === 'buy' && buyPending > 0 && (
-                <i key={buyPending} className="nav-badge">
-                  {buyPending}
+              {x.id === 'buy' && badge.n > 0 && (
+                <i
+                  key={badge.closing ? 'closing' : badge.n}
+                  className={`nav-badge ${badge.closing ? 'closing' : ''}`}
+                >
+                  {badge.n}
                 </i>
               )}
               {active === x.id && <i className="nav-dot" />}
@@ -195,6 +236,38 @@ function Shell(): ReactElement {
             <h1>{tab.title}</h1>
             <div className="topbar-sub">{tab.sub}</div>
           </div>
+          {active === 'dash' && (
+            <div className={`topbar-goal ${goalDone ? 'done' : ''}`}>
+              <div className="topbar-goal-info">
+                <span className="topbar-goal-label">{t.dashboard.goalTitleDay}</span>
+                <b className="topbar-goal-num">{moneyCur(todayCount, cur)}</b>
+                {goal > 0 ? (
+                  <>
+                    <span className="topbar-goal-max muted">/ {moneyCur(goal, cur)}</span>
+                    <div className="topbar-goal-bar">
+                      <div
+                        className={`goal-fill ${goalDone ? 'done' : ''}`}
+                        style={{ width: `${goalPct}%` }}
+                      />
+                    </div>
+                    <span className="topbar-goal-pct">{goalPct}%</span>
+                  </>
+                ) : (
+                  <span className="muted">{t.dashboard.goalNone}</span>
+                )}
+              </div>
+              <button
+                className="icon-btn topbar-goal-edit"
+                title={t.dashboard.editGoal}
+                onClick={() => {
+                  setGoalInput(goal > 0 ? String(goal) : '');
+                  setEditGoal(true);
+                }}
+              >
+                <Icon name="edit" size={13} />
+              </button>
+            </div>
+          )}
         </header>
         <div className="content" key={tab.id}>
           {tab.node(go)}
@@ -207,6 +280,43 @@ function Shell(): ReactElement {
           setOnboarding(false);
         }}
       />
+      {goalModal.visible && (
+        <div
+          className={`modal-overlay ${goalModal.closing ? 'closing' : ''}`}
+          onClick={() => setEditGoal(false)}
+        >
+          <div
+            className={`modal ${goalModal.closing ? 'closing' : ''}`}
+            style={{ width: 'min(480px, calc(100vw - 48px))' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="card-title">{t.dashboard.editGoal}</div>
+            <label className="fld">
+              <span>{t.settings.targetDaily}</span>
+              <input
+                className="in mono"
+                type="number"
+                min={0}
+                autoFocus
+                value={goalInput}
+                onChange={(e) => setGoalInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') saveGoal();
+                  if (e.key === 'Escape') setEditGoal(false);
+                }}
+              />
+            </label>
+            <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
+              <button className="btn" onClick={() => setEditGoal(false)}>
+                {t.common.cancel}
+              </button>
+              <button className="btn btn-accent" onClick={saveGoal}>
+                {t.common.save}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <Toasts />
     </div>
   );

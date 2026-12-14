@@ -26,41 +26,16 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const totalProfit = capital - settings.startCapital;
   const units = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
-  // профит за сегодня и за 7 дней
-  const dayStart = new Date();
-  dayStart.setHours(0, 0, 0, 0);
-  const todayProfit = deals
-    .filter((d) => d.kind !== 'buy' && d.ts >= dayStart.getTime())
-    .reduce((s, d) => s + d.profit, 0);
-  const weekProfit = deals
-    .filter((d) => d.kind !== 'buy' && d.ts >= dayStart.getTime() - 6 * 86400000)
-    .reduce((s, d) => s + d.profit, 0);
-  const goal = settings.targetDaily;
-  const goalPct = goal > 0 ? Math.max(0, Math.min(100, Math.round((todayProfit / goal) * 100))) : 0;
-  const goalDone = goal > 0 && todayProfit >= goal;
 
   const [editCap, setEditCap] = useState(false);
   const capModal = useModalLifecycle(editCap);
   const [capInput, setCapInput] = useState('');
   const [capConfirm, setCapConfirm] = useState(false);
-  // цель на день: живёт в шапке дашборда
-  const [editGoal, setEditGoal] = useState(false);
-  const goalModal = useModalLifecycle(editGoal);
-  const [goalInput, setGoalInput] = useState('');
 
-  // «Сохранить» открывает подтверждение: журнал и склад будут сброшены
+  // «Сохранить» открывает подтверждение: журнал будет сброшен
   function saveCap(): void {
     if ((Number(capInput) || 0) < 0) return;
     setCapConfirm(true);
-  }
-
-  // «Сохранить» в модалке цели
-  function saveGoal(): void {
-    dispatch({
-      type: 'updateSettings',
-      patch: { targetDaily: Math.max(0, Math.floor(Number(goalInput) || 0)) },
-    });
-    setEditGoal(false);
   }
 
   const capPoints = useMemo(() => {
@@ -112,78 +87,6 @@ export default function DashboardPage({ go }: Props): ReactElement {
 
   return (
     <div className="page">
-      {/* цель на день — в шапке дашборда */}
-      <div className={`page-goal ${goalPct >= 100 ? 'done' : ''}`}>
-        <span className="page-goal-label">
-          <Icon name="trend" size={13} /> {t.dashboard.goalTitleDay}
-        </span>
-        {goal > 0 ? (
-          <>
-            <b className={`page-goal-num ${goalDone ? 'ok' : 'accent'}`}>
-              {moneyCur(useCountUp(todayProfit), cur)}
-            </b>
-            <span className="muted">/ {moneyCur(goal, cur)}</span>
-            <div className="goal-bar">
-              <div
-                className={`goal-fill ${goalDone ? 'done' : ''}`}
-                style={{ width: `${goalPct}%` }}
-              />
-            </div>
-            <span className={`page-goal-pct ${goalDone ? 'ok' : 'muted'}`}>{goalPct}%</span>
-          </>
-        ) : (
-          <span className="muted">{t.dashboard.goalNone}</span>
-        )}
-        <button
-          className="icon-btn page-goal-edit"
-          title={t.dashboard.editGoal}
-          onClick={() => {
-            setGoalInput(goal > 0 ? String(goal) : '');
-            setEditGoal(true);
-          }}
-        >
-          <Icon name="edit" size={13} />
-        </button>
-      </div>
-
-      {goalModal.visible && (
-        <div
-          className={`modal-overlay ${goalModal.closing ? 'closing' : ''}`}
-          onClick={() => setEditGoal(false)}
-        >
-          <div
-            className={`modal ${goalModal.closing ? 'closing' : ''}`}
-            style={{ width: 'min(480px, calc(100vw - 48px))' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="card-title">{t.dashboard.editGoal}</div>
-            <label className="fld">
-              <span>{t.settings.targetDaily}</span>
-              <input
-                className="in mono"
-                type="number"
-                min={0}
-                autoFocus
-                value={goalInput}
-                onChange={(e) => setGoalInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') saveGoal();
-                  if (e.key === 'Escape') setEditGoal(false);
-                }}
-              />
-            </label>
-            <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
-              <button className="btn" onClick={() => setEditGoal(false)}>
-                {t.common.cancel}
-              </button>
-              <button className="btn btn-accent" onClick={saveGoal}>
-                {t.common.save}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       <div className="stat-grid">
         <div className="card stat">
           <div className="stat-label with-icon">
@@ -202,12 +105,6 @@ export default function DashboardPage({ go }: Props): ReactElement {
           <div className="stat-value accent">{moneyCur(useCountUp(capital), cur)}</div>
           <div className="stat-sub">
             {t.dashboard.capitalSub(moneyCur(settings.startCapital, cur), `${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`)}
-          </div>
-          <div className="stat-sub">
-            {t.dashboard.todayProfit(
-              `${todayProfit >= 0 ? '+' : ''}${moneyCur(todayProfit, cur)}`,
-              `${weekProfit >= 0 ? '+' : ''}${moneyCur(weekProfit, cur)}`,
-            )}
           </div>
         </div>
         <div className="card stat clickable" title={t.common.openInStock} onClick={() => go('stock')}>
