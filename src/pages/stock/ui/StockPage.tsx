@@ -7,14 +7,16 @@ import { useI18n } from '@/shared/i18n';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import ClickNum from '@/shared/ui/ClickNum';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
+import type { NavFocus } from '@/shared/lib/nav';
 
 interface Props {
+  go(tab: string, focus?: NavFocus): void;
   /** подсветить предмет при переходе с другой вкладки (например, с Дашборда) */
   focusItem?: string;
   onFocused?(): void;
 }
 
-export default function StockPage({ focusItem, onFocused }: Props): ReactElement {
+export default function StockPage({ go, focusItem, onFocused }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items, deals, settings } = state;
@@ -97,7 +99,11 @@ export default function StockPage({ focusItem, onFocused }: Props): ReactElement
                 size={48}
                 iconData={r.it.iconData}
               />
-              <div className="pos-name" title={t.stock.renameHint}>
+              <div
+                className="pos-name clickable"
+                title={t.stock.openInSell}
+                onClick={() => go('sell', { sellItem: r.it.id })}
+              >
                 {r.it.name}
               </div>
             </div>

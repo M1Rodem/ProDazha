@@ -22,5 +22,12 @@
 /* капитал: инлайн-редактор стартового капитала */
 .stat-label.with-icon { display: flex; align-items: center; gap: 6px; }
 .stat.clickable { cursor: pointer; }
+/* цель на день */
+.goal { margin-top: 8px; }
+.goal-bar { height: 6px; border-radius: 4px; background: var(--border-soft); overflow: hidden; }
+.goal-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.3s ease; }
+.goal-fill.done { background: var(--ok); }
+.goal-label { font-size: 11px; margin-top: 4px; }
+.stat.clickable { cursor: pointer; }
 .cap-edit { margin-left: auto; opacity: 0.6; }
 .cap-edit:hover { opacity: 1; color: var(--accent); background: var(--accent-soft); }

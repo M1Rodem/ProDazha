@@ -15,9 +15,6 @@
 .placeholders { font-size: 12px; margin-bottom: 10px; }
 .placeholders code { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; }
 .two-flds { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-.seg { display: inline-flex; gap: 8px; }
-.seg-btn { border: none; background: none; }
-.seg-btn.active { background: var(--accent-soft); color: var(--accent); }
 
 .btn.pulse { animation: copiedPulse 0.45s ease; }
 @keyframes copiedPulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }

@@ -26,6 +26,18 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const totalProfit = capital - settings.startCapital;
   const units = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
+  // профит за сегодня и за 7 дней
+  const dayStart = new Date();
+  dayStart.setHours(0, 0, 0, 0);
+  const todayProfit = deals
+    .filter((d) => d.kind !== 'buy' && d.ts >= dayStart.getTime())
+    .reduce((s, d) => s + d.profit, 0);
+  const weekProfit = deals
+    .filter((d) => d.kind !== 'buy' && d.ts >= dayStart.getTime() - 6 * 86400000)
+    .reduce((s, d) => s + d.profit, 0);
+  const goal = settings.targetDaily;
+  const goalPct = goal > 0 ? Math.max(0, Math.min(100, Math.round((todayProfit / goal) * 100))) : 0;
+  const goalDone = goal > 0 && todayProfit >= goal;
 
   const [editCap, setEditCap] = useState(false);
   const capModal = useModalLifecycle(editCap);
@@ -106,6 +118,26 @@ export default function DashboardPage({ go }: Props): ReactElement {
           <div className="stat-sub">
             {t.dashboard.capitalSub(moneyCur(settings.startCapital, cur), `${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`)}
           </div>
+          <div className="stat-sub">
+            {t.dashboard.todayProfit(
+              `${todayProfit >= 0 ? '+' : ''}${moneyCur(todayProfit, cur)}`,
+              `${weekProfit >= 0 ? '+' : ''}${moneyCur(weekProfit, cur)}`,
+            )}
+          </div>
+          {goal > 0 && (
+            <div className="goal">
+              <div className="goal-bar">
+                <div
+                  className={`goal-fill ${goalDone ? 'done' : ''}`}
+                  style={{ width: `${goalPct}%` }}
+                />
+              </div>
+              <div className={`goal-label ${goalDone ? 'accent' : 'muted'}`}>
+                {goalDone ? t.dashboard.goalDone : t.dashboard.goalLabel(moneyCur(goal, cur))} ·{' '}
+                {goalPct}%
+              </div>
+            </div>
+          )}
         </div>
         <div className="card stat clickable" title={t.common.openInStock} onClick={() => go('stock')}>
           <div className="stat-label with-icon">

@@ -20,4 +20,6 @@ export interface Settings {
   adsRound: AdsRound;
   /** объявления по предметам: шаблон */
   adTemplate: string;
+  /** цель профита на день (0 = выключена) */
+  targetDaily: number;
 }

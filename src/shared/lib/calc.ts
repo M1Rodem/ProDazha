@@ -110,3 +110,7 @@ export function marginTone(m: number): MarginTone {
   if (m < 0.5) return 'ok';
   return 'gold';
 }
+
+/** Минимальная цена продажи, чтобы выйти в ноль (с учётом комиссии) */
+export const breakEvenSell = (buy: number, comm: number): number =>
+  comm < 1 ? buy / (1 - comm) : buy;

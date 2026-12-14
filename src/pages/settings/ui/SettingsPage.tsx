@@ -310,6 +310,27 @@ export default function SettingsPage(): ReactElement {
         </div>
 
         <div className="card wide">
+          <div className="card-title">{t.settings.goalTitle}</div>
+          <div className="fld row">
+            <span>{t.settings.targetDaily}</span>
+            <input
+              className="in mono"
+              type="number"
+              min={0}
+              style={{ width: 200 }}
+              value={settings.targetDaily === 0 ? '' : settings.targetDaily}
+              onChange={(e) =>
+                dispatch({
+                  type: 'updateSettings',
+                  patch: { targetDaily: Math.max(0, Math.floor(Number(e.target.value) || 0)) },
+                })
+              }
+            />
+          </div>
+          <em className="hint">{t.settings.targetDailyHint}</em>
+        </div>
+
+        <div className="card wide">
           <div className="card-title">{t.settings.dataTitle}</div>
           <div className="data-btns">
             <button className="btn" onClick={() => void saveConfig()}>

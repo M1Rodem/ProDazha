@@ -4,4 +4,6 @@ export interface NavFocus {
   stockItem?: string;
   /** операция в Журнале */
   deal?: string;
+  /** позиция на Продаже */
+  sellItem?: string;
 }

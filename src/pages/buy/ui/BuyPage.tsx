@@ -79,6 +79,11 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
   const total = rowsData.reduce((s, x) => s + x.sum, 0);
   const filled = rowsData.filter((x) => x.r.qty > 0).length;
 
+  // бейдж на вкладке «Скупка»: есть незаписанные позиции
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('buy-pending', { detail: filled }));
+  }, [filled]);
+
   async function copyTotal(): Promise<void> {
     try {
       await writeText(String(Math.round(total)));

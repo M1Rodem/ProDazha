@@ -25,6 +25,20 @@
 .logo-title { font-weight: 800; letter-spacing: 0.14em; font-size: 15px; }
 .logo-sub { color: var(--muted); font-size: 11px; letter-spacing: 0.08em; }
 
+.nav-badge {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 11px; font-weight: 700; font-style: normal;
+  display: grid; place-items: center;
+  box-shadow: 0 0 10px var(--accent-soft);
+}
+
+/* сегмент-переключатели (Объявления, Журнал) */
+.seg { display: inline-flex; gap: 8px; }
+.seg-btn { border: none; background: none; }
+.seg-btn.active { background: var(--accent-soft); color: var(--accent); }
+
 .nav { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
 
 .nav-item {

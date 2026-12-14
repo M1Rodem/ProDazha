@@ -38,12 +38,19 @@ function Shell(): ReactElement {
       .then(setVer)
       .catch(() => setVer(''));
   }, []);
-  // фокус перехода: подсветить конкретный предмет на Складе / операцию в Журнале
+  // фокус перехода: подсветить предмет на Складе / операцию в Журнале / позицию на Продаже
   const [focus, setFocus] = useState<NavFocus>({});
   const go = (tab: string, f?: NavFocus): void => {
     setActive(tab);
     setFocus(f ?? {});
   };
+  // незаписанные позиции в Скупке (бейдж на вкладке)
+  const [buyPending, setBuyPending] = useState(0);
+  useEffect(() => {
+    const onPending = (e: Event): void => setBuyPending((e as CustomEvent<number>).detail ?? 0);
+    window.addEventListener('buy-pending', onPending);
+    return () => window.removeEventListener('buy-pending', onPending);
+  }, []);
   const [onboarding, setOnboarding] = useState(() => {
     // только при самом первом запуске: нет сохранённых данных и обучение не показывали.
     // Сброс данных флаг не снимает — повторное обучение только через кнопку в сайдбаре.
@@ -69,14 +76,27 @@ function Shell(): ReactElement {
       title: t.nav.stock,
       sub: t.nav.stockSub,
       icon: 'warehouse',
-      node: () => (
+      node: (go) => (
         <StockPage
+          go={go}
           focusItem={focus.stockItem}
           onFocused={() => setFocus((f) => ({ ...f, stockItem: undefined }))}
         />
       ),
     },
-    { id: 'sell', title: t.nav.sell, sub: t.nav.sellSub, icon: 'trend', node: (go) => <SellPage go={go} /> },
+    {
+      id: 'sell',
+      title: t.nav.sell,
+      sub: t.nav.sellSub,
+      icon: 'trend',
+      node: () => (
+        <SellPage
+          go={go}
+          focusItem={focus.sellItem}
+          onFocused={() => setFocus((f) => ({ ...f, sellItem: undefined }))}
+        />
+      ),
+    },
     { id: 'auction', title: t.nav.auction, sub: t.nav.auctionSub, icon: 'globe', node: (go) => <AuctionPage go={go} /> },
     {
       id: 'journal',
@@ -148,6 +168,7 @@ function Shell(): ReactElement {
             >
               <Icon name={x.icon} size={17} />
               <span className="nav-label">{x.title}</span>
+              {x.id === 'buy' && buyPending > 0 && <i className="nav-badge">{buyPending}</i>}
               {active === x.id && <i className="nav-dot" />}
             </button>
           ))}

@@ -7,7 +7,14 @@ import { toast } from '@/shared/lib/toast';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 import LineChart from '@/shared/ui/charts/LineChart';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
+import Select from '@/shared/ui/Select';
 import { Icon } from '@/shared/ui/Icon';
+
+/** ключ дня для группировки/фильтра: дд.мм.гггг */
+function dayKeyOf(ts: number): string {
+  const d = new Date(ts);
+  return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+}
 
 interface Props {
   /** подсветить операцию при переходе с другой вкладки (Дашборд, Скупка, Продажа) */
@@ -20,11 +27,54 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const { t } = useI18n();
   const { deals, settings } = state;
   const cur = settings.currency;
+  const comm = settings.commission;
   const [clearOpen, setClearOpen] = useState(false);
+  // фильтры журнала
+  const [typeF, setTypeF] = useState<'all' | 'buy' | 'sell'>('all');
+  const [itemF, setItemF] = useState('');
+  const [dayF, setDayF] = useState('');
 
   const sells = deals.filter((d) => d.kind !== 'buy');
   const buys = deals.filter((d) => d.kind === 'buy');
   const total = useMemo(() => sells.reduce((s, d) => s + d.profit, 0), [sells]);
+  const commissionTotal = sells.reduce((s, d) => s + d.price * d.qty * comm, 0);
+
+  // подытоги по дням: сколько сделок и профит за каждый день
+  const dayStats = useMemo(() => {
+    const m = new Map<string, { ops: number; profit: number }>();
+    for (const d of deals) {
+      if (d.kind === 'buy') continue;
+      const k = dayKeyOf(d.ts);
+      const e = m.get(k) ?? { ops: 0, profit: 0 };
+      e.ops += 1;
+      e.profit += d.profit;
+      m.set(k, e);
+    }
+    return Array.from(m.entries()).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  }, [deals]);
+
+  // фильтрация: тип → предмет → день
+  const filtered = useMemo(
+    () =>
+      deals.filter(
+        (d) =>
+          (typeF === 'all' || d.kind === typeF) &&
+          (!itemF || d.itemName === itemF) &&
+          (!dayF || dayKeyOf(d.ts) === dayF),
+      ),
+    [deals, typeF, itemF, dayF],
+  );
+
+  const itemNames = useMemo(() => Array.from(new Set(deals.map((d) => d.itemName))), [deals]);
+  const days = useMemo(() => {
+    const set = new Set<string>();
+    for (const d of deals) {
+      if (typeF !== 'all' && d.kind !== typeF) continue;
+      if (itemF && d.itemName !== itemF) continue;
+      set.add(dayKeyOf(d.ts));
+    }
+    return Array.from(set).sort().reverse();
+  }, [deals, typeF, itemF]);
 
   const cumPoints = useMemo(() => {
     const older = [...deals].reverse().filter((d) => d.kind !== 'buy');
@@ -88,6 +138,10 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
               <div className="stat-label">{t.journal.operations}</div>
               <div className="stat-value small">{t.journal.opsCount(buys.length, sells.length)}</div>
             </div>
+            <div className="card stat">
+              <div className="stat-label">{t.journal.commissionTotal}</div>
+              <div className="stat-value small bad">−{moneyCur(commissionTotal, cur)}</div>
+            </div>
           </div>
 
           {/* 3. кривая профита */}
@@ -96,9 +150,65 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
             <LineChart points={cumPoints} currency={cur} height={260} valueLabel={t.journal.thProfit} />
           </div>
 
-          {/* 4. все операции */}
+          {/* 4. фильтры */}
+          <div className="card journal-filters">
+            <div className="seg">
+              <button
+                className={`btn seg-btn ${typeF === 'all' ? 'active' : ''}`}
+                onClick={() => setTypeF('all')}
+              >
+                {t.journal.fAll}
+              </button>
+              <button
+                className={`btn seg-btn ${typeF === 'buy' ? 'active' : ''}`}
+                onClick={() => setTypeF('buy')}
+              >
+                {t.journal.fBuy}
+              </button>
+              <button
+                className={`btn seg-btn ${typeF === 'sell' ? 'active' : ''}`}
+                onClick={() => setTypeF('sell')}
+              >
+                {t.journal.fSell}
+              </button>
+            </div>
+            <Select
+              value={itemF}
+              options={[
+                { value: '', label: t.journal.allItems },
+                ...itemNames.map((n) => ({ value: n, label: n })),
+              ]}
+              onChange={setItemF}
+            />
+            <Select
+              value={dayF}
+              options={[{ value: '', label: t.journal.allDays }, ...days.map((d) => ({ value: d, label: d }))]}
+              onChange={setDayF}
+            />
+            {filtered.length !== deals.length && (
+              <span className="muted journal-filtered">{t.journal.filtered(filtered.length)}</span>
+            )}
+          </div>
+
+          {/* 5. все операции */}
           <div className="card">
-            <div className="card-title">{t.journal.allTitle}</div>
+            <div className="card-title">
+              {t.journal.allTitle} <span className="muted">· {filtered.length}</span>
+            </div>
+            {dayStats.length > 0 && (
+              <div className="day-stats">
+                {dayStats.map(([day, s]) => (
+                  <span key={day} className="day-stat">
+                    {day}: {s.ops} {t.journal.opsShort} ·{' '}
+                    <b className={s.profit >= 0 ? 'accent' : 'bad'}>
+                      {s.profit >= 0 ? '+' : ''}
+                      {moneyCur(s.profit, cur)}
+                    </b>
+                  </span>
+                ))}
+              </div>
+            )}
+            {filtered.length === 0 && <div className="empty">{t.journal.noMatch}</div>}
             <div className="tbl-wrap scroll-y">
               <table className="tbl zebra journal-tbl">
                 <thead>
@@ -115,7 +225,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                   </tr>
                 </thead>
                 <tbody>
-                  {deals.map((d) => (
+                  {filtered.map((d) => (
                     <tr key={d.id} data-deal-id={d.id}>
                       <td className="muted">{dt(d.ts)}</td>
                       <td>

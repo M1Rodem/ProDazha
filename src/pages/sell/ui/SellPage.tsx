@@ -8,6 +8,7 @@ import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { Icon } from '@/shared/ui/Icon';
 import Select from '@/shared/ui/Select';
+import { breakEvenSell } from '@/shared/lib/calc';
 import type { NavFocus } from '@/shared/lib/nav';
 
 const QTY_PRESETS = [1, 2, 25, 50, 100, 500];
@@ -17,7 +18,14 @@ function lotUnitsOf(it?: { lotSize: number }): number {
   return it && it.lotSize > 0 ? it.lotSize : 1;
 }
 
-export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): void }): ReactElement {
+interface Props {
+  go(tab: string, focus?: NavFocus): void;
+  /** выбрать позицию при переходе с другой вкладки (например, со Склада) */
+  focusItem?: string;
+  onFocused?(): void;
+}
+
+export default function SellPage({ go, focusItem, onFocused }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items, deals, settings } = state;
@@ -54,6 +62,15 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx, sellable.length]);
+
+  // переход с другой вкладки (например, со Склада): выбрать нужную позицию
+  useEffect(() => {
+    if (!focusItem) return;
+    const i = sellable.findIndex((x) => x.id === focusItem);
+    if (i >= 0) pick(i);
+    onFocused?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusItem]);
 
   function pick(idx: number): void {
     setIdx(idx);
@@ -143,6 +160,14 @@ export default function SellPage({ go }: { go(tab: string, focus?: NavFocus): vo
               <em className="hint">
                 {t.sell.priceHint(`${money(unit)}${curSuffix(cur)}`, t.sell.pcs)}
               </em>
+              {item && item.buy > 0 && (
+                <em className="hint accent">
+                  {t.sell.breakEvenHint(
+                    money(breakEvenSell(item.buy, comm) * lotSize),
+                    money(breakEvenSell(item.buy, comm)),
+                  )}
+                </em>
+              )}
             </div>
             <div className="fld">
               <span>{t.sell.commissionField}</span>
