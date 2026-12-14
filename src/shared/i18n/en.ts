@@ -91,7 +91,7 @@ export const en: Dictionary = {
     thPrice: 'Buy price /pc',
     thQty: 'Qty, pcs',
     thSum: 'Sum',
-    thMargin: 'Margin',
+    thMargin: 'Margin /pc',
     hint: (sell: string, sign: string, profit: string) => `you sell at ${sell} ${sign} profit ${profit}/pc`,
     payTo: 'To pay the seller:',
     positions: (n: number) => `· ${n} pos.`,

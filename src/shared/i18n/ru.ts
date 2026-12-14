@@ -95,7 +95,7 @@ export const ru = {
     thPrice: 'Цена закупки /шт',
     thQty: 'Кол-во, шт',
     thSum: 'Сумма',
-    thMargin: 'Маржа',
+    thMargin: 'Маржа с шт',
     hint: (sell: string, sign: string, profit: string) =>
       `продаёшь по ${sell} ${sign} прибыль ${profit}/шт`,
     payTo: 'К оплате продавцу:',
