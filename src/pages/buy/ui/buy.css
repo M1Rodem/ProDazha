@@ -2,7 +2,7 @@
 .ops-strip { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 
 /* ── скупка: экран скорости ── */
-.buy-tbl { table-layout: fixed; min-width: 740px; }
+.buy-tbl { table-layout: fixed; min-width: 560px; }
 .buy-tbl th:nth-child(2) { width: 150px; }
 .buy-tbl th:nth-child(3) { width: 80px; }
 .buy-tbl th:nth-child(4) { width: 110px; }
