@@ -137,6 +137,7 @@ export const ru = {
     pcs: 'шт',
     lot: 'лот',
     avgPrice: 'средняя цена:',
+    buyLabel: 'Закупка:',
     openInSell: 'Продать этот предмет',
     sellPerUnit: 'Продажа /шт',
     lotUnits: 'Лот, шт',

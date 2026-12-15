@@ -130,6 +130,7 @@ export const en: Dictionary = {
     editStockHint: 'Edit stock quantity manually',
     stockLabel: 'STOCK:',
     pcs: 'pcs',
+    buyLabel: 'BUY:',
     openInSell: 'Sell this item',
     lot: 'lot',
     avgPrice: 'average price:',

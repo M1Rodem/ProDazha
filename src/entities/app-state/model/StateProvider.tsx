@@ -12,8 +12,7 @@ import {
 } from 'react';
 import type { Catalog } from '@/entities/item/model/types';
 import { uid } from '@/shared/lib/format';
-import { avgBuyPrice } from '@/shared/lib/calc';
-import { STATE_KEY, OLD_STATE_KEY } from '@/shared/lib/storage-keys';
+import { OLD_STATE_KEY, STATE_KEY } from '@/shared/lib/storage-keys';
 import { makeItem } from '@/entities/item/model/makeItem';
 import type { Item } from '@/entities/item/model/types';
 import { DEFAULT_SETTINGS, type AppState, type Action } from './state';
@@ -100,12 +99,12 @@ function reducer(state: AppState, action: Action): AppState {
       if (!item || action.qty <= 0 || action.price < 0) return state;
       const qty = Math.min(action.qty, item.stock);
       if (qty <= 0) return state;
-      const avg = avgBuyPrice(state.deals, item.id) ?? item.buy;
+      // себестоимость — от прайса закупки (предсказуемо, без «смешанных» средних)
       // аукцион: комиссия из настроек; прямая: без комиссии
       const comm = action.channel === 'auction' ? state.settings.commission : 0;
       const gross = action.price * qty;
       const got = gross * (1 - comm);
-      const paid = avg * qty;
+      const paid = item.buy * qty;
       const deal = {
         id: uid(),
         ts: Date.now(),

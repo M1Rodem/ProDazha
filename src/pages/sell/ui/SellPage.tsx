@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import './sell.css';
 import { useApp } from '@/entities/app-state';
-import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
+import { capitalOf } from '@/shared/lib/calc';
 import { money, moneyCur, dt, clampNum, curSuffix } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { useI18n } from '@/shared/i18n';
@@ -52,19 +52,19 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
 
   const item = sellable[idx];
   const capital = capitalOf(state);
-  const avg = item ? avgBuyPrice(deals, item.id) : null;
 
+  // себестоимость — от прайса закупки: предсказуемые числа без «смешанных» средних
+  const costUnit = item ? item.buy : 0;
   const qtyCapped = item ? Math.min(Math.max(0, qty), item.stock) : 0;
   const blocked = item ? qty > item.stock : false;
-  // аукцион: комиссия из настроек; прямая: без комиссии
   const commRate = channel === 'auction' ? comm : 0;
   const commission = received * commRate;
   const net = received - commission;
-  const cost = item ? (avg ?? item.buy) * qtyCapped : 0;
+  const cost = costUnit * qtyCapped;
   const profit = net - cost;
   const capitalAfter = capital + net;
   const unit = qtyCapped > 0 ? received / qtyCapped : 0;
-  const breakEvenUnit = item ? (avg ?? item.buy) / (commRate < 1 ? 1 - commRate : 1) : 0;
+  const breakEvenUnit = item ? costUnit / (commRate < 1 ? 1 - commRate : 1) : 0;
 
   // если выбранный предмет исчез (удалён/деактивирован) — сброс на первый доступный
   useEffect(() => {

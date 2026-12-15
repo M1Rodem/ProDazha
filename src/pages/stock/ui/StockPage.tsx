@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import './stock.css';
 import { useApp } from '@/entities/app-state';
-import { avgBuyPrice, stockEconomics } from '@/shared/lib/calc';
+import { stockEconomics } from '@/shared/lib/calc';
 import { money, moneyCur } from '@/shared/lib/format';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
@@ -33,15 +33,14 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
     return items
       .filter((it) => it.active)
       .map((it) => {
-        const avg = avgBuyPrice(deals, it.id) ?? it.buy;
         const stock = Math.max(0, it.stock);
-        const invested = avg * stock;
+        const invested = it.buy * stock;
         const netAll = it.sell * (1 - comm) * stock;
         const profit = netAll - invested;
-        return { it, avg, stock, invested, netAll, profit };
+        return { it, stock, invested, netAll, profit };
       })
       .filter((r) => (onlyStocked ? r.stock > 0 : true));
-  }, [items, onlyStocked, deals, comm]);
+  }, [items, onlyStocked, comm]);
 
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
@@ -140,7 +139,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 {t.stock.pcs}
               </span>
               <span className="stock-slash">/</span>
-              <span className="stock-avg">{t.stock.avgPrice} <ClickNum raw={r.avg}>{money(r.avg)}</ClickNum></span>
+              <span className="stock-avg">{t.stock.buyLabel} <ClickNum raw={r.it.buy}>{money(r.it.buy)}</ClickNum></span>
             </div>
 
             <div className="pos-inputs">
