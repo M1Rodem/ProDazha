@@ -28,17 +28,18 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const { t } = useI18n();
   const { deals, settings } = state;
   const cur = settings.currency;
-  const comm = settings.commission;
   const [clearOpen, setClearOpen] = useState(false);
   // фильтры журнала
   const [typeF, setTypeF] = useState<'all' | 'buy' | 'sell'>('all');
+  const [channelF, setChannelF] = useState<'all' | 'auction' | 'direct'>('all');
   const [itemF, setItemF] = useState('');
   const [dayF, setDayF] = useState('');
 
   const sells = deals.filter((d) => d.kind !== 'buy');
   const buys = deals.filter((d) => d.kind === 'buy');
   const total = useMemo(() => sells.reduce((s, d) => s + d.profit, 0), [sells]);
-  const commissionTotal = sells.reduce((s, d) => s + d.price * d.qty * comm, 0);
+  // комиссия сделки = цена×кол-во − чистыми (факт, по каждому каналу своя ставка)
+  const commissionTotal = sells.reduce((s, d) => s + (d.price * d.qty - d.got), 0);
 
   // подытоги по дням: сколько сделок и профит за каждый день
   const dayStats = useMemo(() => {
@@ -54,16 +55,19 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
     return Array.from(m.entries()).sort((a, b) => (a[0] < b[0] ? 1 : -1));
   }, [deals]);
 
-  // фильтрация: тип → предмет → день
+  // фильтрация: тип → канал → предмет → день
   const filtered = useMemo(
     () =>
       deals.filter(
         (d) =>
           (typeF === 'all' || d.kind === typeF) &&
+          (channelF === 'all' ||
+            d.kind === 'buy' ||
+            (d.channel ?? 'auction') === channelF) &&
           (!itemF || d.itemName === itemF) &&
           (!dayF || dayKeyOf(d.ts) === dayF),
       ),
-    [deals, typeF, itemF, dayF],
+    [deals, typeF, channelF, itemF, dayF],
   );
 
   const itemNames = useMemo(() => Array.from(new Set(deals.map((d) => d.itemName))), [deals]);
@@ -173,6 +177,26 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                 {t.journal.fSell}
               </button>
             </div>
+            <div className="seg">
+              <button
+                className={`btn seg-btn ${channelF === 'all' ? 'active' : ''}`}
+                onClick={() => setChannelF('all')}
+              >
+                {t.journal.cAll}
+              </button>
+              <button
+                className={`btn seg-btn ${channelF === 'auction' ? 'active' : ''}`}
+                onClick={() => setChannelF('auction')}
+              >
+                {t.journal.cAuction}
+              </button>
+              <button
+                className={`btn seg-btn ${channelF === 'direct' ? 'active' : ''}`}
+                onClick={() => setChannelF('direct')}
+              >
+                {t.journal.cDirect}
+              </button>
+            </div>
             <Select
               value={itemF}
               options={[
@@ -216,9 +240,11 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                   <tr>
                     <th>{t.journal.thDate}</th>
                     <th>{t.journal.thType}</th>
+                    <th>{t.journal.thChannel}</th>
                     <th>{t.journal.thItem}</th>
                     <th>{t.journal.thQty}</th>
                     <th>{t.journal.thPrice}</th>
+                    <th>{t.journal.thCommission}</th>
                     <th>{t.journal.thPaid}</th>
                     <th>{t.journal.thGot}</th>
                     <th>{t.journal.thProfit}</th>
@@ -226,7 +252,9 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map((d) => (
+                  {filtered.map((d) => {
+                    const fee = d.kind !== 'buy' ? d.price * d.qty - d.got : 0;
+                    return (
                     <tr key={d.id} data-deal-id={d.id}>
                       <td className="muted">{dt(d.ts)}</td>
                       <td>
@@ -234,9 +262,25 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                           {d.kind === 'buy' ? t.journal.dealBuy : t.journal.dealSell}
                         </span>
                       </td>
+                      <td>
+                        {d.kind !== 'buy' ? (
+                          <span className={`chip ${d.channel === 'direct' ? 'tone-ok' : 'tone-warn'}`}>
+                            {d.channel === 'direct' ? t.journal.cDirect : t.journal.cAuction}
+                          </span>
+                        ) : (
+                          <span className="muted">—</span>
+                        )}
+                      </td>
                       <td>{d.itemName}</td>
                       <td className="mono num">{d.qty}</td>
                       <td className="mono num">{d.price > 0 ? moneyCur(d.price, cur) : '—'}</td>
+                      <td className="mono num">
+                        {d.kind !== 'buy' && fee > 0 ? (
+                          <span className="bad">−{moneyCur(fee, cur)}</span>
+                        ) : (
+                          <span className="muted">—</span>
+                        )}
+                      </td>
                       <td className="mono num">{moneyCur(d.paid, cur)}</td>
                       <td className="mono num">{d.got > 0 ? moneyCur(d.got, cur) : '—'}</td>
                       <td className={`mono num ${d.kind === 'buy' ? 'muted' : 'accent'}`}>
@@ -252,7 +296,8 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                         </button>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

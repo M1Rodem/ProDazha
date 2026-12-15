@@ -4,3 +4,4 @@ export const OLD_STATE_KEY = 'prodazhnik-state-v1';
 export const ONBOARDING_KEY = 'prodaza-onboarding-v1';
 export const BUY_ROWS_KEY = 'prodaza-buy-rows-v1';
 export const LANG_KEY = 'prodaza-lang';
+export const SELL_CHANNEL_KEY = 'prodaza-sell-channel-v1';

@@ -39,7 +39,11 @@ export function migrateOld(raw: string): AppState | null {
     mergeTracked(items, tracked);
     return {
       items,
-      deals: (Array.isArray(p.deals) ? p.deals : []).map((d) => ({ ...d, kind: d.kind ?? 'sell' })),
+      deals: (Array.isArray(p.deals) ? p.deals : []).map((d) => ({
+        ...d,
+        kind: d.kind ?? 'sell',
+        channel: d.channel ?? 'auction',
+      })),
       settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) },
     };
   } catch {
@@ -56,7 +60,7 @@ export function normalizeState(p: Partial<AppState> & { tracked?: TrackedItem[] 
   mergeTracked(items, Array.isArray(p.tracked) ? p.tracked : []);
   return {
     items,
-    deals: p.deals.map((d) => ({ ...d, kind: d.kind ?? 'sell' })),
+    deals: p.deals.map((d) => ({ ...d, kind: d.kind ?? 'sell', channel: d.channel ?? 'auction' })),
     settings: { ...DEFAULT_SETTINGS, ...p.settings },
   };
 }

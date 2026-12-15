@@ -10,6 +10,7 @@ import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import ClickNum from '@/shared/ui/ClickNum';
+import ItemInfoModal from '@/features/items-manager/ui/ItemInfoModal';
 import { BUY_ROWS_KEY } from '@/shared/lib/storage-keys';
 import type { NavFocus } from '@/shared/lib/nav';
 
@@ -44,6 +45,9 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
   const { items, deals, settings } = state;
   const cur = settings.currency;
   const comm = settings.commission;
+  // модалка предмета: кривые, средние, статистика
+  const [infoId, setInfoId] = useState<string | null>(null);
+  const infoItem = infoId ? items.find((i) => i.id === infoId) ?? null : null;
 
   // правки по каждой позиции: цена/кол-во — сохраняются между сессиями (debounce 300мс)
   const [rows, setRows] = useState<Record<string, RowState>>(loadRows);
@@ -149,7 +153,13 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
                         iconData={it.iconData}
                       />
                       <div className="buy-cell-text">
-                        <div className="buy-name">{it.name}</div>
+                        <div
+                          className="buy-name clickable"
+                          title={t.itemInfo.openTitle}
+                          onClick={() => setInfoId(it.id)}
+                        >
+                          {it.name}
+                        </div>
                         <div className="hint mono">
                           {t.buy.hint(money(it.sell), '·', `${unitProfit >= 0 ? '+' : ''}${money(unitProfit)}`)}
                         </div>
@@ -229,6 +239,21 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
           {t.buy.recordHint}
         </div>
       </div>
+
+      {infoItem && (
+        <ItemInfoModal
+          item={infoItem}
+          deals={deals}
+          open
+          onClose={() => setInfoId(null)}
+          onBuy={() => setInfoId(null)}
+          onSell={() => {
+            const id = infoItem.id;
+            setInfoId(null);
+            go('sell', { sellItem: id });
+          }}
+        />
+      )}
 
       <div className="stat-grid ops-strip">
         <div className="stat mini">

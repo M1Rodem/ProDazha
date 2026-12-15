@@ -1,4 +1,5 @@
 export type DealKind = 'buy' | 'sell';
+export type DealChannel = 'auction' | 'direct';
 
 export interface Deal {
   id: string;
@@ -6,6 +7,8 @@ export interface Deal {
   ts: number;
   /** покупка у продавца или продажа на аукционе */
   kind: DealKind;
+  /** канал сделки: на аукционе (с комиссией) или напрямую (без) */
+  channel: DealChannel;
   /** ссылка на позицию прайса (для новых сделок) */
   itemId?: string;
   /** название позиции на момент сделки */

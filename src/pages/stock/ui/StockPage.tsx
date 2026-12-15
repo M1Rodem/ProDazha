@@ -4,8 +4,10 @@ import { useApp } from '@/entities/app-state';
 import { avgBuyPrice, stockEconomics } from '@/shared/lib/calc';
 import { money, moneyCur } from '@/shared/lib/format';
 import { useI18n } from '@/shared/i18n';
+import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import ClickNum from '@/shared/ui/ClickNum';
+import ItemInfoModal from '@/features/items-manager/ui/ItemInfoModal';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 import type { NavFocus } from '@/shared/lib/nav';
 
@@ -23,6 +25,9 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   const cur = settings.currency;
   const comm = settings.commission;
   const [onlyStocked, setOnlyStocked] = useState(false);
+  // модалка предмета: кривые, средние, статистика
+  const [infoId, setInfoId] = useState<string | null>(null);
+  const infoItem = infoId ? items.find((i) => i.id === infoId) ?? null : null;
 
   const rows = useMemo(() => {
     return items
@@ -106,6 +111,13 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
               >
                 {r.it.name}
               </div>
+              <button
+                className="icon-btn"
+                title={t.itemInfo.openTitle}
+                onClick={() => setInfoId(r.it.id)}
+              >
+                <Icon name="trend" size={14} />
+              </button>
             </div>
 
             <div className="stock-count-row">
@@ -186,6 +198,21 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
 
       {rows.length === 0 && (
         <div className="card empty">{t.stock.empty}</div>
+      )}
+
+      {infoItem && (
+        <ItemInfoModal
+          item={infoItem}
+          deals={deals}
+          open
+          onClose={() => setInfoId(null)}
+          onBuy={() => setInfoId(null)}
+          onSell={() => {
+            const id = infoItem.id;
+            setInfoId(null);
+            go('sell', { sellItem: id });
+          }}
+        />
       )}
     </div>
   );

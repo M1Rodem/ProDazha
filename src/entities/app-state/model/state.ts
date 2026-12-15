@@ -1,6 +1,6 @@
 import type { Settings } from '@/entities/settings/model/types';
 import type { Item } from '@/entities/item/model/types';
-import type { Deal } from '@/entities/deal/model/types';
+import type { Deal, DealChannel } from '@/entities/deal/model/types';
 
 /** Корневое состояние приложения: прайс, журнал, настройки */
 export interface AppState {
@@ -15,7 +15,7 @@ export type Action =
   | { type: 'addItemWith'; item: Item }
   | { type: 'removeItem'; id: string }
   | { type: 'purchase'; itemId: string; qty: number; price: number }
-  | { type: 'sell'; itemId: string; qty: number; price: number }
+  | { type: 'sell'; itemId: string; qty: number; price: number; channel: DealChannel }
   | { type: 'addDeal'; deal: Deal }
   | { type: 'removeDeal'; id: string }
   | { type: 'clearDeals' }

@@ -8,15 +8,10 @@ import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { Icon } from '@/shared/ui/Icon';
 import Select from '@/shared/ui/Select';
-import { breakEvenSell } from '@/shared/lib/calc';
+import { SELL_CHANNEL_KEY } from '@/shared/lib/storage-keys';
 import type { NavFocus } from '@/shared/lib/nav';
 
 const QTY_PRESETS = [1, 2, 25, 50, 100, 500];
-
-/** размер лота предмета (1, если не задан/некорректен) */
-function lotUnitsOf(it?: { lotSize: number }): number {
-  return it && it.lotSize > 0 ? it.lotSize : 1;
-}
 
 interface Props {
   go(tab: string, focus?: NavFocus): void;
@@ -35,30 +30,49 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   const sellable = items.filter((it) => it.active);
   const [idx, setIdx] = useState(0);
   const [qty, setQty] = useState(0);
-  // цена лота: цена за весь лот (sell за шт × размер лота)
-  const [price, setPrice] = useState(() =>
-    sellable[0] ? sellable[0].sell * lotUnitsOf(sellable[0]) : 0,
-  );
+  // канал сделки: на аукционе (комиссия из настроек) или напрямую (без комиссии)
+  const [channel, setChannel] = useState<'auction' | 'direct'>(() => {
+    try {
+      const v = localStorage.getItem(SELL_CHANNEL_KEY);
+      return v === 'direct' ? 'direct' : 'auction';
+    } catch {
+      return 'auction';
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(SELL_CHANNEL_KEY, channel);
+    } catch {
+      // хранилище недоступно — запоминаем только в сессии
+    }
+  }, [channel]);
+  // «получил за сделку» — фактическая сумма за всё проданное кол-во
+  const [received, setReceived] = useState(0);
+  const [receivedAuto, setReceivedAuto] = useState(true);
 
   const item = sellable[idx];
   const capital = capitalOf(state);
-  const lotSize = item && item.lotSize > 0 ? item.lotSize : 1;
   const avg = item ? avgBuyPrice(deals, item.id) : null;
 
-  const unit = price / lotSize; // цена за 1 шт при продаже лотом
   const qtyCapped = item ? Math.min(Math.max(0, qty), item.stock) : 0;
   const blocked = item ? qty > item.stock : false;
-  const gross = unit * qtyCapped;
-  const net = gross * (1 - comm);
+  // аукцион: комиссия из настроек; прямая: без комиссии
+  const commRate = channel === 'auction' ? comm : 0;
+  const commission = received * commRate;
+  const net = received - commission;
   const cost = item ? (avg ?? item.buy) * qtyCapped : 0;
   const profit = net - cost;
   const capitalAfter = capital + net;
+  const unit = qtyCapped > 0 ? received / qtyCapped : 0;
+  const breakEvenUnit = item ? (avg ?? item.buy) / (commRate < 1 ? 1 - commRate : 1) : 0;
 
   // если выбранный предмет исчез (удалён/деактивирован) — сброс на первый доступный
   useEffect(() => {
     if (idx >= sellable.length && sellable.length > 0) {
       setIdx(0);
-      setPrice(sellable[0].sell * lotUnitsOf(sellable[0]));
+      setQty(0);
+      setReceived(0);
+      setReceivedAuto(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx, sellable.length]);
@@ -72,18 +86,32 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusItem]);
 
+  // смена кол-ва автозаполняет «получил» из цены прайса, пока поле не тронуто вручную
+  function setQtyAuto(q: number): void {
+    setQty(q);
+    if (receivedAuto && item) setReceived(item.sell * q);
+  }
+
   function pick(idx: number): void {
     setIdx(idx);
-    const it = sellable[idx];
-    if (it) setPrice(it.sell * lotUnitsOf(it));
     setQty(0);
+    setReceived(0);
+    setReceivedAuto(true);
   }
 
   function doSell(): void {
-    if (!item || qtyCapped <= 0 || unit <= 0) return;
-    dispatch({ type: 'sell', itemId: item.id, qty: qtyCapped, price: unit });
+    if (!item || qtyCapped <= 0 || received <= 0) return;
+    dispatch({
+      type: 'sell',
+      itemId: item.id,
+      qty: qtyCapped,
+      price: received / qtyCapped,
+      channel,
+    });
     toast(t.toasts.sold(qtyCapped, moneyCur(net, cur), money(profit)));
     setQty(0);
+    setReceived(0);
+    setReceivedAuto(true);
   }
 
   const sales = deals.filter((d) => d.kind === 'sell').slice(0, 6);
@@ -93,6 +121,22 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
       <div className="calc-grid">
         <div className="card">
           <div className="card-title">{t.sell.title}</div>
+
+          {/* канал сделки: аукцион (с комиссией) или прямая (без) */}
+          <div className="seg channel-seg">
+            <button
+              className={`btn seg-btn ${channel === 'auction' ? 'active' : ''}`}
+              onClick={() => setChannel('auction')}
+            >
+              <Icon name="globe" size={14} /> {t.sell.channelAuction}
+            </button>
+            <button
+              className={`btn seg-btn ${channel === 'direct' ? 'active' : ''}`}
+              onClick={() => setChannel('direct')}
+            >
+              <Icon name="tag" size={14} /> {t.sell.channelDirect}
+            </button>
+          </div>
 
           <div className="fld">
             <span>{t.sell.position}</span>
@@ -118,13 +162,13 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                 min={0}
                 placeholder="0"
                 value={qty === 0 ? '' : qty}
-                onChange={(e) => setQty(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                onChange={(e) => setQtyAuto(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
               />
               {QTY_PRESETS.map((q) => (
                 <button
                   key={q}
                   className={`btn chip-btn qchip ${qty === q ? 'active' : ''}`}
-                  onClick={() => setQty(q)}
+                  onClick={() => setQtyAuto(q)}
                 >
                   {q}
                   {t.sell.pcs}
@@ -133,42 +177,36 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               <button
                 className={`btn chip-btn qchip ${item != null && qty === item.stock && item.stock > 0 ? 'active' : ''}`}
                 disabled={!item || item.stock <= 0}
-                onClick={() => setQty(item?.stock ?? 0)}
+                onClick={() => setQtyAuto(item?.stock ?? 0)}
               >
                 {t.sell.allStock}
               </button>
             </div>
           </div>
 
-          <div className="two-col">
-            <div className="fld">
-              <span>{t.sell.lotPrice(lotSize)}</span>
-              <input
-                className="in mono"
-                type="number"
-                min={0}
-                value={price === 0 ? '' : price}
-                onChange={(e) => {
-                  const p = Math.max(0, Number(e.target.value) || 0);
-                  setPrice(p);
-                  // цена лота сразу становится прайс-ценой продажи (за шт)
-                  if (item) {
-                    dispatch({ type: 'updateItem', id: item.id, patch: { sell: p / lotSize } });
-                  }
-                }}
-              />
-              <em className="hint">
-                {t.sell.priceHint(`${money(unit)}${curSuffix(cur)}`, t.sell.pcs)}
+          <div className="fld">
+            <span>{t.sell.receivedLabel}</span>
+            <input
+              className="in mono"
+              type="number"
+              min={0}
+              value={received === 0 ? '' : received}
+              onChange={(e) => {
+                setReceived(Math.max(0, Number(e.target.value) || 0));
+                setReceivedAuto(false);
+              }}
+            />
+            <em className="hint">
+              {t.sell.receivedPerUnit(`${money(unit)}${curSuffix(cur)}`, t.sell.pcs)}
+            </em>
+            {item && item.buy > 0 && qtyCapped > 0 && (
+              <em className="hint accent">
+                {t.sell.breakEvenHint(money(breakEvenUnit * qtyCapped), money(breakEvenUnit))}
               </em>
-              {item && item.buy > 0 && (
-                <em className="hint accent">
-                  {t.sell.breakEvenHint(
-                    money(breakEvenSell(item.buy, comm) * lotSize),
-                    money(breakEvenSell(item.buy, comm)),
-                  )}
-                </em>
-              )}
-            </div>
+            )}
+          </div>
+
+          {channel === 'auction' && (
             <div className="fld">
               <span>{t.sell.commissionField}</span>
               <input
@@ -186,10 +224,13 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                 }
               />
               <em className="hint">
-                {t.sell.commissionHint(moneyCur(unit * comm, cur), t.sell.pcs)}
+                {t.sell.commissionHint(moneyCur(unit * commRate, cur), t.sell.pcs)}
               </em>
             </div>
-          </div>
+          )}
+          {channel === 'direct' && (
+            <em className="hint muted">{t.sell.directHint}</em>
+          )}
 
           {blocked && (
             <div className="note bad-note">
@@ -203,12 +244,14 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
           <div className="card-title">{t.sell.resultTitle}</div>
           <div className="res-row">
             <span>{t.sell.buyerPays}</span>
-            <b className="mono">{moneyCur(gross, cur)}</b>
+            <b className="mono">{moneyCur(received, cur)}</b>
           </div>
-          <div className="res-row">
-            <span>{t.sell.commission(Math.round(comm * 100))}</span>
-            <b className="bad mono">−{moneyCur(gross - net, cur)}</b>
-          </div>
+          {channel === 'auction' && (
+            <div className="res-row">
+              <span>{t.sell.commission(Math.round(comm * 100))}</span>
+              <b className="bad mono">−{moneyCur(commission, cur)}</b>
+            </div>
+          )}
           <div className="res-row">
             <span>{t.sell.net}</span>
             <b className="mono">{moneyCur(net, cur)}</b>
@@ -231,7 +274,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
 
           <button
             className="btn btn-accent wide-btn"
-            disabled={qtyCapped <= 0 || unit <= 0}
+            disabled={qtyCapped <= 0 || received <= 0}
             onClick={doSell}
           >
             <Icon name="tag" size={15} /> {t.sell.record}
@@ -250,6 +293,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                 <thead>
                   <tr>
                     <th>{t.sell.thDate}</th>
+                    <th>{t.sell.thChannel}</th>
                     <th>{t.sell.thItem}</th>
                     <th>{t.sell.thQty}</th>
                     <th>{t.sell.thPrice}</th>
@@ -267,6 +311,11 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                       onClick={() => go('journal', { deal: d.id })}
                     >
                       <td className="muted">{dt(d.ts)}</td>
+                      <td>
+                        <span className={`chip ${d.channel === 'direct' ? 'tone-ok' : 'tone-warn'}`}>
+                          {d.channel === 'direct' ? t.sell.channelDirect : t.sell.channelAuction}
+                        </span>
+                      </td>
                       <td>{d.itemName}</td>
                       <td className="mono num">
                         {d.qty} {t.sell.pcs}

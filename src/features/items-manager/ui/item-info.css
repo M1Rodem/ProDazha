@@ -1,0 +1,27 @@
+/* модалка предмета: кривые, средние, статистика */
+.item-info { width: min(640px, calc(100vw - 48px)); }
+.ii-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ii-head .card-title { margin: 0; }
+
+.ii-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+.ii-chart-title {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--muted); margin-bottom: 6px;
+}
+.ii-empty { min-height: 100px; display: grid; place-items: center; font-size: 12.5px; }
+
+.ii-averages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+.ii-avg {
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
+  padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; font-size: 11.5px;
+}
+.ii-avg b { font-size: 14px; font-family: Consolas, ui-monospace, monospace; }
+
+.ii-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; }
+.ii-stats b { font-family: Consolas, ui-monospace, monospace; }
+
+@media (max-width: 720px) {
+  .ii-charts { grid-template-columns: 1fr; }
+  .ii-averages { grid-template-columns: 1fr 1fr; }
+}

@@ -78,6 +78,7 @@ function reducer(state: AppState, action: Action): AppState {
         id: uid(),
         ts: Date.now(),
         kind: 'buy' as const,
+        channel: 'direct' as const,
         itemId: item.id,
         itemName: item.name,
         qty: action.qty,
@@ -100,13 +101,16 @@ function reducer(state: AppState, action: Action): AppState {
       const qty = Math.min(action.qty, item.stock);
       if (qty <= 0) return state;
       const avg = avgBuyPrice(state.deals, item.id) ?? item.buy;
+      // аукцион: комиссия из настроек; прямая: без комиссии
+      const comm = action.channel === 'auction' ? state.settings.commission : 0;
       const gross = action.price * qty;
-      const got = gross * (1 - state.settings.commission);
+      const got = gross * (1 - comm);
       const paid = avg * qty;
       const deal = {
         id: uid(),
         ts: Date.now(),
         kind: 'sell' as const,
+        channel: action.channel,
         itemId: item.id,
         itemName: item.name,
         qty,
