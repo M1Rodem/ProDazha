@@ -18,6 +18,8 @@
 .buy-tbl th:nth-child(1), .buy-tbl td:nth-child(1) { min-width: 300px; max-width: 300px; }
 .buy-tbl .buy-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .buy-tbl .buy-cell-text .hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buy-tbl .buy-name.clickable { cursor: pointer; transition: color 0.15s ease; }
+.buy-tbl .buy-name.clickable:hover { color: var(--accent); }
 .buy-name { font-weight: 600; }
 .total-hero {
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
