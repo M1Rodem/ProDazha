@@ -93,8 +93,6 @@ export default function DashboardPage({ go }: Props): ReactElement {
   dayStart.setHours(0, 0, 0, 0);
   const today = deals.filter((d) => d.ts >= dayStart.getTime());
   const todayProfit = today.filter((d) => d.kind !== 'buy').reduce((s, d) => s + d.profit, 0);
-  const todayBuySum = today.filter((d) => d.kind === 'buy').reduce((s, d) => s + d.paid, 0);
-  const todaySellSum = today.filter((d) => d.kind !== 'buy').reduce((s, d) => s + d.got, 0);
 
   const recent = deals.slice(0, 7);
   const topMargin = useMemo(
@@ -134,10 +132,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
             </>
           }
           value={<span className="accent">{moneyCur(useCountUp(capital), cur)}</span>}
-          sub={t.dashboard.capitalSub(
-            moneyCur(settings.startCapital, cur),
-            `${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`,
-          )}
+          sub={`${t.dashboard.capitalDelta}: ${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`}
         />
         <StatCard
           clickable={{ title: t.common.openInStock, onOpen: () => go('stock') }}
@@ -159,17 +154,18 @@ export default function DashboardPage({ go }: Props): ReactElement {
             </>
           }
           value={<span className="accent">{moneyCur(econ.profit, cur)}</span>}
+          sub={t.dashboard.expectedSub}
         />
         <StatCard
           clickable={{ title: t.common.openInJournal, onOpen: () => go('journal') }}
           labelClass="with-icon"
           label={
             <>
-              <Icon name="book" size={13} /> {t.dashboard.dealsCount(buys, sells)}
+              <Icon name="book" size={13} /> {t.dashboard.dealsToday}
             </>
           }
-          value={<span className="accent">{moneyCur(todayProfit, cur)}</span>}
-          sub={t.dashboard.dealsTodaySub(money(todayBuySum), money(todaySellSum))}
+          value={moneyCur(todayProfit, cur)}
+          sub={t.dashboard.dealsTodaySub(buys, sells)}
         />
       </div>
 

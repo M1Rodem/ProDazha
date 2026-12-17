@@ -40,6 +40,15 @@ function Shell(): ReactElement {
   const cur = settings.currency;
   const goal = settings.targetDaily;
   const [active, setActive] = useState('dash');
+  const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
+
+  /** переход по навигации: направление слайда — вперёд/назад по порядку вкладок */
+  function goTo(id: string): void {
+    const cur = TABS.findIndex((t) => t.id === active);
+    const next = TABS.findIndex((t) => t.id === id);
+    setDir(next >= cur ? 'fwd' : 'back');
+    setActive(id);
+  }
   // цель на день — блок справа в шапке (только на Дашборде)
   const [editGoal, setEditGoal] = useState(false);
   const goalModal = useModalLifecycle(editGoal, () => setEditGoal(false));
@@ -255,7 +264,7 @@ function Shell(): ReactElement {
             <button
               key={x.id}
               className={`nav-item ${active === x.id ? 'active' : ''}`}
-              onClick={() => setActive(x.id)}
+              onClick={() => goTo(x.id)}
               title={x.title}
             >
               <Icon name={x.icon} size={17} />
@@ -330,7 +339,7 @@ function Shell(): ReactElement {
           </button>
           </div>
         </header>
-        <div className="content" key={tab.id}>
+        <div className="content" key={tab.id} data-dir={dir}>
           {tab.node(go)}
         </div>
       </main>
