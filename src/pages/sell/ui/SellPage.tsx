@@ -122,7 +122,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   return (
     <div className="page">
       <div className="calc-grid">
-        <div className="card sell-form" key={`form-${channel}`}>
+        <div className="card sell-form">
           <div className="card-title">{t.sell.title}</div>
 
           {/* канал сделки: аукцион (с комиссией) или прямая (без) */}
@@ -213,33 +213,35 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             )}
           </div>
 
-          {channel === 'auction' && (
-            <div className="fld">
-              <span>{t.sell.commissionField}</span>
-              <input
-                className="in mono"
-                type="number"
-                min={0}
-                max={50}
-                step={0.5}
-                value={Math.round(comm * 1000) / 10 || ''}
-                onChange={(e) =>
-                  dispatch({
-                    type: 'updateSettings',
-                    patch: { commission: clampNum(Number(e.target.value) / 100, 0, 0.5) },
-                  })
-                }
-              />
-              <em className="hint">
-                {t.sell.commissionHint(moneyCur(commission / Math.max(1, qtyCapped), cur), t.sell.pcs)}
-              </em>
-              <em className="hint muted">{t.sell.commissionGlobal}</em>
+          {/* канал-зависимый блок: плавно сворачивается/разворачивается без пересборки */}
+          <div className="channel-extra">
+            <div className={`collapse ${channel === 'auction' ? 'open' : ''}`}>
+              <div className="fld">
+                <span>{t.sell.commissionField}</span>
+                <input
+                  className="in mono"
+                  type="number"
+                  min={0}
+                  max={50}
+                  step={0.5}
+                  value={Math.round(comm * 1000) / 10 || ''}
+                  onChange={(e) =>
+                    dispatch({
+                      type: 'updateSettings',
+                      patch: { commission: clampNum(Number(e.target.value) / 100, 0, 0.5) },
+                    })
+                  }
+                />
+                <em className="hint">
+                  {t.sell.commissionHint(moneyCur(commission / Math.max(1, qtyCapped), cur), t.sell.pcs)}
+                </em>
+                <em className="hint muted">{t.sell.commissionGlobal}</em>
+              </div>
             </div>
-          )}
-          {channel === 'direct' && (
-            <em className="hint muted">{t.sell.directHint}</em>
-          )}
-
+            <div className={`collapse ${channel === 'direct' ? 'open' : ''}`}>
+              <em className="hint muted">{t.sell.directHint}</em>
+            </div>
+          </div>
           {blocked && (
             <div className="note bad-note">
               <Icon name="warn" size={15} />
@@ -248,18 +250,18 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
           )}
         </div>
 
-        <div className="card result" key={`res-${channel}`}>
+        <div className="card result">
           <div className="card-title">{t.sell.resultTitle}</div>
           <div className="res-row">
             <span>{t.sell.buyerPays}</span>
             <b className="mono">{moneyCur(gross, cur)}</b>
           </div>
-          {channel === 'auction' && (
+          <div className={`collapse res-collapse ${channel === 'auction' ? 'open' : ''}`}>
             <div className="res-row">
               <span>{t.sell.commission(Math.round(comm * 100))}</span>
               <b className="bad mono">−{moneyCur(commission, cur)}</b>
             </div>
-          )}
+          </div>
           <div className="res-row">
             <span>{t.sell.net}</span>
             <b className="mono">{moneyCur(net, cur)}</b>

@@ -5,14 +5,17 @@
 .sell-form .fld + .fld { border-top: 1px solid var(--border-soft); }
 .sell-form .fld:first-of-type { padding-top: 0; }
 .sell-form > .hint { margin: 0; }
-/* переключение канала: сегмент плавно перекрашивается, карточки морфятся */
+/* переключение канала: сегмент плавно перекрашивается, блоки плавно сворачиваются/разворачиваются */
 .channel-seg .seg-btn { transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.1s ease; }
 .channel-seg .seg-btn:active { transform: scale(0.96); }
-@keyframes cardMorph {
-  from { opacity: 0.5; transform: translateY(8px) scale(0.985); }
-  to { opacity: 1; transform: none; }
+.channel-extra { border-top: 1px solid var(--border-soft); padding-top: 14px; }
+.channel-extra .fld { padding-top: 0; }
+.collapse {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows 0.28s ease, opacity 0.2s ease;
 }
-.calc-grid > .card { animation: cardMorph 0.3s ease; }
+.collapse.open { grid-template-rows: 1fr; opacity: 1; }
+.collapse > * { overflow: hidden; min-height: 0; }
 .res-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-soft); }
 .res-row:first-of-type { border-top: none; }
 .qty-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
