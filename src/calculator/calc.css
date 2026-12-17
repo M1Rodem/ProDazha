@@ -2,18 +2,18 @@
 .calc-win {
   min-height: 100vh;
   background: var(--bg);
-  padding: 16px;
-  display: flex; gap: 12px;
+  padding: 18px;
+  display: flex; gap: 14px;
   font-size: 14px;
 }
 .calc-main {
   flex: 1; min-width: 0;
-  display: flex; flex-direction: column; gap: 14px;
+  display: flex; flex-direction: column; gap: 16px;
 }
 .calc-side {
-  width: 210px; flex-shrink: 0;
+  width: 220px; flex-shrink: 0;
   background: var(--panel); border-left: 1px solid var(--border-soft);
-  padding: 12px;
+  padding: 14px;
   display: flex; flex-direction: column; gap: 6px;
   animation: sideIn 0.25s ease;
 }
@@ -24,57 +24,45 @@
 }
 .calc-side .calc-history-row { cursor: copy; }
 
-.calc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.calc-icon-btn {
-  width: 40px; height: 40px; border-radius: 999px;
-  background: var(--panel-2); border: 1px solid var(--border-soft);
-  color: var(--muted); cursor: pointer;
-  display: grid; place-items: center;
-  transition: background 0.12s, color 0.12s;
-}
-.calc-icon-btn:hover { color: var(--text); }
-.calc-icon-btn.active { color: var(--accent); border-color: var(--accent); }
+.calc-top { display: flex; align-items: center; gap: 10px; }
+.calc-history-toggle { gap: 8px; font-size: 13px; padding: 8px 16px; }
+.calc-history-toggle.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
 .calc-screen {
-  background: var(--panel); border: 1px solid var(--border-soft); border-radius: 14px;
-  padding: 14px 16px;
-  display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
-  min-height: 86px; justify-content: center;
+  background: var(--panel); border: 1px solid var(--border-soft); border-radius: 16px;
+  padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  min-height: 96px; justify-content: center;
 }
-.calc-expr { font-size: 13px; color: var(--muted); word-break: break-all; }
-.calc-result { font-size: 30px; font-weight: 700; color: var(--text); word-break: break-all; }
+.calc-expr { font-size: 14px; color: var(--muted); word-break: break-all; }
+.calc-result { font-size: 34px; font-weight: 700; color: var(--text); word-break: break-all; line-height: 1.15; }
 
 .calc-pad {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
 }
 .calc-key {
-  aspect-ratio: 1 / 1;
+  height: 56px;
   border-radius: 999px;
   background: var(--panel-2); border: none;
-  color: var(--text); font-size: 19px; font-weight: 500;
+  color: var(--text); font-size: 20px; font-weight: 500;
   font-family: Consolas, ui-monospace, monospace;
   cursor: pointer; transition: filter 0.12s, transform 0.06s;
 }
 .calc-key:hover { filter: brightness(1.25); }
 .calc-key:active { transform: scale(0.94); filter: brightness(1.1); }
-.calc-key.op { background: var(--accent); color: var(--accent-ink); font-size: 21px; }
+.calc-key.op { background: var(--accent); color: var(--accent-ink); font-size: 22px; }
 .calc-key.op:hover { filter: brightness(1.15); }
-.calc-key.fn { background: var(--border); color: var(--text); }
+.calc-key.fn { background: var(--border); color: var(--text); font-size: 16px; }
 .calc-key.eq { background: var(--accent); color: var(--accent-ink); }
 
-.calc-history, .calc-sales { display: flex; flex-direction: column; gap: 6px; }
-.calc-history-head {
-  display: flex; align-items: center; justify-content: space-between;
-  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
-}
-.calc-clear { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 11px; }
-.calc-clear:hover { color: var(--bad); }
-.calc-history-empty { color: var(--muted); font-size: 12px; padding: 8px 2px; }
 .calc-history-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  background: var(--panel); border: 1px solid var(--border-soft); border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 8px;
   padding: 7px 10px; font-size: 12px; cursor: pointer; color: var(--muted);
   transition: border-color 0.12s;
 }
 .calc-history-row:hover { border-color: var(--accent); color: var(--text); }
 .calc-history-row b { color: var(--text); }
+.calc-history-empty { color: var(--muted); font-size: 12px; padding: 8px 2px; }
+.calc-clear { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 11px; }
+.calc-clear:hover { color: var(--bad); }

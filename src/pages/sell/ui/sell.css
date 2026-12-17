@@ -1,8 +1,10 @@
 .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: stretch; margin-bottom: 16px; }
 .calc-grid > .card { margin-bottom: 0; }
-.sell-form { display: flex; flex-direction: column; gap: 16px; }
-.sell-form .fld { margin-bottom: 0; }
-.channel-seg { margin-bottom: 4px; }
+.sell-form { display: flex; flex-direction: column; gap: 14px; }
+.sell-form .fld { margin-bottom: 0; padding-top: 14px; }
+.sell-form .fld + .fld { border-top: 1px solid var(--border-soft); }
+.sell-form .fld:first-of-type { padding-top: 0; }
+.sell-form > .hint { margin: 0; }
 .res-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-soft); }
 .res-row:first-of-type { border-top: none; }
 .qty-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }

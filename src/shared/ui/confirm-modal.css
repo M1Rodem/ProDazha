@@ -23,7 +23,6 @@
   position: sticky; bottom: -18px; margin: auto -18px -18px;
   padding: 12px 18px 18px;
   background: var(--panel-solid);
-  box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.3);
 }
 /* модалки с внутренней прокруткой (журнал, «все предметы») */
 .modal.modal-wide { width: min(840px, 100%); }

@@ -140,7 +140,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 title={t.itemInfo.openTitle}
                 onClick={() => setInfoId(r.it.id)}
               >
-                <Icon name="trend" size={18} />
+                <Icon name="trend" size={20} />
               </button>
             </div>
 

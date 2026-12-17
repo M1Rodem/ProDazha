@@ -11,9 +11,9 @@ interface CalcEntry {
   result: string;
 }
 
-const BASE_W = 380;
-const WIDE_W = 620;
-const WIN_H = 520;
+const BASE_W = 420;
+const WIDE_W = 660;
+const WIN_H = 560;
 
 function applyTheme(): void {
   try {
@@ -160,14 +160,10 @@ export default function CalcApp(): ReactElement {
       <div className="calc-main">
         <div className="calc-top">
           <button
-            className={`calc-icon-btn ${historyOpen ? 'active' : ''}`}
-            title="История вычислений"
+            className={`btn calc-history-toggle ${historyOpen ? 'active' : ''}`}
             onClick={toggleHistory}
           >
-            <Icon name="book" size={18} />
-          </button>
-          <button className="calc-icon-btn current" title="Калькулятор">
-            <Icon name="calc" size={18} />
+            <Icon name="book" size={16} /> История
           </button>
         </div>
 

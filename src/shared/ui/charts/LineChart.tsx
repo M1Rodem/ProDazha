@@ -149,23 +149,33 @@ export default function LineChart({
         />
         {data.pts.map((_, i) => {
           const { x, y } = xy(i);
+          const on = hover === i;
           return (
-            <circle
-              key={i}
-              cx={x}
-              cy={y}
-              r={hover === i ? 5 : 3}
-              fill={hover === i ? 'var(--accent)' : 'var(--accent-soft)'}
-              stroke={hover === i ? 'var(--bg)' : 'var(--accent)'}
-              strokeWidth={hover === i ? 2 : 1}
-              className="chart-dot"
-              style={{ animationDelay: `${(i / Math.max(1, data.pts.length - 1)) * 0.4}s` }}
-            />
+            <g key={i}>
+              {/* ореол: живёт в DOM постоянно — transition анимирует и появление, и исчезновение */}
+              <circle
+                className="chart-halo"
+                cx={x}
+                cy={y}
+                r={on ? 11 : 5}
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth={1.5}
+                style={{ opacity: on ? 0.4 : 0 }}
+              />
+              <circle
+                cx={x}
+                cy={y}
+                r={on ? 5.5 : 3}
+                fill={on ? 'var(--accent)' : 'var(--accent-soft)'}
+                stroke={on ? 'var(--bg)' : 'var(--accent)'}
+                strokeWidth={on ? 2 : 1}
+                className="chart-dot"
+                style={{ animationDelay: `${(i / Math.max(1, data.pts.length - 1)) * 0.9}s` }}
+              />
+            </g>
           );
         })}
-        {hoverPt && hoverXY && (
-          <circle cx={hoverXY.x} cy={hoverXY.y} r={10} fill="var(--accent)" opacity={0.18} />
-        )}
       </svg>
 
       {hoverPt && hoverXY && (

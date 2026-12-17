@@ -105,10 +105,10 @@ function Shell(): ReactElement {
       new WebviewWindow('calculator', {
         url: 'calculator.html',
         title: 'Калькулятор — ProDazha',
-        width: 380,
-        height: 520,
-        minWidth: 300,
-        minHeight: 440,
+        width: 420,
+        height: 560,
+        minWidth: 340,
+        minHeight: 500,
         resizable: true,
         center: true,
       });
@@ -276,7 +276,6 @@ function Shell(): ReactElement {
             <div className="topbar-sub">{tab.sub}</div>
           </div>
           <div className="topbar-right">
-          {active === 'dash' && (
             <div className={`topbar-goal ${goalDone ? 'done' : ''}`}>
               <div className="topbar-goal-top">
                 <span className="topbar-goal-label">{t.dashboard.goalTitleDay}</span>
@@ -307,13 +306,12 @@ function Shell(): ReactElement {
                 )}
               </div>
             </div>
-          )}
           <button
             className="icon-btn topbar-calc"
             title={t.common.calculator}
             onClick={() => void openCalculator()}
           >
-            <Icon name="calc" size={16} />
+            <Icon name="calc" size={22} />
           </button>
           </div>
         </header>

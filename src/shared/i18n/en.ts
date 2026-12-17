@@ -138,7 +138,7 @@ export const en: Dictionary = {
     sortProfit: 'By profit',
     sortStock: 'By stock',
     openInSell: 'Sell this item',
-    sellPerUnit: 'Sell /pc',
+    sellPerUnit: 'Price /pc',
     lotUnits: 'Lot, pcs',
     investedAll: 'Invested /',
     netAll: 'Net for all /',

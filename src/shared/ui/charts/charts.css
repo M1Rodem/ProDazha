@@ -20,7 +20,21 @@
 }
 
 /* отрисовка линии с появлением точек */
-.chart-draw { animation: chartDraw 0.6s ease-out; }
+.chart-draw { animation: chartDraw 1.4s ease-out; }
 @keyframes chartDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.chart-dot { animation: dotIn 0.35s ease backwards; }
-@keyframes dotIn { from { opacity: 0; } }
+.chart-dot {
+  animation: dotIn 0.55s ease backwards;
+  transform-box: fill-box; transform-origin: center;
+  transition: r 0.18s ease, fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+@keyframes dotIn { from { opacity: 0; transform: scale(0.4); } }
+/* ореол точки при наведении: плавно раскрывается и тает в обе стороны */
+.chart-halo {
+  transition: r 0.22s ease, opacity 0.22s ease;
+  pointer-events: none;
+}
+@keyframes tipIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.chart-tip { animation: tipIn 0.18s ease; }
