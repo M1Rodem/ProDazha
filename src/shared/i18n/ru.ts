@@ -71,7 +71,7 @@ export const ru = {
     stockProfit: 'Ожидаемый профит',
     capitalDelta: 'итог за всё время',
     expectedSub: 'при продаже всего',
-    dealsToday: 'Сделки за сегодня',
+    dealsToday: 'Прибыль за сегодня',
     dealsCount: (b: number, s: number) => `${b} закупок / ${s} продаж`,
     dealsTodaySub: (b: number, s: number) => `${b} закупок · ${s} продаж`,
     curveTitle: 'Кривая капитала · наведи на точку',

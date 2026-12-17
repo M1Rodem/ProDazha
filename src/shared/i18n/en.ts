@@ -67,7 +67,7 @@ export const en: Dictionary = {
     stockProfit: 'Expected profit',
     capitalDelta: 'all-time',
     expectedSub: 'if all sold',
-    dealsToday: "Today's deals",
+    dealsToday: "Today's profit",
     dealsCount: (b: number, s: number) => `${b} buys / ${s} sells`,
     dealsTodaySub: (b: number, s: number) => `${b} buys · ${s} sells`,
     curveTitle: 'Capital curve · hover a point',
