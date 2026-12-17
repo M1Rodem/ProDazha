@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
 import type { IconType } from 'react-icons';
+import { ANIMATED_ICONS } from './AnimatedIcons';
+import './animated-icons.css';
 import {
   LuLayoutDashboard,
   LuShoppingCart,
@@ -61,10 +63,11 @@ const ICONS = {
 export type IconName = keyof typeof ICONS;
 
 export function Icon({ name, size = 18 }: { name: IconName; size?: number }): ReactElement {
+  const Custom = ANIMATED_ICONS[name];
   const Cmp = ICONS[name];
   return (
     <span className="icon-wrap" data-icon={name} style={{ fontSize: size }} aria-hidden>
-      <Cmp size={size} strokeWidth={1.8} />
+      {Custom ? <Custom size={size} /> : <Cmp size={size} strokeWidth={1.8} />}
     </span>
   );
 }
