@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react';
-import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 
 interface Props {
-  open: boolean;
+  /** Окно всегда смонтировано родителем (родительский useModalLifecycle держит его в DOM на время закрытия) */
+  closing?: boolean;
   title: string;
   /** подпись поля ввода */
   label: string;
@@ -10,7 +10,7 @@ interface Props {
   onChange(v: string): void;
   /** подтверждение (кнопка «Сохранить» и Enter) */
   onOk(): void;
-  /** отмена (кнопка, клик мимо, Escape) */
+  /** отмена (кнопка, клик по фону, Escape) */
   onCancel(): void;
   okLabel: string;
   cancelLabel: string;
@@ -19,7 +19,7 @@ interface Props {
 
 /** Переиспользуемая модалка с одним полем ввода (капитал, цель на день) */
 export default function PromptModal({
-  open,
+  closing = false,
   title,
   label,
   value,
@@ -30,8 +30,6 @@ export default function PromptModal({
   cancelLabel,
   hint,
 }: Props): ReactElement {
-  const { closing } = useModalLifecycle(open, onCancel);
-
   return (
     <div className={`modal-overlay ${closing ? 'closing' : ''}`} onClick={onCancel}>
       <div

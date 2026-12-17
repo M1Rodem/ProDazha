@@ -166,7 +166,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
 
       {capModal.visible && (
         <PromptModal
-          open
+          closing={capModal.closing}
           title={t.dashboard.editCapital}
           label={t.dashboard.capital}
           value={capInput}

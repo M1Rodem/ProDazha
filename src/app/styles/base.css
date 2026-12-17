@@ -13,22 +13,22 @@
 }
 
 .logo { display: flex; gap: 12px; align-items: center; padding: 4px 8px 18px; }
-/* hover на лого: один прокрут «лезвий» вокруг центрального круга */
-.logo-blades { transform-box: fill-box; transform-origin: center; }
+/* hover на лого: один прокрут «лезвий» вокруг центрального круга (оси — центр viewBox, он же центр круга) */
+.logo-blades { transform-box: view-box; transform-origin: 512px 512px; }
 .logo:hover .logo-blades, .about-logo:hover .logo-blades {
-  animation: logoSpin 0.7s cubic-bezier(0.45, 0.05, 0.35, 1);
+  animation: logoSpin 0.75s linear;
 }
 @keyframes logoSpin { to { transform: rotate(360deg); } }
-/* подчёркивание названия — рисуется слева направо, как кривая на графике */
-.logo-text { position: relative; padding-bottom: 5px; }
-.logo-text::after {
+/* подчёркивание названия PRODAZHA — рисуется слева направо, как кривая на графике */
+.logo-title { position: relative; padding-bottom: 4px; }
+.logo-title::after {
   content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px;
   background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent));
   border-radius: 2px;
   transform: scaleX(0); transform-origin: left;
   transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.logo:hover .logo-text::after { transform: scaleX(1); }
+.logo:hover .logo-title::after { transform: scaleX(1); }
 .logo-mark {
   width: 42px; height: 42px; flex-shrink: 0;
   display: grid; place-items: center;
@@ -436,6 +436,20 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26);
 }
+/* и акцентная линия, рисующаяся слева направо по верхнему краю — как кривая на графике */
+.card:not(.stat) { position: relative; }
+.card:not(.stat)::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 20%, transparent));
+  border-radius: 2px;
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+.card:not(.stat):hover::after { transform: scaleX(1); }
+/* у KPI-карточек вместо линии — «дозревание» градиентной рамки */
+.stat::before { opacity: 0.5; transition: opacity 0.25s ease; }
+.stat:hover::before { opacity: 1; }
 .card.clickable:hover, .stat.clickable:hover {
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));

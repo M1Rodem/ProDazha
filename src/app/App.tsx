@@ -328,7 +328,7 @@ function Shell(): ReactElement {
       />
       {goalModal.visible && (
         <PromptModal
-          open
+          closing={goalModal.closing}
           title={t.dashboard.editGoal}
           label={t.settings.targetDaily}
           value={goalInput}
