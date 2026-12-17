@@ -9,6 +9,8 @@
     "clipboard-manager:allow-write-text",
     "core:webview:allow-create-webview-window",
     "core:window:allow-set-focus",
-    "core:window:allow-set-size"
+    "core:window:allow-set-size",
+    "core:window:allow-hide",
+    "core:window:allow-show"
   ]
 }

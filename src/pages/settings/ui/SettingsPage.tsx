@@ -1,6 +1,15 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { useApp, normalizeState } from '@/entities/app-state';
 import { useI18n, type Dictionary } from '@/shared/i18n';
+import { STATE_KEY } from '@/shared/lib/storage-keys';
+
+interface BackupInfo {
+  file: string;
+  created: string;
+  deals: number;
+  items: number;
+  bytes: number;
+}
 import { loadItemsIndex, updateItemsIndex } from '@/entities/item/api/itemsIndex';
 import { makeItem } from '@/entities/item/model/makeItem';
 import type { Settings } from '@/entities/settings/model/types';
@@ -36,6 +45,53 @@ export default function SettingsPage(): ReactElement {
   const [ver, setVer] = useState('');
   const [positionsOpen, setPositionsOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+  const [backups, setBackups] = useState<BackupInfo[]>([]);
+  const [restoreFile, setRestoreFile] = useState<string | null>(null);
+
+  async function refreshBackups(): Promise<void> {
+    try {
+      setBackups(await invoke<BackupInfo[]>('backups_list'));
+    } catch {
+      // бэкапы недоступны — просто пустой список
+    }
+  }
+
+  async function createBackup(): Promise<void> {
+    try {
+      await invoke('backups_create', { stateJson: JSON.stringify(state) });
+      await refreshBackups();
+      toast(t.settings.backupsCreated);
+    } catch (e) {
+      toast(`${t.settings.backupFail}: ${String(e)}`);
+    }
+  }
+
+  async function doRestore(): Promise<void> {
+    if (!restoreFile) return;
+    try {
+      const json = await invoke<string>('backups_restore', { file: restoreFile });
+      localStorage.setItem(STATE_KEY, json);
+      toast(t.settings.restoreOk);
+      window.setTimeout(() => window.location.reload(), 400);
+    } catch (e) {
+      toast(t.settings.restoreFail(String(e)));
+    }
+  }
+
+  async function deleteBackup(file: string): Promise<void> {
+    try {
+      await invoke('backups_delete', { file });
+      await refreshBackups();
+    } catch {
+      // ignore
+    }
+  }
+
+  const lastBackup = backups[0] ?? null;
+
+  useEffect(() => {
+    void refreshBackups();
+  }, []);
 
   useEffect(() => {
     appVersion()
@@ -328,6 +384,68 @@ export default function SettingsPage(): ReactElement {
           <div className="hint muted" style={{ marginTop: 8 }}>
             {t.settings.dataHint(items.length, items.filter((i) => i.auctionId).length, deals.length)}
           </div>
+
+          {/* ползунок: сворачивание в трей при закрытии */}
+          <div className="tray-row">
+            <span>{t.settings.trayTitle}</span>
+            <button
+              className={`btn ${settings.trayOnClose ? 'btn-accent' : ''}`}
+              onClick={() =>
+                dispatch({ type: 'updateSettings', patch: { trayOnClose: !settings.trayOnClose } })
+              }
+            >
+              {settings.trayOnClose ? t.settings.on : t.settings.off}
+            </button>
+          </div>
+
+          {/* автобэкапы: список, восстановление, ручное создание */}
+          <div className="bk-block">
+            <div className="bk-head">
+              <span className="bk-title">{t.settings.backupsTitle}</span>
+              <button className="btn" onClick={() => void createBackup()}>
+                <Icon name="save" size={14} /> {t.settings.backupsCreate}
+              </button>
+            </div>
+            {lastBackup && <div className="hint muted">{t.settings.backupsLast(lastBackup.created)}</div>}
+            {backups.length === 0 ? (
+              <div className="hint muted">{t.settings.backupsEmpty}</div>
+            ) : (
+              <div className="bk-list">
+                {backups.map((b) => (
+                  <div className="bk-row" key={b.file}>
+                    <div className="bk-meta">
+                      <b className="mono">{b.created}</b>
+                      <span className="muted">
+                        {b.deals} / {b.items} · {Math.max(1, Math.round(b.bytes / 1024))} KB
+                      </span>
+                    </div>
+                    <div className="bk-actions">
+                      <button className="btn" onClick={() => setRestoreFile(b.file)}>
+                        {t.settings.backupsRestoreBtn}
+                      </button>
+                      <button
+                        className="icon-btn danger"
+                        title={t.settings.backupsDeleteBtn}
+                        onClick={() => void deleteBackup(b.file)}
+                      >
+                        <Icon name="trash" size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <ConfirmModal
+            open={restoreFile !== null}
+            title={t.settings.backupsRestoreBtn}
+            message={t.settings.backupsRestoreAsk}
+            confirmLabel={t.settings.backupsRestoreBtn}
+            cancelLabel={t.common.cancel}
+            onConfirm={() => void doRestore()}
+            onCancel={() => setRestoreFile(null)}
+          />
         </div>
       </div>
     </div>

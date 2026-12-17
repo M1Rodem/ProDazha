@@ -1,5 +1,6 @@
 //! Команды блока «Данные»: открыть папку данных, сохранить/загрузить конфиг файлом.
 
+use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
@@ -76,4 +77,121 @@ pub async fn config_load_dialog() -> Result<Option<String>, String> {
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+// ── Бэкапы: скользящее окно последних 10 снапшотов состояния ──
+
+#[derive(Serialize)]
+pub struct BackupInfo {
+    pub file: String,
+    pub created: String,
+    pub deals: usize,
+    pub items: usize,
+    pub bytes: u64,
+}
+
+fn backups_dir(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+    let dir = app
+        .path()
+        .app_local_data_dir()
+        .map_err(|e| format!("Путь данных: {e}"))?
+        .join("backups");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir)
+}
+
+fn backup_info(path: &std::path::Path) -> Option<BackupInfo> {
+    let name = path.file_name()?.to_string_lossy().to_string();
+    let stamp = name.strip_prefix("backup-")?.strip_suffix(".json")?;
+    if stamp.len() != 15 {
+        return None;
+    }
+    let (d, t) = (&stamp[..8], &stamp[9..]);
+    let created = format!(
+        "{}.{}.{} {}:{}",
+        &d[6..8],
+        &d[4..6],
+        &d[0..4],
+        &t[0..2],
+        &t[3..5]
+    );
+    let content = std::fs::read_to_string(path).ok()?;
+    let (deals, items) = match serde_json::from_str::<Value>(&content) {
+        Ok(v) => (
+            v.get("deals").and_then(|x| x.as_array()).map(|a| a.len()).unwrap_or(0),
+            v.get("items").and_then(|x| x.as_array()).map(|a| a.len()).unwrap_or(0),
+        ),
+        Err(_) => (0, 0),
+    };
+    let bytes = std::fs::metadata(path).ok()?.len();
+    Some(BackupInfo { file: name, created, deals, items, bytes })
+}
+
+/// Оставляем только 10 самых свежих бэкапов
+fn prune_backups(dir: &std::path::Path) -> Result<(), String> {
+    let mut files: Vec<_> = std::fs::read_dir(dir)
+        .map_err(|e| e.to_string())?
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .filter(|p| p.extension().map(|x| x == "json").unwrap_or(false))
+        .collect();
+    files.sort();
+    while files.len() > 10 {
+        let oldest = files.remove(0);
+        let _ = std::fs::remove_file(oldest);
+    }
+    Ok(())
+}
+
+fn valid_backup_name(name: &str) -> bool {
+    name.starts_with("backup-")
+        && name.ends_with(".json")
+        && !name.contains('/')
+        && !name.contains('\\')
+        && !name.contains("..")
+}
+
+/// Создать бэкап из переданного JSON-состояния (скользящее окно 10 шт.)
+#[tauri::command]
+pub fn backups_create(app: AppHandle, state_json: String) -> Result<BackupInfo, String> {
+    let dir = backups_dir(&app)?;
+    let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S");
+    let path = dir.join(format!("backup-{stamp}.json"));
+    std::fs::write(&path, &state_json).map_err(|e| e.to_string())?;
+    prune_backups(&dir)?;
+    backup_info(&path).ok_or_else(|| "Не удалось прочитать созданный бэкап".into())
+}
+
+/// Список бэкапов, новые сверху
+#[tauri::command]
+pub fn backups_list(app: AppHandle) -> Result<Vec<BackupInfo>, String> {
+    let dir = backups_dir(&app)?;
+    let mut list: Vec<BackupInfo> = std::fs::read_dir(&dir)
+        .map_err(|e| e.to_string())?
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .filter_map(|p| backup_info(&p))
+        .collect();
+    list.sort_by(|a, b| b.file.cmp(&a.file));
+    Ok(list)
+}
+
+/// Вернуть JSON-содержимое бэкапа
+#[tauri::command]
+pub fn backups_restore(app: AppHandle, file: String) -> Result<String, String> {
+    if !valid_backup_name(&file) {
+        return Err("Недопустимое имя файла".into());
+    }
+    let dir = backups_dir(&app)?;
+    std::fs::read_to_string(dir.join(file)).map_err(|e| e.to_string())
+}
+
+/// Удалить бэкап
+#[tauri::command]
+pub fn backups_delete(app: AppHandle, file: String) -> Result<(), String> {
+    if !valid_backup_name(&file) {
+        return Err("Недопустимое имя файла".into());
+    }
+    let dir = backups_dir(&app)?;
+    std::fs::remove_file(dir.join(file)).map_err(|e| e.to_string())
 }

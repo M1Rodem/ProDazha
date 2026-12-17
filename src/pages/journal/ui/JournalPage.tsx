@@ -5,6 +5,7 @@ import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
 import { moneyCur, dt } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
+import { backupNow } from '@/shared/lib/backups';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 import LineChart from '@/shared/ui/charts/LineChart';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
@@ -371,6 +372,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
           confirmLabel={t.journal.clearConfirm}
           cancelLabel={t.common.cancel}
           onConfirm={() => {
+            void backupNow(state);
             dispatch({ type: 'clearDeals' });
             setClearOpen(false);
             toast(t.journal.clearedToast);

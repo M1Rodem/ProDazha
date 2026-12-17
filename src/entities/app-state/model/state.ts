@@ -38,6 +38,7 @@ export const DEFAULT_SETTINGS: Settings = {
   adsSource: 'buy',
   adsRound: 'thousand',
   targetDaily: 0,
+  trayOnClose: true,
   adTemplate:
     'СКУПАЮ {name} ПО {buy} — дорого, сразу, много!\nПРОДАЮ {name} ОПТОМ {lot} ШТ ЗА {sell}/ШТ — выгодно, пишите!',
 };

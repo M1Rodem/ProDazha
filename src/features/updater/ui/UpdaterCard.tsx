@@ -88,7 +88,10 @@ export default function UpdaterCard(): ReactElement {
   return (
     <div className="updater">
       <div className="updater-head">
-        <div className="card-title" style={{ marginBottom: 0 }}>{t.updater.title}</div>
+        <div className="updater-title">
+          <div className="card-title">{t.updater.title}</div>
+          {ver && <span className="updater-ver">v{ver}</span>}
+        </div>
         <button
           className={`btn ${busy || stage !== '' ? 'busy' : ''}`}
           disabled={busy || stage !== ''}
@@ -97,10 +100,13 @@ export default function UpdaterCard(): ReactElement {
           <Icon name="refresh" size={15} /> {busy ? t.updater.checking : t.updater.check}
         </button>
       </div>
+      {!available && <div className="updater-status">{t.updater.checkHint}</div>}
 
       {available && info && (
         <div className="upd-available">
-          <div>{t.updater.availableNow(info.latest)}</div>
+          <div className="upd-ver-line">
+            <Icon name="save" size={15} /> {t.updater.availableNow(info.latest)}
+          </div>
           <button className="btn btn-accent" disabled={stage !== ''} onClick={() => void installUpdate()}>
             {stage === 'download'
               ? t.updater.downloading

@@ -22,4 +22,6 @@ export interface Settings {
   adTemplate: string;
   /** цель профита на день (0 = выключена) */
   targetDaily: number;
+  /** Сворачивать в трей при закрытии (как Discord) */
+  trayOnClose: boolean;
 }

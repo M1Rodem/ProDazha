@@ -1,7 +1,9 @@
 import { useState, useEffect, useMemo, type ReactNode, type ReactElement } from 'react';
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { appVersion } from '@/shared/lib/version';
 import { invoke } from '@tauri-apps/api/core';
+import { backupNow } from '@/shared/lib/backups';
 import { StateProvider, useApp } from '@/entities/app-state';
 import { I18nProvider, useI18n } from '@/shared/i18n';
 import { moneyCur } from '@/shared/lib/format';
@@ -40,6 +42,25 @@ function Shell(): ReactElement {
   const cur = settings.currency;
   const goal = settings.targetDaily;
   const [active, setActive] = useState('dash');
+
+  // X сворачивает в трей (как Discord), если включено в настройках; полный выход — меню трея
+  useEffect(() => {
+    const un = getCurrentWindow().onCloseRequested((e) => {
+      if (settings.trayOnClose !== false) {
+        e.preventDefault();
+        void getCurrentWindow().hide();
+      }
+    });
+    return () => {
+      void un.then((f) => f());
+    };
+  }, [settings.trayOnClose]);
+
+  // автобэкап: раз в 10 минут простоя (таймер сбрасывается при каждом изменении данных)
+  useEffect(() => {
+    const id = window.setInterval(() => void backupNow(state), 10 * 60 * 1000);
+    return () => window.clearInterval(id);
+  }, [state]);
   // цель на день — блок справа в шапке (только на Дашборде)
   const [editGoal, setEditGoal] = useState(false);
   const goalModal = useModalLifecycle(editGoal, () => setEditGoal(false));

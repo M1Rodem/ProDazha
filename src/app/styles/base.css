@@ -161,7 +161,6 @@
 }
 .topbar-goal:hover {
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border-soft));
-  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 }
 .topbar-goal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

@@ -3,6 +3,7 @@ import './dashboard.css';
 import { useApp } from '@/entities/app-state';
 import { moneyCur, money, pct, dt } from '@/shared/lib/format';
 import { marginTone, profitPerUnit, marginPct, capitalOf, stockEconomics } from '@/shared/lib/calc';
+import { backupNow } from '@/shared/lib/backups';
 import type { NavFocus } from '@/shared/lib/nav';
 import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
@@ -193,6 +194,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
           confirmLabel={t.common.confirm}
           cancelLabel={t.common.cancel}
           onConfirm={() => {
+            void backupNow(state);
             dispatch({ type: 'applyCapital', value: Math.max(0, Number(capInput) || 0) });
             setCapConfirm(false);
             setEditCap(false);
