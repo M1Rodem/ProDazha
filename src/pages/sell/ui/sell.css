@@ -16,8 +16,10 @@
 }
 .collapse.open { grid-template-rows: 1fr; opacity: 1; }
 .collapse > * { overflow: hidden; min-height: 0; }
+/* строка комиссии в «Итого»: max-height вместо fr — гарантированный ноль в прямой */
+.res-collapse { overflow: hidden; max-height: 0; opacity: 0; transition: max-height 0.25s ease, opacity 0.2s ease; }
+.res-collapse.open { max-height: 60px; opacity: 1; }
 .res-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-soft); }
-.res-row:first-of-type { border-top: none; }
 .qty-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .qty-input { width: 110px; }
 .qchip { padding: 7px 12px; font-size: 12.5px; border-radius: 999px; min-width: 0; }

@@ -103,7 +103,7 @@ export default function Ads(): ReactElement {
         </div>
 
         {mode === 'line' && (
-          <>
+          <div className="ads-mode" key="line">
             <label className="fld">
               <span>{t.ads.header}</span>
               <input
@@ -160,11 +160,11 @@ export default function Ads(): ReactElement {
             </div>
             <pre className="ad-text big">{lineAd}</pre>
             <div className="hint muted">{t.ads.lineHint}</div>
-          </>
+          </div>
         )}
 
         {mode === 'perItem' && (
-          <>
+          <div className="ads-mode" key="perItem">
             <label className="fld">
               <span>{t.ads.template}</span>
               <textarea
@@ -198,7 +198,7 @@ export default function Ads(): ReactElement {
                 </div>
               ))}
             </div>
-          </>
+          </div>
         )}
       </div>
     </div>

@@ -88,6 +88,13 @@ export default function DashboardPage({ go }: Props): ReactElement {
 
   const buys = deals.filter((d) => d.kind === 'buy').length;
   const sells = deals.filter((d) => d.kind === 'sell').length;
+  // сегодняшний оборот: деньги и прибыль за день
+  const dayStart = new Date();
+  dayStart.setHours(0, 0, 0, 0);
+  const today = deals.filter((d) => d.ts >= dayStart.getTime());
+  const todayProfit = today.filter((d) => d.kind !== 'buy').reduce((s, d) => s + d.profit, 0);
+  const todayBuySum = today.filter((d) => d.kind === 'buy').reduce((s, d) => s + d.paid, 0);
+  const todaySellSum = today.filter((d) => d.kind !== 'buy').reduce((s, d) => s + d.got, 0);
 
   const recent = deals.slice(0, 7);
   const topMargin = useMemo(
@@ -161,6 +168,8 @@ export default function DashboardPage({ go }: Props): ReactElement {
               <Icon name="book" size={13} /> {t.dashboard.dealsCount(buys, sells)}
             </>
           }
+          value={<span className="accent">{moneyCur(todayProfit, cur)}</span>}
+          sub={t.dashboard.dealsTodaySub(money(todayBuySum), money(todaySellSum))}
         />
       </div>
 

@@ -70,6 +70,7 @@ export const ru = {
     lot: 'лот',
     stockProfit: 'Ожидаемый профит склада',
     dealsCount: (b: number, s: number) => `${b} закупок / ${s} продаж`,
+    dealsTodaySub: (b: string, s: string) => `Закупки на ${b} · Продажи на ${s}`,
     curveTitle: 'Кривая капитала · наведи на точку',
     pointStart: 'старт',
     pointBuy: 'закупка',
