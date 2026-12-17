@@ -442,11 +442,11 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .card:not(.stat)::before, .topbar-goal::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
   background:
-    radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%),
-      color-mix(in srgb, var(--accent) 70%, transparent), transparent 78%),
+    radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent) 95%, transparent), transparent 82%),
     linear-gradient(135deg,
-      color-mix(in srgb, var(--accent) 22%, transparent),
-      color-mix(in srgb, var(--accent) 10%, transparent) 60%);
+      color-mix(in srgb, var(--accent) 34%, transparent),
+      color-mix(in srgb, var(--accent) 16%, transparent) 60%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
@@ -457,11 +457,11 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .stat::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
   background:
-    radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%),
-      color-mix(in srgb, var(--accent) 70%, transparent), transparent 78%),
+    radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent) 95%, transparent), transparent 82%),
     linear-gradient(135deg,
-      color-mix(in srgb, var(--accent) 22%, transparent),
-      color-mix(in srgb, var(--accent) 10%, transparent) 60%);
+      color-mix(in srgb, var(--accent) 34%, transparent),
+      color-mix(in srgb, var(--accent) 16%, transparent) 60%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
