@@ -13,12 +13,12 @@
 }
 
 .logo { display: flex; gap: 12px; align-items: center; padding: 4px 8px 18px; }
-/* hover на лого: один прокрут «лезвий» вокруг центрального круга (оси — центр viewBox, он же центр круга) */
+/* hover на лого: один прокрут — лезвия сдвигаются ровно на один сектор (120°), ось — центр круга */
 .logo-blades { transform-box: view-box; transform-origin: 512px 512px; }
 .logo:hover .logo-blades, .about-logo:hover .logo-blades {
-  animation: logoSpin 0.75s linear;
+  animation: logoSpin 0.5s linear;
 }
-@keyframes logoSpin { to { transform: rotate(360deg); } }
+@keyframes logoSpin { to { transform: rotate(120deg); } }
 /* подчёркивание названия PRODAZHA — рисуется слева направо, как кривая на графике */
 .logo-title { position: relative; padding-bottom: 4px; }
 .logo-title::after {
@@ -436,17 +436,17 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26);
 }
-/* и акцентная линия, рисующаяся слева направо по верхнему краю — как кривая на графике */
+/* и градиентная акцентная рамка, вспыхивающая при наведении — следует скруглению блока */
 .card:not(.stat) { position: relative; }
-.card:not(.stat)::after {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 20%, transparent));
-  border-radius: 2px;
-  transform: scaleX(0); transform-origin: left;
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  pointer-events: none;
+.card:not(.stat)::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 12%, transparent) 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 0.25s ease;
 }
-.card:not(.stat):hover::after { transform: scaleX(1); }
+.card:not(.stat):hover::before { opacity: 1; }
 /* у KPI-карточек вместо линии — «дозревание» градиентной рамки */
 .stat::before { opacity: 0.5; transition: opacity 0.25s ease; }
 .stat:hover::before { opacity: 1; }
