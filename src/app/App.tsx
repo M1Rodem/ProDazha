@@ -94,6 +94,19 @@ function Shell(): ReactElement {
     return () => window.removeEventListener('buy-pending', onPending);
   }, []);
 
+  // «луч за мышкой» на карточках: координаты курсора — в CSS-переменные (--mx/--my), без ре-рендеров
+  useEffect(() => {
+    const onMove = (e: PointerEvent): void => {
+      const el = (e.target as HTMLElement | null)?.closest?.('.card') as HTMLElement | null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    document.addEventListener('pointermove', onMove);
+    return () => document.removeEventListener('pointermove', onMove);
+  }, []);
+
   // калькулятор — отдельное окно (второй вызов = фокус существующего)
   async function openCalculator(): Promise<void> {
     const existing = await WebviewWindow.getByLabel('calculator');
