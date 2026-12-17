@@ -8,6 +8,7 @@ import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
+import PromptModal from '@/shared/ui/PromptModal';
 import LineChart from '@/shared/ui/charts/LineChart';
 import StatCard from '@/shared/ui/StatCard';
 import { Icon } from '@/shared/ui/Icon';
@@ -29,7 +30,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const units = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
 
   const [editCap, setEditCap] = useState(false);
-  const capModal = useModalLifecycle(editCap);
+  const capModal = useModalLifecycle(editCap, () => setEditCap(false));
   const [capInput, setCapInput] = useState('');
   const [capConfirm, setCapConfirm] = useState(false);
 
@@ -145,43 +146,18 @@ export default function DashboardPage({ go }: Props): ReactElement {
       </div>
 
       {capModal.visible && (
-        <div
-          className={`modal-overlay ${capModal.closing ? 'closing' : ''}`}
-          onClick={() => setEditCap(false)}
-        >
-          <div
-            className={`modal ${capModal.closing ? 'closing' : ''}`}
-            style={{ width: 'min(480px, calc(100vw - 48px))' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="card-title">{t.dashboard.editCapital}</div>
-            <label className="fld">
-              <span>{t.dashboard.capital}</span>
-              <input
-                className="in mono"
-                type="number"
-                autoFocus
-                value={capInput}
-                onChange={(e) => setCapInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') saveCap();
-                  if (e.key === 'Escape') setEditCap(false);
-                }}
-              />
-            </label>
-            <div className="hint accent" style={{ marginTop: 6 }}>
-              {t.dashboard.capWillBecome} {moneyCur(Number(capInput) || 0, cur)}
-            </div>
-            <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
-              <button className="btn" onClick={() => setEditCap(false)}>
-                {t.common.cancel}
-              </button>
-              <button className="btn btn-accent" onClick={saveCap}>
-                {t.common.save}
-              </button>
-            </div>
-          </div>
-        </div>
+        <PromptModal
+          open
+          title={t.dashboard.editCapital}
+          label={t.dashboard.capital}
+          value={capInput}
+          onChange={setCapInput}
+          onOk={saveCap}
+          onCancel={() => setEditCap(false)}
+          okLabel={t.common.save}
+          cancelLabel={t.common.cancel}
+          hint={t.dashboard.capWillBecome + ' ' + moneyCur(Number(capInput) || 0, cur)}
+        />
       )}
 
       {capConfirm && (

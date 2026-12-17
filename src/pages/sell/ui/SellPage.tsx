@@ -52,6 +52,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
 
   const item = sellable[idx];
   const capital = capitalOf(state);
+  const lotSize = item && item.lotSize > 0 ? item.lotSize : 1;
 
   // себестоимость — от прайса закупки: предсказуемые числа без «смешанных» средних
   const costUnit = item ? item.buy : 0;
@@ -139,9 +140,14 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
           </div>
 
           <div className="fld">
-            <span>{t.sell.position}</span>
+            <span>
+              {t.sell.position}
+              {receivedAuto && received > 0 && <span className="chip tone-ok auto-chip">авто</span>}
+            </span>
             <Select
               value={item?.id ?? ''}
+              searchable
+              searchPlaceholder={t.sell.searchPos}
               options={
                 sellable.length > 0
                   ? sellable.map((it) => ({ value: it.id, label: t.sell.optionStock(it.name, it.stock) }))
@@ -164,6 +170,22 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                 value={qty === 0 ? '' : qty}
                 onChange={(e) => setQtyAuto(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
               />
+              {item && lotSize > 1 && (
+                <button
+                  className={`btn chip-btn qchip ${qty === lotSize ? 'active' : ''}`}
+                  onClick={() => setQtyAuto(lotSize)}
+                >
+                  1 лот
+                </button>
+              )}
+              {item && lotSize > 1 && (
+                <button
+                  className={`btn chip-btn qchip ${qty === lotSize * 2 ? 'active' : ''}`}
+                  onClick={() => setQtyAuto(lotSize * 2)}
+                >
+                  2 лота
+                </button>
+              )}
               {QTY_PRESETS.map((q) => (
                 <button
                   key={q}
@@ -266,7 +288,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
           </div>
           <div className="res-row profit-row">
             <span>{t.sell.profit}</span>
-            <b className="mono accent">
+            <b className={`mono ${profit >= 0 ? 'accent' : 'bad'}`}>
               {profit >= 0 ? '+' : ''}
               {moneyCur(useCountUp(profit), cur)}
             </b>
@@ -274,7 +296,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
 
           <button
             className="btn btn-accent wide-btn"
-            disabled={qtyCapped <= 0 || received <= 0}
+            disabled={qtyCapped <= 0 || received <= 0 || blocked}
             onClick={doSell}
           >
             <Icon name="tag" size={15} /> {t.sell.record}

@@ -6,6 +6,7 @@ import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { fileToIconData } from '../lib/file-to-icon';
 import { useDragReorder } from '../lib/useDragReorder';
 import { toast } from '@/shared/lib/toast';
+import ConfirmModal from '@/shared/ui/ConfirmModal';
 import { Icon } from '@/shared/ui/Icon';
 import ItemRow from './ItemRow';
 import './items-manager.css';
@@ -21,13 +22,15 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items } = state;
-  const { visible, closing } = useModalLifecycle(open);
+  const { visible, closing } = useModalLifecycle(open, onClose);
 
   const listRef = useRef<HTMLDivElement>(null);
   const drag = useDragReorder({ listRef, onMove: (from, to) => dispatch({ type: 'moveItem', from, to }) });
   const { dragId, ghost, settling, onGripMouseDown } = drag;
 
   const [removingIds, setRemovingIds] = useState<string[]>([]);
+  // подтверждение удаления при остатке на складе
+  const [delTarget, setDelTarget] = useState<typeof items[number] | null>(null);
 
   const iconInputRef = useRef<HTMLInputElement>(null);
   const iconTarget = useRef<string | null>(null);
@@ -51,7 +54,18 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     }
   }
 
+  // подтверждение нужно только при остатке на складе; пустой предмет удаляется сразу
   function deleteItem(id: string): void {
+    const it = items.find((x) => x.id === id);
+    if (!it || removingIds.includes(id)) return;
+    if (Math.max(0, it.stock) > 0) {
+      setDelTarget(it);
+      return;
+    }
+    removeNow(id);
+  }
+
+  function removeNow(id: string): void {
     if (removingIds.includes(id)) return;
     setRemovingIds((s) => [...s, id]);
     window.setTimeout(() => {
@@ -129,6 +143,23 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
           </button>
         </div>
       </div>
+
+      {/* подтверждение удаления предмета */}
+      {delTarget && (
+        <ConfirmModal
+          open
+          title={t.itemsManager.deleteConfirmTitle}
+          message={t.itemsManager.deleteConfirmText(delTarget.name, Math.max(0, delTarget.stock))}
+          confirmLabel={t.common.delete}
+          cancelLabel={t.common.cancel}
+          onConfirm={() => {
+            const id = delTarget.id;
+            setDelTarget(null);
+            removeNow(id);
+          }}
+          onCancel={() => setDelTarget(null)}
+        />
+      )}
 
       {/* карточка-призрак: полная копия ряда, летит за курсором */}
       {draggedItem && ghost && (

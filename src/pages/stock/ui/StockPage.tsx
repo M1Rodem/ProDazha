@@ -8,6 +8,7 @@ import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import ClickNum from '@/shared/ui/ClickNum';
 import ItemInfoModal from '@/features/items-manager/ui/ItemInfoModal';
+import Select from '@/shared/ui/Select';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 import type { NavFocus } from '@/shared/lib/nav';
 
@@ -25,22 +26,30 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   const cur = settings.currency;
   const comm = settings.commission;
   const [onlyStocked, setOnlyStocked] = useState(false);
+  // поиск и сортировка (Склад — основной рабочий экран)
+  const [nameF, setNameF] = useState('');
+  const [sortF, setSortF] = useState<'default' | 'profit' | 'stock'>('default');
   // модалка предмета: кривые, средние, статистика
   const [infoId, setInfoId] = useState<string | null>(null);
   const infoItem = infoId ? items.find((i) => i.id === infoId) ?? null : null;
 
   const rows = useMemo(() => {
-    return items
+    const list = items
       .filter((it) => it.active)
+      .filter((it) => !nameF || it.name.toLowerCase().includes(nameF.trim().toLowerCase()))
       .map((it) => {
         const stock = Math.max(0, it.stock);
         const invested = it.buy * stock;
         const netAll = it.sell * (1 - comm) * stock;
         const profit = netAll - invested;
-        return { it, stock, invested, netAll, profit };
+        const margin = invested > 0 ? profit / invested : 0;
+        return { it, stock, invested, netAll, profit, margin };
       })
       .filter((r) => (onlyStocked ? r.stock > 0 : true));
-  }, [items, onlyStocked, comm]);
+    if (sortF === 'profit') return [...list].sort((a, b) => b.profit - a.profit);
+    if (sortF === 'stock') return [...list].sort((a, b) => b.stock - a.stock);
+    return list;
+  }, [items, onlyStocked, nameF, sortF, comm]);
 
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
@@ -62,6 +71,21 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
         <div className="card-head">
           <div className="card-title">{t.stock.title}</div>
           <div className="head-controls">
+            <input
+              className="in stock-search"
+              placeholder={t.stock.searchPh}
+              value={nameF}
+              onChange={(e) => setNameF(e.target.value)}
+            />
+            <Select
+              value={sortF}
+              options={[
+                { value: 'default', label: t.stock.sortDefault },
+                { value: 'profit', label: t.stock.sortProfit },
+                { value: 'stock', label: t.stock.sortStock },
+              ]}
+              onChange={(v) => setSortF(v as typeof sortF)}
+            />
             <button className="btn" onClick={() => setOnlyStocked((v) => !v)}>
               {onlyStocked ? t.stock.showAll : t.stock.onlyStocked}
             </button>
@@ -205,7 +229,11 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
           deals={deals}
           open
           onClose={() => setInfoId(null)}
-          onBuy={() => setInfoId(null)}
+          onBuy={() => {
+            const id = infoItem.id;
+            setInfoId(null);
+            go('buy', { buyItem: id });
+          }}
           onSell={() => {
             const id = infoItem.id;
             setInfoId(null);

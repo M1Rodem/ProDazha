@@ -1,25 +1,13 @@
 .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: stretch; margin-bottom: 16px; }
+.auto-chip { font-size: 10px; padding: 1px 7px; margin-left: 6px; text-transform: none; letter-spacing: 0; }
+.sell-search-pos { min-width: 220px; }
 .calc-grid > .card { margin-bottom: 0; }
-.qty-row { display: flex; gap: 10px; align-items: flex-end; }
-.qty-row .grow { flex: 1; }
-.quick-lots { display: flex; gap: 6px; padding-bottom: 14px; }
 .res-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-soft); }
 .res-row:first-of-type { border-top: none; }
-.res-big {
-  margin-top: 10px; padding: 16px;
-  border: 1px solid var(--accent); border-radius: 12px;
-  background: var(--accent-soft);
-  display: flex; flex-direction: column; gap: 4px;
-}
-.res-big b { font-size: 26px; }
-.inverse { margin-top: 16px; padding-top: 6px; border-top: 1px dashed var(--border); }
 .qty-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
 .qty-input { width: 110px; }
 .qchip { padding: 7px 12px; font-size: 12.5px; border-radius: 999px; min-width: 0; }
 .qchip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 700; }
-.price-wrap { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
-.price-wrap .in { width: 180px; }
-.price-wrap .hint { text-align: right; }
 .profit-row {
   display: flex; justify-content: space-between; align-items: center;
   border: 1px solid var(--accent);
@@ -32,13 +20,3 @@
 .result .res-row { border-top: 1px solid var(--border-soft); }
 /* прибыль: полная обводка акцентом — перекрывает border-top от .result .res-row */
 .res-row.profit-row { border: 1px solid var(--accent); }
-.row-val { display: inline-flex; align-items: center; gap: 6px; }
-@media (max-width: 640px) {
-  .res-big b { font-size: 20px; }
-}
-
-/* комиссия и цена лота в два столбца */
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.two-col .fld { margin-bottom: 0; }
-.two-col .fld .in { width: 100%; }
-

@@ -7,6 +7,8 @@
 .buy-tbl tbody tr:hover { background: var(--accent-soft); }
 .buy-tbl .cell-in { width: 135px; box-sizing: border-box; padding: 8px 10px; font-size: 14px; }
 .buy-tbl .qty-in { width: 70px; padding: 8px 8px; }
+.buy-tbl tr.flash-row td { animation: buyFlash 1.2s ease; }
+@keyframes buyFlash { 0% { background: var(--accent-soft); } }
 /* сумма и маржа — по центру; ширина колонок зарезервирована (min) и ограничена (max),
    поэтому при вводе цены/кол-ва значения не дёргают таблицу */
 .buy-tbl th:nth-child(4), .buy-tbl td:nth-child(4),

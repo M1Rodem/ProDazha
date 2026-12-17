@@ -11,7 +11,19 @@ export default function Toasts(): ReactElement {
     <div className="toast-stack">
       {items.map((t) => (
         <div key={t.id} className={`toast ${t.closing ? 'closing' : ''}`} onClick={() => dismiss(t.id)}>
-          {t.text}
+          <span className="toast-text">{t.text}</span>
+          {t.action && !t.closing && (
+            <button
+              className="toast-action"
+              onClick={(e) => {
+                e.stopPropagation();
+                t.action?.run();
+                dismiss(t.id);
+              }}
+            >
+              {t.action.label}
+            </button>
+          )}
           {t.ttl > 0 && !t.closing && (
             <i className="toast-bar" style={{ animationDuration: `${t.ttl}ms` }} />
           )}

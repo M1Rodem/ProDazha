@@ -61,13 +61,3 @@ pub async fn config_load_dialog() -> Result<Option<String>, String> {
     .await
     .map_err(|e| e.to_string())?
 }
-
-/// Быстрая проверка структуры конфига (items + settings)
-pub fn validate_config(raw: &str) -> Result<Value, String> {
-    let parsed: Value =
-        serde_json::from_str(raw).map_err(|e| format!("Некорректный JSON: {e}"))?;
-    if parsed["items"].as_array().is_none() || parsed["settings"].is_null() {
-        return Err("битый формат конфига".into());
-    }
-    Ok(parsed)
-}

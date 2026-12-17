@@ -22,7 +22,7 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }: Props): ReactElement {
-  const { visible, closing } = useModalLifecycle(open);
+  const { visible, closing } = useModalLifecycle(open, onCancel);
   if (!visible) return <></>;
 
   return (

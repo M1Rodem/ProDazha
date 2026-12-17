@@ -4,6 +4,8 @@ export interface ToastItem {
   /** время жизни в мс; 0 = висит пока не закроют */
   ttl: number;
   closing?: boolean;
+  /** кнопка-действие внутри тоста (например «Отменить») */
+  action?: { label: string; run(): void };
 }
 
 type Listener = (items: ToastItem[]) => void;
@@ -30,13 +32,14 @@ export function dismiss(id: number): void {
 }
 
 /**
- * Показать уведомление в правом верхнем углу.
+ * Показать уведомление (правый нижний угол).
  * ttl — время жизни в мс (по умолчанию 2.8 с); ttl <= 0 — висит пока не закроют.
+ * action — кнопка-действие внутри тоста (например «Отменить»).
  * Возвращает id тоста.
  */
-export function toast(text: string, ttl = 2800): number {
+export function toast(text: string, ttl = 2800, action?: { label: string; run(): void }): number {
   const id = ++seq;
-  items = [...items, { id, text, ttl }];
+  items = [...items, { id, text, ttl, action }];
   emit();
   if (ttl > 0) window.setTimeout(() => dismiss(id), ttl);
   return id;

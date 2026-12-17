@@ -15,7 +15,7 @@ interface Props {
 /** Обучение при первом входе: 6 шагов торгового цикла */
 export default function OnboardingModal({ open, onClose }: Props): ReactElement {
   const { t } = useI18n();
-  const { visible, closing } = useModalLifecycle(open);
+  const { visible, closing } = useModalLifecycle(open, onClose);
 
   function finish(): void {
     markOnboardingSeen();

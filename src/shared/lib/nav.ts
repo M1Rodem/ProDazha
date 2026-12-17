@@ -6,4 +6,6 @@ export interface NavFocus {
   deal?: string;
   /** позиция на Продаже */
   sellItem?: string;
+  /** ряд закупки в Скупке */
+  buyItem?: string;
 }

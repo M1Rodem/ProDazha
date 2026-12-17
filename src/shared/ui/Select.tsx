@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { Icon } from './Icon';
 
 export interface SelectOption {
@@ -10,20 +10,34 @@ interface Props {
   value: string;
   options: SelectOption[];
   onChange(value: string): void;
+  /** поле поиска внутри меню (для длинных списков) */
+  searchable?: boolean;
+  /** подпись поиска */
+  searchPlaceholder?: string;
 }
 
-/** Кастомный дропдаун с анимацией открытия/закрытия (вместо нативного select) */
-export default function Select({ value, options, onChange }: Props): ReactElement {
+/** Кастомный дропдаун с анимацией открытия/закрытия (вместо нативного select).
+ *  searchable — фильтруемое меню с поиском и клавиатурой (стрелки + Enter). */
+export default function Select({ value, options, onChange, searchable = false, searchPlaceholder }: Props): ReactElement {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [search, setSearch] = useState('');
+  const [activeIdx, setActiveIdx] = useState(0);
   const closeTimer = useRef<number | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
   const current = options.find((o) => o.value === value);
 
+  const filtered = useMemo(() => {
+    if (!searchable || search.trim() === '') return options;
+    const q = search.trim().toLowerCase();
+    return options.filter((o) => o.label.toLowerCase().includes(q));
+  }, [options, search, searchable]);
+
   function close(): void {
     setOpen(false);
     setClosing(true);
+    setSearch('');
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
     closeTimer.current = window.setTimeout(() => setClosing(false), 190);
   }
@@ -34,7 +48,28 @@ export default function Select({ value, options, onChange }: Props): ReactElemen
       closeTimer.current = null;
     }
     setClosing(false);
+    setSearch('');
+    setActiveIdx(Math.max(0, options.findIndex((o) => o.value === value)));
     setOpen(true);
+  }
+
+  function choose(v: string): void {
+    onChange(v);
+    close();
+  }
+
+  function onMenuKey(e: React.KeyboardEvent): void {
+    if (filtered.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIdx((i) => Math.min(filtered.length - 1, i + 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIdx((i) => Math.max(0, i - 1));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      choose(filtered[activeIdx]?.value ?? value);
+    }
   }
 
   useEffect(() => {
@@ -55,19 +90,29 @@ export default function Select({ value, options, onChange }: Props): ReactElemen
         <Icon name="down" size={14} />
       </div>
       {(open || closing) && (
-        <div className={`sel-menu ${closing ? 'closing' : ''}`}>
-          {options.map((o) => (
+        <div className={`sel-menu ${closing ? 'closing' : ''}`} onKeyDown={searchable ? onMenuKey : undefined}>
+          {searchable && (
+            <input
+              className="in sel-search"
+              placeholder={searchPlaceholder}
+              autoFocus
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setActiveIdx(0);
+              }}
+            />
+          )}
+          {filtered.map((o, i) => (
             <button
               key={o.value}
-              className={`sel-item ${o.value === value ? 'active' : ''}`}
-              onClick={() => {
-                onChange(o.value);
-                close();
-              }}
+              className={`sel-item ${o.value === value ? 'active' : ''} ${searchable && i === activeIdx ? 'hl' : ''}`}
+              onClick={() => choose(o.value)}
             >
               {o.label}
             </button>
           ))}
+          {filtered.length === 0 && <div className="sel-empty">{searchPlaceholder}</div>}
         </div>
       )}
     </div>

@@ -27,7 +27,7 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
   const { t } = useI18n();
   const { state } = useApp();
   const cur = state.settings.currency;
-  const { visible, closing } = useModalLifecycle(open);
+  const { visible, closing } = useModalLifecycle(open, onClose);
 
   const fmtDate = (ts: number): string => {
     const d0 = new Date(ts);

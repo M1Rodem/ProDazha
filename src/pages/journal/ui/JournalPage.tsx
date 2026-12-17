@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import './journal.css';
+import { invoke } from '@tauri-apps/api/core';
 import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
 import { moneyCur, dt } from '@/shared/lib/format';
@@ -15,6 +16,13 @@ import { Icon } from '@/shared/ui/Icon';
 function dayKeyOf(ts: number): string {
   const d = new Date(ts);
   return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+}
+
+/** ts начала дня — для сортировки дней по времени, а не по строке */
+function dayStartOf(ts: number): number {
+  const d = new Date(ts);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
 }
 
 interface Props {
@@ -41,18 +49,18 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   // комиссия сделки = цена×кол-во − чистыми (факт, по каждому каналу своя ставка)
   const commissionTotal = sells.reduce((s, d) => s + (d.price * d.qty - d.got), 0);
 
-  // подытоги по дням: сколько сделок и профит за каждый день
+  // подытоги по дням: сколько сделок и профит за каждый день (сортировка по реальному времени)
   const dayStats = useMemo(() => {
-    const m = new Map<string, { ops: number; profit: number }>();
+    const m = new Map<string, { ts: number; ops: number; profit: number }>();
     for (const d of deals) {
       if (d.kind === 'buy') continue;
       const k = dayKeyOf(d.ts);
-      const e = m.get(k) ?? { ops: 0, profit: 0 };
+      const e = m.get(k) ?? { ts: dayStartOf(d.ts), ops: 0, profit: 0 };
       e.ops += 1;
       e.profit += d.profit;
       m.set(k, e);
     }
-    return Array.from(m.entries()).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+    return Array.from(m.entries()).sort((a, b) => b[1].ts - a[1].ts);
   }, [deals]);
 
   // фильтрация: тип → канал → предмет → день
@@ -72,13 +80,13 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
 
   const itemNames = useMemo(() => Array.from(new Set(deals.map((d) => d.itemName))), [deals]);
   const days = useMemo(() => {
-    const set = new Set<string>();
+    const m = new Map<string, number>();
     for (const d of deals) {
       if (typeF !== 'all' && d.kind !== typeF) continue;
       if (itemF && d.itemName !== itemF) continue;
-      set.add(dayKeyOf(d.ts));
+      m.set(dayKeyOf(d.ts), dayStartOf(d.ts));
     }
-    return Array.from(set).sort().reverse();
+    return Array.from(m.entries()).sort((a, b) => b[1] - a[1]).map(([k]) => k);
   }, [deals, typeF, itemF]);
 
   const cumPoints = useMemo(() => {
@@ -102,6 +110,34 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
     className: 'flash-row',
   });
 
+  // экспорт журнала в CSV (сохранить как файл)
+  async function exportCsv(): Promise<void> {
+    try {
+      const path = await invoke<string | null>('config_save_dialog');
+      if (!path) return;
+      const head = ['Дата', 'Тип', 'Канал', 'Предмет', 'Кол-во', 'Цена/шт', 'Отдал/Себест.', 'Получил', 'Комиссия', 'Профит'];
+      const rows = filtered.map((d) => [
+        dt(d.ts),
+        d.kind === 'buy' ? t.journal.dealBuy : t.journal.dealSell,
+        d.kind === 'buy' ? '—' : d.channel === 'direct' ? t.journal.cDirect : t.journal.cAuction,
+        d.itemName,
+        String(d.qty),
+        String(d.price),
+        String(d.paid),
+        String(d.got),
+        d.kind === 'buy' ? '0' : String(d.price * d.qty - d.got),
+        d.kind === 'buy' ? '0' : String(d.profit),
+      ]);
+      const csv =
+        '\uFEFF' +
+        [head, ...rows].map((r) => r.map((v) => `"${v.replace(/"/g, '""')}"`).join(';')).join('\r\n');
+      await invoke('config_save_file', { path, content: csv });
+      toast(t.journal.exported(filtered.length));
+    } catch (e) {
+      toast(t.journal.exportFail(String(e)));
+    }
+  }
+
   return (
     <div className="page">
       {/* 1. шапка журнала — только когда есть операции */}
@@ -111,9 +147,14 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
             <div className="card-title">
               {t.journal.title} <span className="muted">· {deals.length}</span>
             </div>
-            <button className="btn btn-danger-ghost" onClick={() => setClearOpen(true)}>
-              <Icon name="trash" size={15} /> {t.journal.clear}
-            </button>
+            <div className="btn-row" style={{ gap: 8 }}>
+              <button className="btn" onClick={() => void exportCsv()}>
+                <Icon name="save" size={15} /> {t.journal.export}
+              </button>
+              <button className="btn btn-danger-ghost" onClick={() => setClearOpen(true)}>
+                <Icon name="trash" size={15} /> {t.journal.clear}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -288,9 +329,15 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                       </td>
                       <td>
                         <button
-                          className="icon-btn"
+                          className="icon-btn danger"
                           title={t.journal.delete}
-                          onClick={() => dispatch({ type: 'removeDeal', id: d.id })}
+                          onClick={() => {
+                            dispatch({ type: 'removeDeal', id: d.id });
+                            toast(t.journal.deleted, 4200, {
+                              label: t.journal.undo,
+                              run: () => dispatch({ type: 'addDeal', deal: d }),
+                            });
+                          }}
                         >
                           <Icon name="trash" size={15} />
                         </button>

@@ -2,9 +2,6 @@
 .settings-grid .wide { grid-column: 1 / -1; }
 /* отступы между блоками настроек — как на всех вкладках: gap сетки, без карточных margin */
 .settings-grid .card { margin-bottom: 0; }
-.trade-card .fld { margin-bottom: 12px; }
-.trade-card .fld:last-child { margin-bottom: 0; }
-.trade-card .fld .in { width: 100%; }
 .swatches { display: flex; gap: 10px; }
 .swatch {
   position: relative;

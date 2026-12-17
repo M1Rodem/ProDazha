@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, type ReactNode, type ReactElement } from 'react';
+import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { appVersion } from '@/shared/lib/version';
 import { invoke } from '@tauri-apps/api/core';
 import { StateProvider, useApp } from '@/entities/app-state';
@@ -10,6 +11,7 @@ import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import Toasts from '@/shared/ui/Toasts';
+import PromptModal from '@/shared/ui/PromptModal';
 import LangSwitch from '@/shared/ui/LangSwitch';
 import OnboardingModal from '@/features/onboarding/ui/OnboardingModal';
 import { hasSeenOnboarding, markOnboardingSeen } from '@/features/onboarding/lib/flag';
@@ -40,14 +42,16 @@ function Shell(): ReactElement {
   const [active, setActive] = useState('dash');
   // цель на день — блок справа в шапке (только на Дашборде)
   const [editGoal, setEditGoal] = useState(false);
-  const goalModal = useModalLifecycle(editGoal);
+  const goalModal = useModalLifecycle(editGoal, () => setEditGoal(false));
   const [goalInput, setGoalInput] = useState('');
   const dayStart = new Date();
   dayStart.setHours(0, 0, 0, 0);
+  const dayKey = dayStart.toDateString();
   const todayProfit = useMemo(
     () =>
       deals.filter((d) => d.kind !== 'buy' && d.ts >= dayStart.getTime()).reduce((s, d) => s + d.profit, 0),
-    [deals],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [deals, dayKey],
   );
   const todayCount = useCountUp(todayProfit);
   const goalPct = goal > 0 ? Math.max(0, Math.min(100, Math.round((todayProfit / goal) * 100))) : 0;
@@ -89,6 +93,29 @@ function Shell(): ReactElement {
     window.addEventListener('buy-pending', onPending);
     return () => window.removeEventListener('buy-pending', onPending);
   }, []);
+
+  // калькулятор — отдельное окно (второй вызов = фокус существующего)
+  async function openCalculator(): Promise<void> {
+    const existing = await WebviewWindow.getByLabel('calculator');
+    if (existing) {
+      await existing.setFocus();
+      return;
+    }
+    try {
+      new WebviewWindow('calculator', {
+        url: 'calculator.html',
+        title: 'Калькулятор — ProDazha',
+        width: 380,
+        height: 620,
+        minWidth: 300,
+        minHeight: 480,
+        resizable: true,
+        center: true,
+      });
+    } catch {
+      toast('Не удалось открыть калькулятор');
+    }
+  }
   const [onboarding, setOnboarding] = useState(() => {
     // только при самом первом запуске: нет сохранённых данных и обучение не показывали.
     // Сброс данных флаг не снимает — повторное обучение только через кнопку в сайдбаре.
@@ -108,7 +135,19 @@ function Shell(): ReactElement {
 
   const TABS: Tab[] = [
     { id: 'dash', title: t.nav.dashboard, sub: t.nav.dashboardSub, icon: 'dash', node: (go) => <DashboardPage go={go} /> },
-    { id: 'buy', title: t.nav.buy, sub: t.nav.buySub, icon: 'cart', node: (go) => <BuyPage go={go} /> },
+    {
+      id: 'buy',
+      title: t.nav.buy,
+      sub: t.nav.buySub,
+      icon: 'cart',
+      node: (go) => (
+        <BuyPage
+          go={go}
+          focusItem={focus.buyItem}
+          onFocused={() => setFocus((f) => ({ ...f, buyItem: undefined }))}
+        />
+      ),
+    },
     {
       id: 'stock',
       title: t.nav.stock,
@@ -219,7 +258,7 @@ function Shell(): ReactElement {
           ))}
         </nav>
         <button
-          className="btn btn-accent sidebar-tut"
+          className="sidebar-tut"
           title={t.onboarding.reopen}
           onClick={() => window.dispatchEvent(new Event('open-onboarding'))}
         >
@@ -236,6 +275,7 @@ function Shell(): ReactElement {
             <h1>{tab.title}</h1>
             <div className="topbar-sub">{tab.sub}</div>
           </div>
+          <div className="topbar-right">
           {active === 'dash' && (
             <div className={`topbar-goal ${goalDone ? 'done' : ''}`}>
               <div className="topbar-goal-top">
@@ -268,6 +308,14 @@ function Shell(): ReactElement {
               </div>
             </div>
           )}
+          <button
+            className="icon-btn topbar-calc"
+            title={t.common.calculator}
+            onClick={() => void openCalculator()}
+          >
+            <Icon name="calc" size={16} />
+          </button>
+          </div>
         </header>
         <div className="content" key={tab.id}>
           {tab.node(go)}
@@ -281,41 +329,17 @@ function Shell(): ReactElement {
         }}
       />
       {goalModal.visible && (
-        <div
-          className={`modal-overlay ${goalModal.closing ? 'closing' : ''}`}
-          onClick={() => setEditGoal(false)}
-        >
-          <div
-            className={`modal ${goalModal.closing ? 'closing' : ''}`}
-            style={{ width: 'min(480px, calc(100vw - 48px))' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="card-title">{t.dashboard.editGoal}</div>
-            <label className="fld">
-              <span>{t.settings.targetDaily}</span>
-              <input
-                className="in mono"
-                type="number"
-                min={0}
-                autoFocus
-                value={goalInput}
-                onChange={(e) => setGoalInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') saveGoal();
-                  if (e.key === 'Escape') setEditGoal(false);
-                }}
-              />
-            </label>
-            <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
-              <button className="btn" onClick={() => setEditGoal(false)}>
-                {t.common.cancel}
-              </button>
-              <button className="btn btn-accent" onClick={saveGoal}>
-                {t.common.save}
-              </button>
-            </div>
-          </div>
-        </div>
+        <PromptModal
+          open
+          title={t.dashboard.editGoal}
+          label={t.settings.targetDaily}
+          value={goalInput}
+          onChange={setGoalInput}
+          onOk={saveGoal}
+          onCancel={() => setEditGoal(false)}
+          okLabel={t.common.save}
+          cancelLabel={t.common.cancel}
+        />
       )}
       <Toasts />
     </div>

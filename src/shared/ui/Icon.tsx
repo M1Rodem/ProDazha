@@ -29,7 +29,7 @@ import {
   LuPencil,
 } from 'react-icons/lu';
 
-const ICONS: Record<string, IconType> = {
+const ICONS = {
   dash: LuLayoutDashboard,
   cart: LuShoppingCart,
   warehouse: LuWarehouse,
@@ -56,7 +56,7 @@ const ICONS: Record<string, IconType> = {
   folder: LuFolder,
   open: LuFolderOpen,
   edit: LuPencil,
-};
+} as const satisfies Record<string, IconType>;
 
 export type IconName = keyof typeof ICONS;
 

@@ -11,6 +11,7 @@ import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import ClickNum from '@/shared/ui/ClickNum';
 import ItemInfoModal from '@/features/items-manager/ui/ItemInfoModal';
+import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 import { BUY_ROWS_KEY } from '@/shared/lib/storage-keys';
 import type { NavFocus } from '@/shared/lib/nav';
 
@@ -39,7 +40,7 @@ function loadRows(): Record<string, RowState> {
   }
 }
 
-export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): void }): ReactElement {
+export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, focus?: NavFocus): void; focusItem?: string; onFocused?(): void }): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items, deals, settings } = state;
@@ -48,6 +49,24 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
   // модалка предмета: кривые, средние, статистика
   const [infoId, setInfoId] = useState<string | null>(null);
   const infoItem = infoId ? items.find((i) => i.id === infoId) ?? null : null;
+
+  // подсветка ряда закупки при переходе из модалки предмета
+  useFocusScroll({
+    focusKey: focusItem,
+    onFocused,
+    css: (id) => `.buy-tbl tbody tr[data-item-id="${CSS.escape(id)}"]`,
+    className: 'flash-row',
+    keep: false,
+  });
+
+  // подсветка ряда закупки при переходе из модалки предмета
+  useFocusScroll({
+    focusKey: focusItem,
+    onFocused,
+    css: (id) => `.buy-tbl tbody tr[data-item-id="${CSS.escape(id)}"]`,
+    className: 'flash-row',
+    keep: false,
+  });
 
   // правки по каждой позиции: цена/кол-во — сохраняются между сессиями (debounce 300мс)
   const [rows, setRows] = useState<Record<string, RowState>>(loadRows);
@@ -76,7 +95,7 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
     .map((it) => {
       const r = rowFor(it.id, it.buy);
       const sum = r.qty * r.price;
-      const unitProfit = it.sell * (1 - comm) - r.price;
+      const unitProfit = it.sell > 0 ? it.sell * (1 - comm) - r.price : null;
       // маржа за шт: чистыми с продажи минус закупка; прочерк, если нет цены продажи или закупки
       const margin =
         it.sell > 0 && r.price > 0 ? it.sell * (1 - comm) - r.price : null;
@@ -142,7 +161,7 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
             </thead>
             <tbody>
               {rowsData.map(({ it, r, sum, unitProfit, margin }) => (
-                <tr key={it.id}>
+                <tr key={it.id} data-item-id={it.id}>
                   <td>
                     <div className="item-cell">
                       <ItemImg
@@ -161,7 +180,7 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
                           {it.name}
                         </div>
                         <div className="hint mono">
-                          {t.buy.hint(money(it.sell), '·', `${unitProfit >= 0 ? '+' : ''}${money(unitProfit)}`)}
+                          {t.buy.hint(money(it.sell), '·', unitProfit === null ? '—' : `${unitProfit >= 0 ? '+' : ''}${money(unitProfit)}`)}
                         </div>
                       </div>
                     </div>
@@ -246,7 +265,11 @@ export default function BuyPage({ go }: { go(tab: string, focus?: NavFocus): voi
           deals={deals}
           open
           onClose={() => setInfoId(null)}
-          onBuy={() => setInfoId(null)}
+          onBuy={() => {
+            const id = infoItem.id;
+            setInfoId(null);
+            go('buy', { buyItem: id });
+          }}
           onSell={() => {
             const id = infoItem.id;
             setInfoId(null);
