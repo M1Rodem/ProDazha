@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
+import { Icon } from '@/shared/ui/Icon';
 import { CALC_HISTORY_KEY, STATE_KEY } from '@/shared/lib/storage-keys';
 import './calc.css';
 
@@ -15,6 +16,8 @@ interface HistoryPoint {
   qty: number;
   net: number;
 }
+
+const KEYS = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '±', '0', '.', '=', '%', '√', 'C', '⌫'];
 
 /** Применить тему из состояния основного окна (localStorage общий) */
 function applyTheme(): void {
@@ -61,16 +64,34 @@ function loadSales(): HistoryPoint[] {
   }
 }
 
-const KEYS = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+'];
+/** Безопасно вычислить выражение с × ÷ − + % √ */
+function evalExpr(expr: string): number | null {
+  try {
+    const js = expr
+      .replace(/×/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/−/g, '-')
+      .replace(/√(\d+(?:\.\d+)?)/g, 'Math.sqrt($1)')
+      .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+    // eslint-disable-next-line no-new-func
+    const val = Function(`"use strict"; return (${js})`)() as number;
+    if (!Number.isFinite(val)) return null;
+    return Math.round(val * 100) / 100;
+  } catch {
+    return null;
+  }
+}
 
-/** Отдельное окно: калькулятор + история вычислений и последних продаж */
+const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+
+/** Отдельное окно: калькулятор (клавиатура + функции) + история (боковая панель) + продажи */
 export default function CalcApp(): ReactElement {
   const [expr, setExpr] = useState('');
   const [history, setHistory] = useState<CalcEntry[]>(loadHistory);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [tab, setTab] = useState<'calc' | 'sales'>('calc');
   const [sales, setSales] = useState<HistoryPoint[]>(loadSales);
 
-  // живая синхронизация темы и сделок с основным окном (storage event)
   useEffect(() => {
     applyTheme();
     const onStorage = (e: StorageEvent): void => {
@@ -83,20 +104,34 @@ export default function CalcApp(): ReactElement {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
+  // клавиатура: цифры, операторы, Enter = «=», Backspace, Escape — очистка
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (tab !== 'calc') return;
+      if (e.key >= '0' && e.key <= '9') press(e.key);
+      else if (e.key === '.' || e.key === ',') press('.');
+      else if (e.key === '+') press('+');
+      else if (e.key === '-') press('−');
+      else if (e.key === '*') press('×');
+      else if (e.key === '/') press('÷');
+      else if (e.key === 'Enter') press('=');
+      else if (e.key === 'Backspace') press('⌫');
+      else if (e.key === 'Delete' || e.key === 'Escape') press('C');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expr, history, tab]);
+
   function press(k: string): void {
     if (k === '=') {
-      try {
-        // eslint-disable-next-line no-new-func
-        const result = String(Math.round((Function(`"use strict"; return (${expr.replace(/×/g, '*').replace(/÷/g, '/')})`)() as number) * 100) / 100);
-        if (!Number.isFinite(Number(result))) return;
-        const entry: CalcEntry = { ts: Date.now(), expr, result };
-        const list = [entry, ...history].slice(0, 40);
-        setHistory(list);
-        saveHistory(list);
-        setExpr(result);
-      } catch {
-        // некорректное выражение — игнорируем
-      }
+      const result = evalExpr(expr);
+      if (result === null) return;
+      const entry: CalcEntry = { ts: Date.now(), expr, result: nf.format(result) };
+      const list = [entry, ...history].slice(0, 40);
+      setHistory(list);
+      saveHistory(list);
+      setExpr(nf.format(result));
       return;
     }
     if (k === 'C') {
@@ -105,6 +140,23 @@ export default function CalcApp(): ReactElement {
     }
     if (k === '⌫') {
       setExpr((s) => s.slice(0, -1));
+      return;
+    }
+    if (k === '±') {
+      setExpr((s) => (s.startsWith('−') ? s.slice(1) : '−' + s));
+      return;
+    }
+    if (k === '%') {
+      setExpr((s) => s + '%');
+      return;
+    }
+    if (k === '√') {
+      try {
+        const v = Function(`"use strict"; return (${expr.replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/')})`)() as number;
+        setExpr(String(Math.round(Math.sqrt(Math.max(0, v)) * 100) / 100));
+      } catch {
+        // некорректное выражение — игнорируем
+      }
       return;
     }
     setExpr((s) => s + k);
@@ -116,70 +168,79 @@ export default function CalcApp(): ReactElement {
   }
 
   return (
-    <div className="calc-win">
-      <div className="calc-tabs">
-        <button className={`calc-tab ${tab === 'calc' ? 'active' : ''}`} onClick={() => setTab('calc')}>
-          Калькулятор
-        </button>
-        <button className={`calc-tab ${tab === 'sales' ? 'active' : ''}`} onClick={() => setTab('sales')}>
-          Продажи
-        </button>
-      </div>
-
-      {tab === 'calc' && (
-        <>
-          <div className="calc-display mono">{expr || '0'}</div>
-          <div className="calc-pad">
-            {KEYS.map((k) => (
-              <button
-                key={k}
-                className={`calc-key ${'÷×−+'.includes(k) ? 'op' : ''} ${k === '=' ? 'eq' : ''}`}
-                onClick={() => press(k)}
-              >
-                {k}
-              </button>
-            ))}
-            <button className="calc-key fn" onClick={() => press('C')}>
-              C
+    <div className={`calc-win ${historyOpen ? 'with-history' : ''}`}>
+      <div className="calc-main">
+        <div className="calc-top">
+          <div className="calc-tabs">
+            <button className={`calc-tab ${tab === 'calc' ? 'active' : ''}`} onClick={() => setTab('calc')}>
+              Калькулятор
             </button>
-            <button className="calc-key fn" onClick={() => press('⌫')}>
-              ⌫
+            <button className={`calc-tab ${tab === 'sales' ? 'active' : ''}`} onClick={() => setTab('sales')}>
+              Продажи
             </button>
           </div>
-          <div className="calc-history">
-            <div className="calc-history-head">
-              <span>История вычислений</span>
-              {history.length > 0 && (
-                <button className="calc-clear" onClick={clearHistory}>
-                  Очистить
+          <button
+            className={`icon-btn calc-history-btn ${historyOpen ? 'active' : ''}`}
+            title="История вычислений"
+            onClick={() => setHistoryOpen((v) => !v)}
+          >
+            <Icon name="book" size={15} />
+          </button>
+        </div>
+
+        {tab === 'calc' && (
+          <>
+            <div className="calc-display mono">{expr || '0'}</div>
+            <div className="calc-pad">
+              {KEYS.map((k) => (
+                <button
+                  key={k}
+                  className={`calc-key ${'÷×−+='.includes(k) ? 'op' : ''} ${k === '=' ? 'eq' : ''} ${'±%√C⌫'.includes(k) ? 'fn' : ''}`}
+                  onClick={() => press(k)}
+                >
+                  {k}
                 </button>
-              )}
+              ))}
             </div>
-            {history.length === 0 && <div className="calc-history-empty">Пусто — считай, истории нужны деньги</div>}
-            {history.map((h) => (
-              <div
-                key={h.ts}
-                className="calc-history-row"
-                title="Клик — скопировать результат"
-                onClick={() => void writeText(h.result)}
-              >
-                <span className="mono">{h.expr}</span>
-                <b className="mono">= {h.result}</b>
+          </>
+        )}
+
+        {tab === 'sales' && (
+          <div className="calc-sales">
+            {sales.length === 0 && <div className="calc-history-empty">Продаж пока нет</div>}
+            {sales.map((s) => (
+              <div key={s.ts} className="calc-sale-row">
+                <span className="calc-sale-name">{s.name}</span>
+                <span className="calc-sale-sum mono">
+                  {s.qty} шт · {new Intl.NumberFormat('ru-RU').format(Math.round(s.net))} ₽
+                </span>
               </div>
             ))}
           </div>
-        </>
-      )}
+        )}
+      </div>
 
-      {tab === 'sales' && (
-        <div className="calc-sales">
-          {sales.length === 0 && <div className="calc-history-empty">Продаж пока нет</div>}
-          {sales.map((s) => (
-            <div key={s.ts} className="calc-sale-row">
-              <span className="calc-sale-name">{s.name}</span>
-              <span className="calc-sale-sum mono">
-                {s.qty} шт · {new Intl.NumberFormat('ru-RU').format(Math.round(s.net))} ₽
-              </span>
+      {/* боковая панель истории */}
+      {historyOpen && (
+        <div className="calc-side">
+          <div className="calc-side-head">
+            <span>История</span>
+            {history.length > 0 && (
+              <button className="calc-clear" onClick={clearHistory}>
+                Очистить
+              </button>
+            )}
+          </div>
+          {history.length === 0 && <div className="calc-history-empty">Пусто — считай, истории нужны деньги</div>}
+          {history.map((h) => (
+            <div
+              key={h.ts}
+              className="calc-history-row"
+              title="Клик — скопировать результат"
+              onClick={() => void writeText(h.result)}
+            >
+              <span className="mono">{h.expr}</span>
+              <b className="mono">= {h.result}</b>
             </div>
           ))}
         </div>

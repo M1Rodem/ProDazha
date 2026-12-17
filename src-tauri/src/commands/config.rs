@@ -33,6 +33,22 @@ pub async fn config_save_dialog() -> Result<Option<String>, String> {
     .map_err(|e| e.to_string())?
 }
 
+/// Диалог экспорта журнала (CSV): возвращает выбранный путь или null (отмена)
+#[tauri::command]
+pub async fn export_csv_dialog() -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let stamp = chrono::Local::now().format("%Y%m%d-%H%M");
+        let file = rfd::FileDialog::new()
+            .set_title("Экспорт журнала ProDazha")
+            .add_filter("Таблица (CSV)", &["csv"])
+            .set_file_name(format!("prodazha-journal-{stamp}.csv"))
+            .save_file();
+        Ok(file.map(|p| p.to_string_lossy().to_string()))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// Записать JSON конфига в выбранный файл
 #[tauri::command]
 pub async fn config_save_file(path: String, content: String) -> Result<(), String> {

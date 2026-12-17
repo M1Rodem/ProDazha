@@ -96,14 +96,15 @@ function reducer(state: AppState, action: Action): AppState {
     }
     case 'sell': {
       const item = state.items.find((i) => i.id === action.itemId);
-      if (!item || action.qty <= 0 || action.price < 0) return state;
+      if (!item || action.qty <= 0 || action.received < 0) return state;
       const qty = Math.min(action.qty, item.stock);
       if (qty <= 0) return state;
       // себестоимость — от прайса закупки (предсказуемо, без «смешанных» средних)
       // аукцион: комиссия из настроек; прямая: без комиссии
+      // received — ЧИСТЫМИ (на руки); price сохраняется как цена покупателя за шт (до комиссии)
       const comm = action.channel === 'auction' ? state.settings.commission : 0;
-      const gross = action.price * qty;
-      const got = gross * (1 - comm);
+      const got = action.received;
+      const gross = comm < 1 ? got / (1 - comm) : got;
       const paid = item.buy * qty;
       const deal = {
         id: uid(),
@@ -113,7 +114,7 @@ function reducer(state: AppState, action: Action): AppState {
         itemId: item.id,
         itemName: item.name,
         qty,
-        price: action.price,
+        price: qty > 0 ? gross / qty : 0,
         paid,
         got,
         profit: got - paid,

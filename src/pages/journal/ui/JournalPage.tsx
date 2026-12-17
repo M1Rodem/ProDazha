@@ -10,6 +10,7 @@ import LineChart from '@/shared/ui/charts/LineChart';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import Select from '@/shared/ui/Select';
 import StatCard from '@/shared/ui/StatCard';
+import PeriodFilter, { periodStart, type Period } from '@/shared/ui/PeriodFilter';
 import { Icon } from '@/shared/ui/Icon';
 
 /** ключ дня для группировки/фильтра: дд.мм.гггг */
@@ -37,6 +38,8 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const { deals, settings } = state;
   const cur = settings.currency;
   const [clearOpen, setClearOpen] = useState(false);
+  // период кривой профита
+  const [period, setPeriod] = useState<Period>('all');
   // фильтры журнала
   const [typeF, setTypeF] = useState<'all' | 'buy' | 'sell'>('all');
   const [channelF, setChannelF] = useState<'all' | 'auction' | 'direct'>('all');
@@ -90,17 +93,26 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   }, [deals, typeF, itemF]);
 
   const cumPoints = useMemo(() => {
-    const older = [...deals].reverse().filter((d) => d.kind !== 'buy');
+    const startTs = periodStart(period);
     let acc = 0;
-    return older.map((d) => {
+    const older = [...deals].reverse().filter((d) => d.kind !== 'buy');
+    // база: профит до начала периода
+    for (const d of older) if (startTs === null || d.ts < startTs) acc += d.profit;
+    const pts: Array<{ value: number; label: string; sub?: string; ts?: number }> = [
+      { value: acc, label: t.dashboard.pointStart, ts: startTs ?? 0 },
+    ];
+    for (const d of older) {
+      if (startTs !== null && d.ts < startTs) continue;
       acc += d.profit;
-      return {
+      pts.push({
         value: acc,
         label: t.journal.dealSell,
         sub: t.dashboard.pointSub(d.itemName, d.qty, dt(d.ts)),
-      };
-    });
-  }, [deals, t]);
+        ts: d.ts,
+      });
+    }
+    return pts;
+  }, [deals, t, period]);
 
   // переход с другой вкладки: скролл к строке операции и подсветка
   useFocusScroll({
@@ -113,7 +125,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   // экспорт журнала в CSV (сохранить как файл)
   async function exportCsv(): Promise<void> {
     try {
-      const path = await invoke<string | null>('config_save_dialog');
+      const path = await invoke<string | null>('export_csv_dialog');
       if (!path) return;
       const head = ['Дата', 'Тип', 'Канал', 'Предмет', 'Кол-во', 'Цена/шт', 'Отдал/Себест.', 'Получил', 'Комиссия', 'Профит'];
       const rows = filtered.map((d) => [
@@ -193,6 +205,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
           {/* 3. кривая профита */}
           <div className="card">
             <div className="card-title">{t.journal.curveTitle}</div>
+            <PeriodFilter value={period} onChange={setPeriod} />
             <LineChart points={cumPoints} currency={cur} height={260} valueLabel={t.journal.thProfit} />
           </div>
 
@@ -343,8 +356,8 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                         </button>
                       </td>
                     </tr>
-                    );
-                  })}
+                  );
+                })}
                 </tbody>
               </table>
             </div>

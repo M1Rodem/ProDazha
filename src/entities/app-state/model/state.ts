@@ -15,7 +15,7 @@ export type Action =
   | { type: 'addItemWith'; item: Item }
   | { type: 'removeItem'; id: string }
   | { type: 'purchase'; itemId: string; qty: number; price: number }
-  | { type: 'sell'; itemId: string; qty: number; price: number; channel: DealChannel }
+  | { type: 'sell'; itemId: string; qty: number; received: number; channel: DealChannel }
   | { type: 'addDeal'; deal: Deal }
   | { type: 'removeDeal'; id: string }
   | { type: 'clearDeals' }

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import './stock.css';
 import { useApp } from '@/entities/app-state';
-import { stockEconomics } from '@/shared/lib/calc';
+import { avgBuyPrice, stockEconomics } from '@/shared/lib/calc';
 import { money, moneyCur } from '@/shared/lib/format';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
@@ -39,17 +39,18 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
       .filter((it) => !nameF || it.name.toLowerCase().includes(nameF.trim().toLowerCase()))
       .map((it) => {
         const stock = Math.max(0, it.stock);
-        const invested = it.buy * stock;
+        const avg = avgBuyPrice(deals, it.id) ?? it.buy;
+        const invested = avg * stock;
         const netAll = it.sell * (1 - comm) * stock;
         const profit = netAll - invested;
         const margin = invested > 0 ? profit / invested : 0;
-        return { it, stock, invested, netAll, profit, margin };
+        return { it, avg, stock, invested, netAll, profit, margin };
       })
       .filter((r) => (onlyStocked ? r.stock > 0 : true));
     if (sortF === 'profit') return [...list].sort((a, b) => b.profit - a.profit);
     if (sortF === 'stock') return [...list].sort((a, b) => b.stock - a.stock);
     return list;
-  }, [items, onlyStocked, nameF, sortF, comm]);
+  }, [items, onlyStocked, nameF, sortF, deals, comm]);
 
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
@@ -163,7 +164,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 {t.stock.pcs}
               </span>
               <span className="stock-slash">/</span>
-              <span className="stock-avg">{t.stock.buyLabel} <ClickNum raw={r.it.buy}>{money(r.it.buy)}</ClickNum></span>
+              <span className="stock-avg">{t.stock.avgPrice} <ClickNum raw={r.avg}>{money(r.avg)}</ClickNum></span>
             </div>
 
             <div className="pos-inputs">
@@ -175,22 +176,6 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                   value={r.it.sell === 0 ? '' : r.it.sell}
                   onChange={(e) =>
                     dispatch({ type: 'updateItem', id: r.it.id, patch: { sell: Math.max(0, Number(e.target.value) || 0) } })
-                  }
-                />
-              </label>
-              <label className="pos-fld">
-                <span>{t.stock.lotUnits}</span>
-                <input
-                  className="in mono"
-                  type="number"
-                  min={1}
-                  value={r.it.lotSize}
-                  onChange={(e) =>
-                    dispatch({
-                      type: 'updateItem',
-                      id: r.it.id,
-                      patch: { lotSize: Math.max(1, Math.floor(Number(e.target.value) || 1)) },
-                    })
                   }
                 />
               </label>

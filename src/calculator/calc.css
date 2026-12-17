@@ -1,13 +1,30 @@
-/* окно калькулятора */
+/* окно калькулятора: основная колонка + боковая история */
 .calc-win {
   min-height: 100vh;
   background: var(--bg);
   padding: 14px;
-  display: flex; flex-direction: column; gap: 12px;
+  display: flex; gap: 12px;
   font-size: 13px;
 }
+.calc-main {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.calc-side {
+  width: 200px; flex-shrink: 0;
+  background: var(--panel); border: 1px solid var(--border-soft); border-radius: 12px;
+  padding: 10px;
+  display: flex; flex-direction: column; gap: 6px;
+  animation: sideIn 0.25s ease;
+}
+@keyframes sideIn { from { opacity: 0; transform: translateX(14px); } }
+.calc-side-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+}
+.calc-side .calc-history-row { cursor: copy; }
 
-.calc-tabs { display: flex; gap: 8px; }
+.calc-tabs { display: flex; gap: 8px; flex: 1; }
 .calc-tab {
   flex: 1; padding: 7px 0;
   background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
@@ -15,6 +32,8 @@
   transition: background 0.15s, color 0.15s;
 }
 .calc-tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.calc-history-btn { flex-shrink: 0; width: 32px; height: 32px; }
+.calc-history-btn.active { color: var(--accent); border-color: var(--accent); }
 
 .calc-display {
   background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
@@ -31,10 +50,10 @@
 }
 .calc-key:hover { background: var(--panel); border-color: var(--border); }
 .calc-key:active { transform: scale(0.94); }
-.calc-key.op { color: var(--accent); border-color: var(--border); }
+.calc-key.op { color: var(--accent); }
 .calc-key.eq { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .calc-key.eq:hover { filter: brightness(1.1); }
-.calc-key.fn { color: var(--bad); }
+.calc-key.fn { color: var(--bad); font-size: 14px; }
 
 .calc-history { display: flex; flex-direction: column; gap: 4px; }
 .calc-history-head {

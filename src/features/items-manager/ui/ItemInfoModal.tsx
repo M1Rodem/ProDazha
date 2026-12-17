@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import type { Item } from '@/entities/item/model/types';
 import type { Deal } from '@/entities/deal/model/types';
 import { useApp } from '@/entities/app-state';
@@ -6,6 +6,7 @@ import { useI18n } from '@/shared/i18n';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { avgBuyPrice, itemCostBasis } from '@/shared/lib/calc';
 import { moneyCur } from '@/shared/lib/format';
+import PeriodFilter, { periodStart, type Period } from '@/shared/ui/PeriodFilter';
 import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import LineChart from '@/shared/ui/charts/LineChart';
@@ -28,6 +29,8 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
   const { state } = useApp();
   const cur = state.settings.currency;
   const { visible, closing } = useModalLifecycle(open, onClose);
+  // период кривых
+  const [period, setPeriod] = useState<Period>('all');
 
   const fmtDate = (ts: number): string => {
     const d0 = new Date(ts);
@@ -41,24 +44,28 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
   const avgBuy = avgBuyPrice(deals, item.id);
   const costUnit = itemCostBasis(item, deals);
 
+  const startTs = periodStart(period);
+  const buysF = useMemo(() => buys.filter((d) => startTs === null || d.ts >= startTs), [buys, startTs]);
+  const sellsF = useMemo(() => sells.filter((d) => startTs === null || d.ts >= startTs), [sells, startTs]);
+
   const buyPoints = useMemo(
     () =>
-      buys.map((d) => ({
+      buysF.map((d) => ({
         value: d.price,
         label: t.journal.dealBuy,
         sub: `${d.qty} ${t.dashboard.pcs} · ${fmtDate(d.ts)}`,
       })),
-    [buys, t],
+    [buysF, t],
   );
 
   const sellPoints = useMemo(
     () =>
-      sells.map((d) => ({
+      sellsF.map((d) => ({
         value: d.qty > 0 ? d.got / d.qty : 0,
         label: t.journal.dealSell,
         sub: `${d.qty} ${t.dashboard.pcs} · ${fmtDate(d.ts)}`,
       })),
-    [sells, t],
+    [sellsF, t],
   );
 
   const boughtQty = buys.reduce((s, d) => s + d.qty, 0);
@@ -92,13 +99,15 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
           </button>
         </div>
 
+        <PeriodFilter value={period} onChange={setPeriod} />
+
         <div className="ii-charts">
           <div className="ii-chart">
             <div className="ii-chart-title">
               <Icon name="cart" size={12} /> {t.itemInfo.buyCurve}
             </div>
             {buyPoints.length >= 2 ? (
-              <LineChart points={buyPoints} currency={cur} height={130} valueLabel={t.buy.thPrice} />
+              <LineChart points={buyPoints} currency={cur} height={150} valueLabel={t.buy.thPrice} />
             ) : (
               <div className="spark-empty ii-empty">{t.itemInfo.notBought}</div>
             )}
@@ -108,7 +117,7 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
               <Icon name="trend" size={12} /> {t.itemInfo.sellCurve}
             </div>
             {sellPoints.length >= 2 ? (
-              <LineChart points={sellPoints} currency={cur} height={130} valueLabel={t.sell.thPrice} />
+              <LineChart points={sellPoints} currency={cur} height={150} valueLabel={t.sell.thPrice} />
             ) : (
               <div className="spark-empty ii-empty">{t.itemInfo.notSold}</div>
             )}

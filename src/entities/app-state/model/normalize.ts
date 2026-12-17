@@ -1,6 +1,10 @@
 import { makeItem } from '@/entities/item/model/makeItem';
-import type { Item, TrackedItem } from '@/entities/item/model/types';import type { Deal } from '@/entities/deal/model/types';
+import type { Item, TrackedItem } from '@/entities/item/model/types';
+import type { Deal, DealChannel } from '@/entities/deal/model/types';
 import { DEFAULT_SETTINGS, type AppState } from './state';
+
+/** Канал сделки по умолчанию для старых записей — аукцион (с комиссией) */
+export const dealChannel = (d: { channel?: DealChannel }): DealChannel => d.channel ?? 'auction';
 
 /** Старые отслеживаемые предметы вливаются в позиции (по auctionId, без дублей) */
 export function mergeTracked(items: Item[], tracked: TrackedItem[]): void {
@@ -42,7 +46,7 @@ export function migrateOld(raw: string): AppState | null {
       deals: (Array.isArray(p.deals) ? p.deals : []).map((d) => ({
         ...d,
         kind: d.kind ?? 'sell',
-        channel: d.channel ?? 'auction',
+        channel: dealChannel(d),
       })),
       settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) },
     };
@@ -60,7 +64,7 @@ export function normalizeState(p: Partial<AppState> & { tracked?: TrackedItem[] 
   mergeTracked(items, Array.isArray(p.tracked) ? p.tracked : []);
   return {
     items,
-    deals: p.deals.map((d) => ({ ...d, kind: d.kind ?? 'sell', channel: d.channel ?? 'auction' })),
+    deals: p.deals.map((d) => ({ ...d, kind: d.kind ?? 'sell', channel: dealChannel(d) })),
     settings: { ...DEFAULT_SETTINGS, ...p.settings },
   };
 }

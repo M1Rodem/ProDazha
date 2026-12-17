@@ -54,7 +54,8 @@ pub fn run() {
             commands::config::config_open_folder,
             commands::config::config_save_dialog,
             commands::config::config_save_file,
-            commands::config::config_load_dialog
+            commands::config::config_load_dialog,
+            commands::config::export_csv_dialog
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

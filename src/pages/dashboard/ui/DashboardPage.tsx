@@ -9,6 +9,7 @@ import { useCountUp } from '@/shared/lib/useCountUp';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import PromptModal from '@/shared/ui/PromptModal';
+import PeriodFilter, { periodStart, type Period } from '@/shared/ui/PeriodFilter';
 import LineChart from '@/shared/ui/charts/LineChart';
 import StatCard from '@/shared/ui/StatCard';
 import { Icon } from '@/shared/ui/Icon';
@@ -40,21 +41,31 @@ export default function DashboardPage({ go }: Props): ReactElement {
     setCapConfirm(true);
   }
 
+  // период кривой капитала
+  const [period, setPeriod] = useState<Period>('all');
+
   const capPoints = useMemo(() => {
+    const startTs = periodStart(period);
+    // база капитала на начало периода: всё, что было до него
     let cap = settings.startCapital;
+    const older = [...deals].reverse().filter((d) => startTs === null || d.ts < startTs);
+    for (const d of older) cap += d.kind === 'buy' ? -d.paid : d.got;
+    // точки внутри периода
+    const inPeriod = [...deals].reverse().filter((d) => startTs === null || d.ts >= startTs);
     const pts: Array<{
       value: number;
       label: string;
       sub?: string;
       delta?: string;
       deltaPositive?: boolean;
+      ts?: number;
     }> = [{ value: cap, label: t.dashboard.pointStart }];
-    const older = [...deals].reverse();
-    for (const d of older) {
+    for (const d of inPeriod) {
       if (d.kind === 'buy') {
         cap -= d.paid;
         pts.push({
           value: cap,
+          ts: d.ts,
           label: t.dashboard.pointBuy,
           sub: t.dashboard.pointSub(d.itemName, d.qty, dt(d.ts)),
           delta: t.dashboard.deltaSpent(money(d.paid)),
@@ -64,6 +75,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
         cap += d.got;
         pts.push({
           value: cap,
+          ts: d.ts,
           label: t.dashboard.pointSell,
           sub: t.dashboard.pointSub(d.itemName, d.qty, dt(d.ts)),
           delta: t.dashboard.deltaGot(money(d.got)),
@@ -72,7 +84,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
       }
     }
     return pts;
-  }, [deals, settings.startCapital, t]);
+  }, [deals, settings.startCapital, t, period]);
 
   const buys = deals.filter((d) => d.kind === 'buy').length;
   const sells = deals.filter((d) => d.kind === 'sell').length;
@@ -178,6 +190,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
 
       <div className="card">
         <div className="card-title">{t.dashboard.curveTitle}</div>
+        <PeriodFilter value={period} onChange={setPeriod} />
         <LineChart points={capPoints} currency={cur} height={280} baseline={{ value: settings.startCapital }} />
       </div>
 

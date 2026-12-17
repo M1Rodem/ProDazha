@@ -60,7 +60,7 @@ export function avgBuyPrice(
   return qty > 0 ? paid / qty : null;
 }
 
-/** Себестоимость единицы склада: средняя закупка из сделок, иначе цена из прайса */
+/** Себестоимость единицы склада: средняя закупка из сделок (взвешенная), иначе прайс */
 export function itemCostBasis(
   item: { id: string; buy: number },
   deals: { kind?: 'buy' | 'sell'; itemId?: string; paid: number; qty: number }[],
@@ -82,29 +82,6 @@ export function stockEconomics(
     netAll += netPerUnit(i.sell, comm) * stock;
   }
   return { invested, netAll, profit: netAll - invested };
-}
-
-export interface Totals {
-  units: number;
-  spent: number;
-  netAll: number;
-  profit: number;
-  margin: number;
-}
-
-/** Итоги по складу: сколько потратим при скупке и сколько получим чистыми при продаже всего */
-export function totals(gifts: { buy: number; sell: number; stock: number }[], comm: number): Totals {
-  let units = 0;
-  let spent = 0;
-  let netAll = 0;
-  for (const g of gifts) {
-    const stock = Math.max(0, g.stock);
-    units += stock;
-    spent += g.buy * stock;
-    netAll += netPerUnit(g.sell, comm) * stock;
-  }
-  const profit = netAll - spent;
-  return { units, spent, netAll, profit, margin: spent > 0 ? profit / spent : 0 };
 }
 
 export type MarginTone = 'bad' | 'warn' | 'ok' | 'gold';
