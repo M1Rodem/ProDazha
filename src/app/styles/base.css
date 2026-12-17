@@ -190,7 +190,8 @@
 
 .content { flex: 1; overflow-y: auto; padding: 22px 28px 40px; }
 
-.page { width: 100%; max-width: none; }
+.page { animation: pageIn 0.26s cubic-bezier(0.22, 1, 0.36, 1); width: 100%; max-width: none; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(7px); } }
 
 .muted { color: var(--muted); }
@@ -494,12 +495,6 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .page > .card:nth-child(6) { animation-delay: 0.2s; }
 .page > .card:nth-child(7) { animation-delay: 0.24s; }
 @keyframes cardIn { from { opacity: 0; transform: translateY(8px); } }
-
-/* смена вкладки: страница скользит в сторону движения по навигации */
-.content[data-dir='fwd'] .page { animation: pageFwd 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
-.content[data-dir='back'] .page { animation: pageBack 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes pageFwd { from { opacity: 0; transform: translateX(26px); } }
-@keyframes pageBack { from { opacity: 0; transform: translateX(-26px); } }
 
 /* тост-таймер */
 .toast { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; }
