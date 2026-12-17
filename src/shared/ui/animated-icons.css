@@ -95,6 +95,212 @@
   animation: aiDraw 0.5s ease-out 0.09s backwards;
 }
 
+/* ── dash: столбики волнуются снизу вверх ── */
+.ai-d-r1, .ai-d-r2, .ai-d-r3, .ai-d-r4 { transform-box: fill-box; transform-origin: bottom center; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='dash'] .ai-d-r1 { animation: aiBounceY 0.45s ease 0s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='dash'] .ai-d-r2 { animation: aiBounceY 0.45s ease 0.06s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='dash'] .ai-d-r3 { animation: aiBounceY 0.45s ease 0.12s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='dash'] .ai-d-r4 { animation: aiBounceY 0.45s ease 0.18s; }
+
+/* ── cart: корпус подъезжает, колёса крутятся ── */
+.ai-c-body { transform-box: fill-box; transform-origin: center; }
+.ai-c-w1, .ai-c-w2 { transform-box: fill-box; transform-origin: center; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='cart'] .ai-c-body {
+  animation: aiSlideInX 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='cart'] .ai-c-w1 {
+  animation: aiWheelSpin 0.55s ease-out;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='cart'] .ai-c-w2 {
+  animation: aiWheelSpin 0.55s ease-out 0.05s;
+}
+
+/* ── warehouse: здание осаживается, полки рисуются ── */
+.ai-w-body { transform-box: fill-box; transform-origin: bottom center; }
+.ai-w-shelf1, .ai-w-shelf2 { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ai-w-door { transition: none; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='warehouse'] .ai-w-body {
+  animation: aiSquash 0.5s ease;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='warehouse'] .ai-w-shelf1 {
+  animation: aiDraw 0.4s ease-out 0.1s backwards;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='warehouse'] .ai-w-shelf2 {
+  animation: aiDraw 0.4s ease-out 0.18s backwards;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='warehouse'] .ai-w-door {
+  animation: aiFadePulse 0.5s ease;
+}
+
+/* ── trend: линия рисуется вверх, наконечник впрыгивает ── */
+.ai-tr-line { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ai-tr-head { transform-box: fill-box; transform-origin: center; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='trend'] .ai-tr-line {
+  animation: aiDraw 0.5s ease-out;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='trend'] .ai-tr-head {
+  animation: aiPop 0.3s cubic-bezier(0.34, 1.4, 0.5, 1) 0.3s backwards;
+}
+
+/* ── ads: рупор даёт отдачу, ручка подпрыгивает ── */
+.ai-ads-horn { transform-box: fill-box; transform-origin: 85% 50%; }
+.ai-ads-hold { transform-box: fill-box; transform-origin: center; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='ads'] .ai-ads-horn {
+  animation: aiRecoil 0.5s ease-out;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='ads'] .ai-ads-hold {
+  animation: aiPop 0.3s cubic-bezier(0.34, 1.4, 0.5, 1) 0.12s backwards;
+}
+
+/* ── save: дискета проседает, шторка задвигается ── */
+.ai-sv-frame { transform-box: fill-box; transform-origin: bottom center; }
+.ai-sv-shutter { transform-box: fill-box; transform-origin: center; }
+.ai-sv-label { transform-box: fill-box; transform-origin: center; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='save'] .ai-sv-frame {
+  animation: aiSquash 0.45s ease;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='save'] .ai-sv-shutter {
+  animation: aiShutter 0.45s ease 0.08s;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='save'] .ai-sv-label {
+  animation: aiPop 0.3s cubic-bezier(0.34, 1.4, 0.5, 1) 0.15s backwards;
+}
+
+/* ── warn: треугольник мотает головой ── */
+.ai-warn-tri { transform-box: fill-box; transform-origin: bottom center; }
+.ai-warn-bang { transform-box: fill-box; transform-origin: top center; }
+.ai-warn-dot { transform-box: fill-box; transform-origin: center; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='warn'] .ai-warn-tri {
+  animation: aiWobble 0.5s ease;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='warn'] .ai-warn-bang {
+  animation: aiLineWave 0.45s ease 0.08s;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='warn'] .ai-warn-dot {
+  animation: aiDotPulse 0.5s ease 0.12s;
+}
+
+/* ── search: линза наезжает, ручка дорисовывается ── */
+.ai-s-ring { transform-box: fill-box; transform-origin: center; }
+.ai-s-handle { stroke-dasharray: 1; stroke-dashoffset: 0; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='search'] .ai-s-ring {
+  animation: aiZoomIn 0.4s ease-out;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='search'] .ai-s-handle {
+  animation: aiDraw 0.35s ease-out 0.15s backwards;
+}
+
+/* ── down: шеврон рисуется; при открытом меню разворачивается ── */
+.ai-dn-chev { stroke-dasharray: 1; stroke-dashoffset: 0; }
+:is(.btn, .icon-btn, .nav-item, .stat-label, .sel-box):hover [data-icon='down'] .ai-dn-chev {
+  animation: aiDraw 0.3s ease-out;
+}
+.sel-box.open [data-icon='down'] { transform: rotate(180deg); }
+
+/* ── calc: корпус осаживается, клавиши нажимаются каскадом ── */
+.ai-ca-frame { transform-box: fill-box; transform-origin: bottom center; }
+.ai-ca-screen { transform-box: fill-box; transform-origin: center; }
+.ai-ca-line { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ai-ca-d1, .ai-ca-d2, .ai-ca-d3, .ai-ca-d4, .ai-ca-d5, .ai-ca-d6, .ai-ca-d7 {
+  transform-box: fill-box; transform-origin: center;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='calc'] .ai-ca-frame {
+  animation: aiSquash 0.45s ease;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='calc'] .ai-ca-screen {
+  animation: aiPress 0.4s ease 0.05s;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='calc'] .ai-ca-line {
+  animation: aiDraw 0.35s ease-out 0.2s backwards;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='calc'] .ai-ca-d1 { animation: aiPress 0.3s ease 0.08s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='calc'] .ai-ca-d2 { animation: aiPress 0.3s ease 0.12s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='calc'] .ai-ca-d3 { animation: aiPress 0.3s ease 0.16s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='calc'] .ai-ca-d4 { animation: aiPress 0.3s ease 0.2s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='calc'] .ai-ca-d5 { animation: aiPress 0.3s ease 0.24s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='calc'] .ai-ca-d6 { animation: aiPress 0.3s ease 0.28s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='calc'] .ai-ca-d7 { animation: aiPress 0.3s ease 0.32s; }
+
+/* ── swap: штрихи рисуются, стрелки съезжаются навстречу ── */
+.ai-sw-shaft1, .ai-sw-shaft2 { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ai-sw-head1 { transform-box: fill-box; transform-origin: center; }
+.ai-sw-head2 { transform-box: fill-box; transform-origin: center; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='swap'] .ai-sw-shaft1 {
+  animation: aiDraw 0.35s ease-out;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='swap'] .ai-sw-head1 {
+  animation: aiSlideXl 0.4s cubic-bezier(0.3, 1.3, 0.5, 1) 0.1s backwards;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='swap'] .ai-sw-shaft2 {
+  animation: aiDraw 0.35s ease-out 0.12s backwards;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='swap'] .ai-sw-head2 {
+  animation: aiSlideXr 0.4s cubic-bezier(0.3, 1.3, 0.5, 1) 0.22s backwards;
+}
+
+/* ── image+: рамка рисуется, плюс и пейзаж собираются ── */
+.ai-im-frame, .ai-im-plus1, .ai-im-plus2, .ai-im-mnt {
+  stroke-dasharray: 1; stroke-dashoffset: 0;
+}
+.ai-im-sun { transform-box: fill-box; transform-origin: center; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='image'] .ai-im-frame {
+  animation: aiDraw 0.45s ease-out;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='image'] .ai-im-mnt {
+  animation: aiDraw 0.45s ease-out 0.12s backwards;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='image'] .ai-im-sun {
+  animation: aiPop 0.3s cubic-bezier(0.34, 1.4, 0.5, 1) 0.2s backwards;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='image'] .ai-im-plus1 {
+  animation: aiDraw 0.3s ease-out 0.3s backwards;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='image'] .ai-im-plus2 {
+  animation: aiDraw 0.3s ease-out 0.38s backwards;
+}
+
+/* ── imageOff: перечёркивание рисуется, картинка мигает ── */
+.ai-io-slash { stroke-dasharray: 1; stroke-dashoffset: 0; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='imageOff'] .ai-io-slash {
+  animation: aiDraw 0.35s ease-out;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='imageOff'] .ai-io-img {
+  animation: aiFadePulse 0.5s ease;
+}
+
+/* ── grip: точки дышат волной ── */
+.ai-gr-d1, .ai-gr-d2, .ai-gr-d3, .ai-gr-d4, .ai-gr-d5, .ai-gr-d6 {
+  transform-box: fill-box; transform-origin: center;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='grip'] .ai-gr-d1 { animation: aiBreathe 0.45s ease 0s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='grip'] .ai-gr-d2 { animation: aiBreathe 0.45s ease 0.05s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='grip'] .ai-gr-d3 { animation: aiBreathe 0.45s ease 0.1s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='grip'] .ai-gr-d4 { animation: aiBreathe 0.45s ease 0.15s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='grip'] .ai-gr-d5 { animation: aiBreathe 0.45s ease 0.2s; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='grip'] .ai-gr-d6 { animation: aiBreathe 0.45s ease 0.25s; }
+
+/* ── folder: приоткрывается наклоном ── */
+.ai-fd-body { transform-box: fill-box; transform-origin: 0% 100%; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='folder'] .ai-fd-body {
+  animation: aiTilt 0.45s ease;
+}
+
+/* ── folderOpen: контур прорисовывается ── */
+.ai-fo-path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='open'] .ai-fo-path {
+  animation: aiDraw 0.55s ease-out;
+}
+
+/* ── edit: карандаш рисуется с росчерком ── */
+.ai-ed-body { stroke-dasharray: 1; stroke-dashoffset: 0; transform-box: fill-box; transform-origin: center; }
+.ai-ed-tip { stroke-dasharray: 1; stroke-dashoffset: 0; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='edit'] .ai-ed-body {
+  animation: aiDraw 0.4s ease-out, aiWaggle 0.5s ease 0.1s;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='edit'] .ai-ed-tip {
+  animation: aiDraw 0.3s ease-out 0.3s backwards;
+}
+
 /* ── keyframes ── */
 @keyframes aiDraw { from { stroke-dashoffset: 1; } }
 @keyframes aiPop { from { transform: scale(0); opacity: 0; } }
@@ -124,6 +330,23 @@
   100% { transform: translate(0, 0); opacity: 1; }
 }
 @keyframes aiFrontPulse { 0%, 100% { transform: scale(1); } 40% { transform: scale(0.94); } }
+
+/* ── вторая партия ── */
+@keyframes aiBounceY { 0%, 100% { transform: scaleY(1); } 40% { transform: scaleY(0.55); } }
+@keyframes aiSquash { 0%, 100% { transform: scaleY(1); } 35% { transform: scaleY(0.93); } 70% { transform: scaleY(1.03); } }
+@keyframes aiSlideInX { 0% { transform: translateX(-3px); } 60% { transform: translateX(0.7px); } 100% { transform: translateX(0); } }
+@keyframes aiWheelSpin { to { transform: rotate(360deg); } }
+@keyframes aiFadePulse { 0%, 100% { opacity: 1; } 40% { opacity: 0.3; } }
+@keyframes aiRecoil { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(6deg); } }
+@keyframes aiShutter { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(1.5px); } }
+@keyframes aiWobble { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(5deg); } 60% { transform: rotate(-4deg); } }
+@keyframes aiZoomIn { 0% { transform: scale(0.7); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes aiPress { 0%, 100% { transform: scaleY(1); } 45% { transform: scaleY(0.5); } }
+@keyframes aiSlideXl { 0% { transform: translateX(3px); } 100% { transform: translateX(0); } }
+@keyframes aiSlideXr { 0% { transform: translateX(-3px); } 100% { transform: translateX(0); } }
+@keyframes aiBreathe { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.5); } }
+@keyframes aiTilt { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(-8deg); } }
+@keyframes aiWaggle { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(-8deg); } 70% { transform: rotate(5deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   .icon-wrap [class*='ai-'] { animation: none !important; }

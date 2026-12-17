@@ -85,7 +85,7 @@ export default function Select({ value, options, onChange, searchable = false, s
 
   return (
     <div className="sel-wrap" ref={boxRef}>
-      <div className="sel-box" onClick={() => (open ? close() : openMenu())}>
+      <div className={`sel-box ${open ? 'open' : ''}`} onClick={() => (open ? close() : openMenu())}>
         <span className="sel-value">{current?.label ?? ''}</span>
         <Icon name="down" size={14} />
       </div>
