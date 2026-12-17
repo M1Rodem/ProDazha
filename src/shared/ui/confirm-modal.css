@@ -18,13 +18,23 @@
   padding: 18px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
-/* содержимое: блоки не статичны — плавный отклик на наведение и фокус (без transform: не мылит текст) */
-.modal .ii-avg, .modal .ii-stats { transition: border-color 0.18s ease, box-shadow 0.18s ease; }
-.modal .ii-avg:hover {
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border-soft));
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+/* содержимое: блоки не статичны — «луч за мышкой» на плитках и панели + фокус полей */
+.modal .ii-avg, .modal .ii-stats { position: relative; transition: box-shadow 0.18s ease; }
+.modal .ii-avg::before, .modal .ii-stats::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background:
+    radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent) 70%, transparent), transparent 78%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 22%, transparent),
+      color-mix(in srgb, var(--accent) 10%, transparent) 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 0.25s ease;
 }
-.modal .ii-stats:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--border-soft)); }
+.modal .ii-avg:hover::before, .modal .ii-stats:hover::before { opacity: 1; }
+.modal .ii-avg:hover, .modal .ii-stats:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
 .modal .res-row { transition: background 0.15s ease; }
 .modal .res-row:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .modal .btn { transition: filter 0.15s ease; }

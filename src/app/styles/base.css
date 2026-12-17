@@ -435,37 +435,44 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .card:hover {
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26);
 }
-/* «луч за мышкой»: кромка контура светится радиальным пятном вокруг курсора —
-   мышь в центре → края почти не светятся; у края → дуга рядом с курсором разгорается */
-.card:not(.stat) { position: relative; }
-.card:not(.stat)::before {
+/* «луч за мышкой» на всех блоках: кромка светится пятном вокруг курсора.
+   Базовый слой — слабое ровное свечение всего контура (видно и из центра),
+   пятно у курсора — ярче. Без transform — текст чёткий. */
+.card:not(.stat), .topbar-goal { position: relative; }
+.card:not(.stat)::before, .topbar-goal::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: radial-gradient(
-    150px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in srgb, var(--accent) 55%, transparent),
-    transparent 75%
-  );
+  background:
+    radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent) 70%, transparent), transparent 78%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 22%, transparent),
+      color-mix(in srgb, var(--accent) 10%, transparent) 60%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
   opacity: 0; transition: opacity 0.25s ease;
 }
-.card:not(.stat):hover::before { opacity: 1; }
-/* у KPI-карточек вместо линии — «дозревание» градиентной рамки */
-.stat::before { opacity: 0.5; transition: opacity 0.25s ease; }
+.card:not(.stat):hover::before, .topbar-goal:hover::before { opacity: 1; }
+/* у KPI-плиток то же кольцо вместо статичной рамки */
+.stat::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background:
+    radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent) 70%, transparent), transparent 78%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 22%, transparent),
+      color-mix(in srgb, var(--accent) 10%, transparent) 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 0.25s ease;
+}
 .stat:hover::before { opacity: 1; }
 .card.clickable:hover, .stat.clickable:hover {
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
 }
 .stat { position: relative; }
-.stat::before {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, transparent), transparent 65%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-}
 .nav-item.active { box-shadow: 0 0 18px var(--accent-soft); }
 .mbar-fill { transition: width 0.3s ease; }
 .empty-state svg { filter: drop-shadow(0 0 12px var(--accent-soft)); }

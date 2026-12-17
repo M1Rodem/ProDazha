@@ -97,7 +97,9 @@ function Shell(): ReactElement {
   // «луч за мышкой» на карточках: координаты курсора — в CSS-переменные (--mx/--my), без ре-рендеров
   useEffect(() => {
     const onMove = (e: PointerEvent): void => {
-      const el = (e.target as HTMLElement | null)?.closest?.('.card') as HTMLElement | null;
+      const el = (e.target as HTMLElement | null)?.closest?.(
+        '.card, .stat, .topbar-goal, .ii-avg, .ii-stats',
+      ) as HTMLElement | null;
       if (!el) return;
       const r = el.getBoundingClientRect();
       el.style.setProperty('--mx', `${e.clientX - r.left}px`);
