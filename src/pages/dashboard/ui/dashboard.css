@@ -25,5 +25,5 @@
 .stat.clickable { cursor: pointer; }
 .stat.clickable { cursor: pointer; }
 .stat.clickable { cursor: pointer; }
-.cap-edit { margin-left: auto; opacity: 0.6; }
+.cap-edit { width: 18px; height: 18px; min-width: 18px; padding: 0; margin-left: auto; opacity: 0.55; border-radius: 6px; }
 .cap-edit:hover { opacity: 1; color: var(--accent); background: var(--accent-soft); }

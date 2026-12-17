@@ -119,6 +119,17 @@ export default function DashboardPage({ go }: Props): ReactElement {
           label={
             <>
               <Icon name="dash" size={13} /> {t.dashboard.capital}
+              <button
+                className="icon-btn cap-edit"
+                title={t.dashboard.editCapital}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setCapInput(settings.startCapital === 0 ? '' : String(settings.startCapital));
+                  setEditCap(true);
+                }}
+              >
+                <Icon name="edit" size={11} />
+              </button>
             </>
           }
           value={<span className="accent">{moneyCur(useCountUp(capital), cur)}</span>}
