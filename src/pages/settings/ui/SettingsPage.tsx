@@ -388,14 +388,16 @@ export default function SettingsPage(): ReactElement {
           {/* ползунок: сворачивание в трей при закрытии */}
           <div className="tray-row">
             <span>{t.settings.trayTitle}</span>
-            <button
-              className={`btn ${settings.trayOnClose ? 'btn-accent' : ''}`}
-              onClick={() =>
-                dispatch({ type: 'updateSettings', patch: { trayOnClose: !settings.trayOnClose } })
-              }
-            >
-              {settings.trayOnClose ? t.settings.on : t.settings.off}
-            </button>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={settings.trayOnClose}
+                onChange={(e) =>
+                  dispatch({ type: 'updateSettings', patch: { trayOnClose: e.target.checked } })
+                }
+              />
+              <span className="switch-slider" />
+            </label>
           </div>
 
           {/* автобэкапы: список, восстановление, ручное создание */}
