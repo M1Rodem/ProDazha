@@ -7,10 +7,13 @@
 .pos-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-bottom: 12px; }
 .pos-fld { display: flex; flex-direction: column; gap: 4px; }
 .pos-fld > span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
-.pos-fld > span.pos-fld-label { color: var(--text); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
+.pos-fld > span.pos-fld-label {
+  color: var(--text); font-size: 13px; font-weight: 400; letter-spacing: 0.02em;
+  white-space: nowrap; flex-shrink: 0;
+}
 .pos-fld.row { flex-direction: row; align-items: center; gap: 10px; }
-.pos-fld.row > span { text-transform: none; font-size: 13px; }
-.pos-fld.row .in { flex: 1; padding: 7px 10px; }
+.pos-fld.row > span { text-transform: none; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+.pos-fld.row .in { flex: 1; padding: 7px 10px; min-width: 0; }
 .stock-info-btn { width: 48px; height: 48px; flex-shrink: 0; }
 
 .stock-count-row {

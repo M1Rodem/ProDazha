@@ -122,7 +122,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   return (
     <div className="page">
       <div className="calc-grid">
-        <div className="card sell-form">
+        <div className="card sell-form" key={`form-${channel}`}>
           <div className="card-title">{t.sell.title}</div>
 
           {/* канал сделки: аукцион (с комиссией) или прямая (без) */}
@@ -248,7 +248,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
           )}
         </div>
 
-        <div className="card result">
+        <div className="card result" key={`res-${channel}`}>
           <div className="card-title">{t.sell.resultTitle}</div>
           <div className="res-row">
             <span>{t.sell.buyerPays}</span>

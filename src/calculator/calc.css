@@ -24,8 +24,10 @@
 }
 .calc-side .calc-history-row { cursor: copy; }
 
-.calc-top { display: flex; align-items: center; gap: 10px; }
-.calc-history-toggle { gap: 8px; font-size: 13px; padding: 8px 16px; }
+.calc-history-toggle {
+  width: 100%; justify-content: center; gap: 8px;
+  font-size: 13.5px; padding: 11px 0;
+}
 .calc-history-toggle.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
 .calc-screen {

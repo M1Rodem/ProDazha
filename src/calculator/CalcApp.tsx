@@ -158,15 +158,6 @@ export default function CalcApp(): ReactElement {
   return (
     <div className={`calc-win ${historyOpen ? 'with-history' : ''}`}>
       <div className="calc-main">
-        <div className="calc-top">
-          <button
-            className={`btn calc-history-toggle ${historyOpen ? 'active' : ''}`}
-            onClick={toggleHistory}
-          >
-            <Icon name="book" size={16} /> История
-          </button>
-        </div>
-
         <div className="calc-screen">
           <div className="calc-expr mono">{expr || '0'}</div>
           <div className="calc-result mono">{preview === null ? '—' : nf.format(preview)}</div>
@@ -183,6 +174,13 @@ export default function CalcApp(): ReactElement {
             </button>
           ))}
         </div>
+
+        <button
+          className={`btn calc-history-toggle ${historyOpen ? 'active' : ''}`}
+          onClick={toggleHistory}
+        >
+          <Icon name="book" size={16} /> История
+        </button>
       </div>
 
       {historyOpen && (
