@@ -22,9 +22,9 @@
 .ii-avg {
   background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 12px;
   padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 11.5px;
-  transition: border-color 0.15s, transform 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.ii-avg:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border-soft)); transform: translateY(-2px); }
+.ii-avg:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border-soft)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
 .ii-avg b { font-size: 15px; font-family: Consolas, ui-monospace, monospace; }
 
 .ii-stats {

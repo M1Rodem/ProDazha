@@ -31,6 +31,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   const [sortF, setSortF] = useState<'default' | 'profit' | 'stock'>('default');
   // модалка предмета: кривые, средние, статистика
   const [infoId, setInfoId] = useState<string | null>(null);
+  const [infoOpen, setInfoOpen] = useState(false);
   const infoItem = infoId ? items.find((i) => i.id === infoId) ?? null : null;
 
   const rows = useMemo(() => {
@@ -138,7 +139,10 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
               <button
                 className="icon-btn stock-info-btn"
                 title={t.itemInfo.openTitle}
-                onClick={() => setInfoId(r.it.id)}
+                onClick={() => {
+                  setInfoId(r.it.id);
+                  setInfoOpen(true);
+                }}
               >
                 <Icon name="trend" size={20} />
               </button>
@@ -212,16 +216,16 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
         <ItemInfoModal
           item={infoItem}
           deals={deals}
-          open
-          onClose={() => setInfoId(null)}
+          open={infoOpen}
+          onClose={() => setInfoOpen(false)}
           onBuy={() => {
             const id = infoItem.id;
-            setInfoId(null);
+            setInfoOpen(false);
             go('buy', { buyItem: id });
           }}
           onSell={() => {
             const id = infoItem.id;
-            setInfoId(null);
+            setInfoOpen(false);
             go('sell', { sellItem: id });
           }}
         />

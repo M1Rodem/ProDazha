@@ -48,6 +48,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
   const comm = settings.commission;
   // модалка предмета: кривые, средние, статистика
   const [infoId, setInfoId] = useState<string | null>(null);
+  const [infoOpen, setInfoOpen] = useState(false);
   const infoItem = infoId ? items.find((i) => i.id === infoId) ?? null : null;
 
   // подсветка ряда закупки при переходе из модалки предмета
@@ -189,7 +190,10 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                         <div
                           className="buy-name clickable"
                           title={t.itemInfo.openTitle}
-                          onClick={() => setInfoId(it.id)}
+                          onClick={() => {
+                        setInfoId(it.id);
+                        setInfoOpen(true);
+                      }}
                         >
                           {it.name}
                         </div>
@@ -283,16 +287,16 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
         <ItemInfoModal
           item={infoItem}
           deals={deals}
-          open
-          onClose={() => setInfoId(null)}
+          open={infoOpen}
+          onClose={() => setInfoOpen(false)}
           onBuy={() => {
             const id = infoItem.id;
-            setInfoId(null);
+            setInfoOpen(false);
             go('buy', { buyItem: id });
           }}
           onSell={() => {
             const id = infoItem.id;
-            setInfoId(null);
+            setInfoOpen(false);
             go('sell', { sellItem: id });
           }}
         />

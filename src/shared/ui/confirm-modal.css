@@ -18,27 +18,26 @@
   padding: 18px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
-/* содержимое: блоки не статичны — плавный отклик на наведение и фокус */
-.modal .ii-avg, .modal .ii-stats { transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+/* содержимое: блоки не статичны — плавный отклик на наведение и фокус (без transform: не мылит текст) */
+.modal .ii-avg, .modal .ii-stats { transition: border-color 0.18s ease, box-shadow 0.18s ease; }
 .modal .ii-avg:hover {
-  transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--accent) 40%, var(--border-soft));
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 .modal .ii-stats:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--border-soft)); }
 .modal .res-row { transition: background 0.15s ease; }
 .modal .res-row:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
-.modal .btn { transition: transform 0.15s ease, filter 0.15s ease; }
-.modal .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
-.modal .btn:active { transform: scale(0.97); filter: brightness(0.96); }
-.modal .icon-btn { transition: transform 0.15s ease, color 0.15s ease; }
-.modal .icon-btn:hover { transform: scale(1.08); }
+.modal .btn { transition: filter 0.15s ease; }
+.modal .btn:hover { filter: brightness(1.08); }
+.modal .btn:active { filter: brightness(0.94); }
+.modal .icon-btn { transition: color 0.15s ease, border-color 0.15s ease; }
+.modal .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
 .modal .in:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
-/* закрытие: плавный fade + сжатие (имена keyframes локальные, без конфликтов) */
-.modal-overlay.closing { animation: overlayOut 0.2s ease forwards; pointer-events: none; }
-.modal.closing { animation: modalScaleOut 0.2s ease forwards; }
+/* закрытие: плавный fade + сжатие; blur фона отключаем — иначе fade не виден */
+.modal-overlay.closing { animation: overlayOut 0.18s ease forwards; pointer-events: none; backdrop-filter: none; }
+.modal.closing { animation: modalScaleOut 0.18s ease-in forwards; }
 @keyframes overlayOut { to { opacity: 0; } }
-@keyframes modalScaleOut { to { opacity: 0; transform: scale(0.95) translateY(8px); } }
+@keyframes modalScaleOut { to { opacity: 0; transform: scale(0.94) translateY(10px); } }
 
 /* кнопки прилипают снизу при скролле содержимого */
 .modal .btn-row {

@@ -13,6 +13,22 @@
 }
 
 .logo { display: flex; gap: 12px; align-items: center; padding: 4px 8px 18px; }
+/* hover на лого: один прокрут «лезвий» вокруг центрального круга */
+.logo-blades { transform-box: fill-box; transform-origin: center; }
+.logo:hover .logo-blades, .about-logo:hover .logo-blades {
+  animation: logoSpin 0.7s cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+@keyframes logoSpin { to { transform: rotate(360deg); } }
+/* подчёркивание названия — рисуется слева направо, как кривая на графике */
+.logo-text { position: relative; padding-bottom: 5px; }
+.logo-text::after {
+  content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent));
+  border-radius: 2px;
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.logo:hover .logo-text::after { transform: scaleX(1); }
 .logo-mark {
   width: 42px; height: 42px; flex-shrink: 0;
   display: grid; place-items: center;
@@ -139,6 +155,12 @@
   padding: 7px 14px 10px;
   background: var(--panel); border: 1px solid var(--border-soft); border-radius: 12px;
   animation: goalIn 0.3s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.topbar-goal:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border-soft));
+  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 }
 .topbar-goal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .topbar-goal-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
@@ -409,10 +431,9 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 
 /* ── дизайн-полировка: глубина, свечение, анимации ── */
 .card { transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
-/* hover на любом блоке-карточке: приподнимается и подсвечивается — не статично */
+/* hover на любом блоке-карточке: подсветка рамкой и тенью — без transform (иначе текст мылится на масштабе ОС) */
 .card:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26);
 }
 .card.clickable:hover, .stat.clickable:hover {
@@ -522,7 +543,6 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 /* ── hover для мини-статов (Скупка) ── */
 .stat.mini { transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
 .stat.mini:hover {
-  transform: translateY(-3px);
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, var(--panel-2));
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--accent-soft);
