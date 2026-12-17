@@ -189,9 +189,11 @@ export default function DashboardPage({ go }: Props): ReactElement {
       )}
 
       <div className="card">
-        <div className="card-title">{t.dashboard.curveTitle}</div>
-        <PeriodFilter value={period} onChange={setPeriod} />
-        <LineChart points={capPoints} currency={cur} height={280} baseline={{ value: settings.startCapital }} />
+        <div className="curve-head">
+          <div className="card-title">{t.dashboard.curveTitle}</div>
+          <PeriodFilter value={period} onChange={setPeriod} />
+        </div>
+        <LineChart key={period} points={capPoints} currency={cur} height={280} baseline={{ value: settings.startCapital }} />
       </div>
 
       <div className="dash-cols">

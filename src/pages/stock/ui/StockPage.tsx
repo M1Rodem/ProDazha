@@ -136,11 +136,11 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 {r.it.name}
               </div>
               <button
-                className="icon-btn"
+                className="icon-btn stock-info-btn"
                 title={t.itemInfo.openTitle}
                 onClick={() => setInfoId(r.it.id)}
               >
-                <Icon name="trend" size={14} />
+                <Icon name="trend" size={18} />
               </button>
             </div>
 
@@ -168,8 +168,8 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
             </div>
 
             <div className="pos-inputs">
-              <label className="pos-fld">
-                <span>{t.stock.sellPerUnit}</span>
+              <label className="pos-fld row">
+                <span className="pos-fld-label">{t.stock.sellPerUnit}</span>
                 <input
                   className="in mono"
                   type="number"

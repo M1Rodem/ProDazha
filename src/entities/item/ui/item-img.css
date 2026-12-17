@@ -1,9 +1,9 @@
 .item-ph {
   display: grid; place-items: center; flex-shrink: 0;
-  color: var(--muted);
-  background: var(--panel-2);
-  border: 1px solid var(--border);
-  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: none;
+  border-radius: 8px;
   font-weight: 700;
 }
-.item-img { border-radius: 5px; background: #000; object-fit: cover; flex-shrink: 0; image-rendering: auto; }
+.item-img { border-radius: 8px; background: var(--accent-soft); object-fit: cover; flex-shrink: 0; image-rendering: auto; }

@@ -7,7 +7,12 @@
 .pos-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-bottom: 12px; }
 .pos-fld { display: flex; flex-direction: column; gap: 4px; }
 .pos-fld > span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
-.pos-fld .in { width: 100%; padding: 6px 9px; }
+.pos-fld-label { color: var(--text); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
+.pos-fld.row { flex-direction: row; align-items: center; gap: 10px; }
+.pos-fld.row > span { text-transform: none; font-size: 13px; }
+.pos-fld.row .in { flex: 1; padding: 7px 10px; }
+.stock-info-btn { width: 38px; height: 38px; flex-shrink: 0; }
+.stock-info-btn svg { transform: scale(1.15); }
 
 .stock-count-row {
   display: flex; align-items: baseline; gap: 0;

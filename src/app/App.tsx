@@ -106,9 +106,9 @@ function Shell(): ReactElement {
         url: 'calculator.html',
         title: 'Калькулятор — ProDazha',
         width: 380,
-        height: 620,
+        height: 520,
         minWidth: 300,
-        minHeight: 480,
+        minHeight: 440,
         resizable: true,
         center: true,
       });

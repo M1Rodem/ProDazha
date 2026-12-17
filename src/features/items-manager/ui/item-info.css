@@ -3,6 +3,13 @@
 .ii-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .ii-head .card-title { margin: 0; }
 
+/* секции входят каскадом с задержкой */
+.ii-sec { animation: iiUp 0.28s ease backwards; }
+.ii-sec:nth-of-type(2) { animation-delay: 0.06s; }
+.ii-sec:nth-of-type(3) { animation-delay: 0.12s; }
+.ii-sec:nth-of-type(4) { animation-delay: 0.18s; }
+@keyframes iiUp { from { opacity: 0; transform: translateY(10px); } }
+
 .ii-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
 .ii-chart-title {
   display: flex; align-items: center; gap: 6px;
@@ -11,11 +18,13 @@
 }
 .ii-empty { min-height: 110px; display: grid; place-items: center; font-size: 12.5px; }
 
-.ii-averages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+.ii-averages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
 .ii-avg {
   background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 12px;
   padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 11.5px;
+  transition: border-color 0.15s, transform 0.15s;
 }
+.ii-avg:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border-soft)); transform: translateY(-2px); }
 .ii-avg b { font-size: 15px; font-family: Consolas, ui-monospace, monospace; }
 
 .ii-stats {
@@ -26,6 +35,12 @@
 }
 .ii-stats b { font-family: Consolas, ui-monospace, monospace; }
 .item-info .period-filter { margin-top: 14px; }
+
+/* кнопки Закупка/Продать — отдельно, ниже контента */
+.item-info .ii-actions {
+  margin-top: 20px; padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+}
 
 @media (max-width: 720px) {
   .ii-charts { grid-template-columns: 1fr; }

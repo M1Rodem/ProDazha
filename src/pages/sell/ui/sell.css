@@ -1,10 +1,11 @@
 .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: stretch; margin-bottom: 16px; }
-.auto-chip { font-size: 10px; padding: 1px 7px; margin-left: 6px; text-transform: none; letter-spacing: 0; }
-.sell-search-pos { min-width: 220px; }
 .calc-grid > .card { margin-bottom: 0; }
+.sell-form { display: flex; flex-direction: column; gap: 16px; }
+.sell-form .fld { margin-bottom: 0; }
+.channel-seg { margin-bottom: 4px; }
 .res-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-soft); }
 .res-row:first-of-type { border-top: none; }
-.qty-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.qty-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .qty-input { width: 110px; }
 .qchip { padding: 7px 12px; font-size: 12.5px; border-radius: 999px; min-width: 0; }
 .qchip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 700; }
@@ -13,10 +14,10 @@
   border: 1px solid var(--accent);
   border-radius: 10px;
   padding: 9px 12px;
-  margin: 6px 0;
+  margin: 6px 0 0;
   font-weight: 600;
 }
 .profit-row b { color: var(--accent); }
-.result .res-row { border-top: 1px solid var(--border-soft); }
-/* прибыль: полная обводка акцентом — перекрывает border-top от .result .res-row */
-.res-row.profit-row { border: 1px solid var(--accent); }
+.result { display: flex; flex-direction: column; }
+.result .card-title { margin-bottom: 6px; }
+.result .btn.wide-btn { margin-top: auto; }

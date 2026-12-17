@@ -101,34 +101,37 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
 
         <PeriodFilter value={period} onChange={setPeriod} />
 
-        <div className="ii-charts">
-          <div className="ii-chart">
-            <div className="ii-chart-title">
-              <Icon name="cart" size={12} /> {t.itemInfo.buyCurve}
+        <div className="ii-sec">
+          <div className="ii-charts">
+            <div className="ii-chart">
+              <div className="ii-chart-title">
+                <Icon name="cart" size={12} /> {t.itemInfo.buyCurve}
+              </div>
+              {buyPoints.length >= 2 ? (
+                <LineChart key={`b-${period}`} points={buyPoints} currency={cur} height={150} valueLabel={t.buy.thPrice} />
+              ) : (
+                <div className="spark-empty ii-empty">{t.itemInfo.notBought}</div>
+              )}
             </div>
-            {buyPoints.length >= 2 ? (
-              <LineChart points={buyPoints} currency={cur} height={150} valueLabel={t.buy.thPrice} />
-            ) : (
-              <div className="spark-empty ii-empty">{t.itemInfo.notBought}</div>
-            )}
-          </div>
-          <div className="ii-chart">
-            <div className="ii-chart-title">
-              <Icon name="trend" size={12} /> {t.itemInfo.sellCurve}
+            <div className="ii-chart">
+              <div className="ii-chart-title">
+                <Icon name="trend" size={12} /> {t.itemInfo.sellCurve}
+              </div>
+              {sellPoints.length >= 2 ? (
+                <LineChart key={`s-${period}`} points={sellPoints} currency={cur} height={150} valueLabel={t.sell.thPrice} />
+              ) : (
+                <div className="spark-empty ii-empty">{t.itemInfo.notSold}</div>
+              )}
             </div>
-            {sellPoints.length >= 2 ? (
-              <LineChart points={sellPoints} currency={cur} height={150} valueLabel={t.sell.thPrice} />
-            ) : (
-              <div className="spark-empty ii-empty">{t.itemInfo.notSold}</div>
-            )}
           </div>
         </div>
 
-        <div className="ii-averages">
-          <div className="ii-avg">
-            <span className="muted">{t.itemInfo.avgBuy}</span>
-            <b className="mono">{avgBuy != null ? moneyCur(avgBuy, cur) : '—'}</b>
-          </div>
+        <div className="ii-sec">
+          <div className="ii-averages">
+            <div className="ii-avg">
+              <span className="muted">{t.itemInfo.avgBuy}</span>
+              <b className="mono">{avgBuy != null ? moneyCur(avgBuy, cur) : '—'}</b>
+            </div>
           <div className="ii-avg">
             <span className="muted">{t.itemInfo.avgSell}</span>
             <b className="mono">
@@ -146,8 +149,9 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
             <b className="mono">{moneyCur(costUnit, cur)}</b>
           </div>
         </div>
+        </div>
 
-        <div className="ii-stats mono">
+        <div className="ii-sec ii-stats mono">
           <div>
             {t.itemInfo.bought}: <b>{boughtQty}</b> {t.dashboard.pcs} / {moneyCur(boughtSum, cur)}
           </div>
@@ -166,7 +170,7 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
           </div>
         </div>
 
-        <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
+        <div className="btn-row ii-actions" style={{ justifyContent: 'flex-end' }}>
           <button
             className="btn"
             onClick={() => {

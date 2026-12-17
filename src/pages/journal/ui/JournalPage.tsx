@@ -204,9 +204,11 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
 
           {/* 3. кривая профита */}
           <div className="card">
-            <div className="card-title">{t.journal.curveTitle}</div>
-            <PeriodFilter value={period} onChange={setPeriod} />
-            <LineChart points={cumPoints} currency={cur} height={260} valueLabel={t.journal.thProfit} />
+            <div className="curve-head">
+              <div className="card-title">{t.journal.curveTitle}</div>
+              <PeriodFilter value={period} onChange={setPeriod} />
+            </div>
+            <LineChart key={period} points={cumPoints} currency={cur} height={260} valueLabel={t.journal.thProfit} />
           </div>
 
           {/* 4. фильтры */}
@@ -264,9 +266,6 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
               options={[{ value: '', label: t.journal.allDays }, ...days.map((d) => ({ value: d, label: d }))]}
               onChange={setDayF}
             />
-            {filtered.length !== deals.length && (
-              <span className="muted journal-filtered">{t.journal.filtered(filtered.length)}</span>
-            )}
           </div>
 
           {/* 5. все операции */}
