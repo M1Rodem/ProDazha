@@ -143,7 +143,7 @@ export const ru = {
     sortProfit: 'По профиту',
     sortStock: 'По остатку',
     openInSell: 'Продать этот предмет',
-    sellPerUnit: 'Цена /шт',
+    sellPerUnit: 'Цена/шт',
     lotUnits: 'Лот, шт',
     investedAll: 'Вложено /',
     netAll: 'Чистыми за всё /',

@@ -409,6 +409,12 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 
 /* ── дизайн-полировка: глубина, свечение, анимации ── */
 .card { transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+/* hover на любом блоке-карточке: приподнимается и подсвечивается — не статично */
+.card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26);
+}
 .card.clickable:hover, .stat.clickable:hover {
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));

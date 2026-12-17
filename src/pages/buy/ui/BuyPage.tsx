@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent, type ReactElement } from 'react';
 import './buy.css';
 import { useApp } from '@/entities/app-state';
 import { capitalOf, stockEconomics, marginPct } from '@/shared/lib/calc';
@@ -86,6 +86,20 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
   const setRow = (id: string, fallback: number, patch: Partial<RowState>): void =>
     setRows((s) => ({ ...s, [id]: { ...(s[id] ?? { price: fallback, qty: 0 }), ...patch } }));
 
+  /** Enter/Tab — переход на соседнюю строку в пределах того же столбца (Shift — вверх) */
+  function colJump(e: KeyboardEvent<HTMLInputElement>, col: 'price' | 'qty', row: number): void {
+    if (e.key !== 'Enter' && e.key !== 'Tab') return;
+    e.preventDefault();
+    const dir = e.shiftKey ? -1 : 1;
+    const next = document.querySelector<HTMLInputElement>(
+      `[data-col="${col}"][data-row="${row + dir}"]`,
+    );
+    if (next) {
+      next.focus();
+      next.select();
+    }
+  }
+
   const capital = capitalOf(state);
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const buys = useMemo(() => deals.filter((d) => d.kind === 'buy'), [deals]);
@@ -160,7 +174,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
               </tr>
             </thead>
             <tbody>
-              {rowsData.map(({ it, r, sum, unitProfit, margin }) => (
+              {rowsData.map(({ it, r, sum, unitProfit, margin }, row) => (
                 <tr key={it.id} data-item-id={it.id}>
                   <td>
                     <div className="item-cell">
@@ -190,6 +204,9 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                       className="in mono cell-in"
                       type="number"
                       min={0}
+                      data-col="price"
+                      data-row={row}
+                      onKeyDown={(e) => colJump(e, 'price', row)}
                       value={r.price === 0 ? '' : r.price}
                       onChange={(e) => {
                         const price = Math.max(0, Number(e.target.value) || 0);
@@ -205,6 +222,9 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                       type="number"
                       min={0}
                       placeholder="0"
+                      data-col="qty"
+                      data-row={row}
+                      onKeyDown={(e) => colJump(e, 'qty', row)}
                       value={r.qty === 0 ? '' : r.qty}
                       onChange={(e) =>
                         setRow(it.id, it.buy, {

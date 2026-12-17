@@ -103,6 +103,13 @@ export default function DashboardPage({ go }: Props): ReactElement {
     <div className="page">
       <div className="stat-grid">
         <StatCard
+          clickable={{
+            title: t.dashboard.editCapital,
+            onOpen: () => {
+              setCapInput(settings.startCapital === 0 ? '' : String(settings.startCapital));
+              setEditCap(true);
+            },
+          }}
           labelClass="with-icon"
           label={
             <>

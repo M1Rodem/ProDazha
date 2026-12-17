@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { money } from '@/shared/lib/format';
+import { useCountUp } from '@/shared/lib/useCountUp';
 import { useI18n } from '@/shared/i18n';
 import './charts.css';
 
@@ -87,6 +88,8 @@ export default function LineChart({
   const hoverPt = hover != null && data.pts[hover] ? data.pts[hover] : null;
   const hoverXY = hover != null && data.pts[hover] ? xy(hover) : null;
   const tipLeft = hoverXY ? Math.min(Math.max(hoverXY.x, 110), width - 110) : 0;
+  // цифра в тултипе перекатывается с предыдущего значения, как в Скупке
+  const tipValue = useCountUp(hoverPt ? hoverPt.value : 0);
 
   if (data.pts.length < 2) {
     return (
@@ -180,23 +183,25 @@ export default function LineChart({
 
       {hoverPt && hoverXY && (
         <div className="chart-tip mono" style={{ left: tipLeft, top: Math.max(4, hoverXY.y - 110) }}>
-          {valueLabel && <div className="muted" style={{ fontSize: 11, marginBottom: 3 }}>{valueLabel}:</div>}
-          <div className="chart-tip-price" style={{ color: 'var(--accent)' }}>
-            {money(hoverPt.value)}
-            {currency && currency !== '—' ? ` ${currency}` : ''}
-          </div>
-          <div className="muted">{hoverPt.label}</div>
-          {hoverPt.sub && <div className="muted">{hoverPt.sub}</div>}
-          {hoverPt.delta && (
-            <div
-              style={{
-                color: hoverPt.deltaPositive ? 'var(--ok)' : 'var(--bad)',
-                fontWeight: 700,
-              }}
-            >
-              {hoverPt.delta}
+          <div className="chart-tip-body" key={hover ?? 'x'}>
+            {valueLabel && <div className="muted" style={{ fontSize: 11, marginBottom: 3 }}>{valueLabel}:</div>}
+            <div className="chart-tip-price" style={{ color: 'var(--accent)' }}>
+              {money(tipValue)}
+              {currency && currency !== '—' ? ` ${currency}` : ''}
             </div>
-          )}
+            <div className="muted">{hoverPt.label}</div>
+            {hoverPt.sub && <div className="muted">{hoverPt.sub}</div>}
+            {hoverPt.delta && (
+              <div
+                style={{
+                  color: hoverPt.deltaPositive ? 'var(--ok)' : 'var(--bad)',
+                  fontWeight: 700,
+                }}
+              >
+                {hoverPt.delta}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

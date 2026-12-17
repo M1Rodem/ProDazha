@@ -34,6 +34,12 @@
 .modal .icon-btn { transition: transform 0.15s ease, color 0.15s ease; }
 .modal .icon-btn:hover { transform: scale(1.08); }
 .modal .in:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+/* закрытие: плавный fade + сжатие (имена keyframes локальные, без конфликтов) */
+.modal-overlay.closing { animation: overlayOut 0.2s ease forwards; pointer-events: none; }
+.modal.closing { animation: modalScaleOut 0.2s ease forwards; }
+@keyframes overlayOut { to { opacity: 0; } }
+@keyframes modalScaleOut { to { opacity: 0; transform: scale(0.95) translateY(8px); } }
+
 /* кнопки прилипают снизу при скролле содержимого */
 .modal .btn-row {
   position: sticky; bottom: -18px; margin: auto -18px -18px;

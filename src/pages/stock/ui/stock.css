@@ -8,11 +8,11 @@
 .pos-fld { display: flex; flex-direction: column; gap: 4px; }
 .pos-fld > span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
 .pos-fld > span.pos-fld-label {
-  color: var(--text); font-size: 13px; font-weight: 400; letter-spacing: 0.02em;
+  color: var(--text); font-size: 15px; font-weight: 400; letter-spacing: 0.06em;
   white-space: nowrap; flex-shrink: 0;
 }
 .pos-fld.row { flex-direction: row; align-items: center; gap: 10px; }
-.pos-fld.row > span { text-transform: none; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+.pos-fld.row > span { text-transform: none; font-size: 15px; letter-spacing: 0.06em; white-space: nowrap; flex-shrink: 0; }
 .pos-fld.row .in { flex: 1; padding: 7px 10px; min-width: 0; }
 .stock-info-btn { width: 48px; height: 48px; flex-shrink: 0; }
 
@@ -21,7 +21,7 @@
   margin: 14px 0 12px;
 }
 .stock-count { font-size: 15px; letter-spacing: 0.06em; color: var(--text); }
-.stock-count-in { width: 70px; height: 32px; font-size: 14px; color: var(--accent); text-align: center; padding: 0 6px; border-radius: 8px; font-family: Consolas, ui-monospace, monospace; }
+.stock-count-in { width: 70px; height: 32px; font-size: 14px; color: var(--text); text-align: center; padding: 0 6px; border-radius: 8px; font-family: Consolas, ui-monospace, monospace; }
 .pos-name.clickable { cursor: pointer; transition: color 0.15s ease; }
 .pos-name.clickable:hover { color: var(--accent); }
 .stock-slash { color: var(--muted); margin: 0 3px 0 1px; font-size: 15px; }
