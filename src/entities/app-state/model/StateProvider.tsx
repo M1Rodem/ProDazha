@@ -145,6 +145,24 @@ function reducer(state: AppState, action: Action): AppState {
         settings: { ...state.settings, startCapital: Math.max(0, action.value) },
         deals: [],
       };
+    case 'addOther': {
+      // поправка капитала «за другое»: +дельта как приход, −дельта как расход.
+      // История сделок остаётся; в графиках появляется точка «За другое»
+      if (!action.delta) return state;
+      const deal = {
+        id: uid(),
+        ts: Date.now(),
+        kind: 'other' as const,
+        channel: 'direct' as const,
+        itemName: '',
+        qty: 0,
+        price: 0,
+        paid: action.delta < 0 ? -action.delta : 0,
+        got: action.delta > 0 ? action.delta : 0,
+        profit: 0,
+      };
+      return { ...state, deals: [deal, ...state.deals] };
+    }
     case 'import':
       return action.state;
     case 'reset':

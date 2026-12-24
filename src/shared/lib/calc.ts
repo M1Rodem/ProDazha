@@ -33,12 +33,13 @@ export function lotMath(buy: number, sell: number, comm: number, qty: number): L
 /** Реальный капитал: стартовый − суммы закупок + чистыми с продаж */
 export function capitalOf(state: {
   settings: { startCapital: number };
-  deals: { kind?: 'buy' | 'sell'; paid: number; got: number }[];
+  deals: { kind?: 'buy' | 'sell' | 'other'; paid: number; got: number }[];
 }): number {
   let c = state.settings.startCapital;
   for (const d of state.deals) {
     if (d.kind === 'buy') c -= d.paid;
     else if (d.kind === 'sell') c += d.got;
+    else if (d.kind === 'other') c += d.got - d.paid;
   }
   return c;
 }

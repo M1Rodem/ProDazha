@@ -35,6 +35,9 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const capModal = useModalLifecycle(editCap, () => setEditCap(false));
   const [capInput, setCapInput] = useState('');
   const [capConfirm, setCapConfirm] = useState(false);
+  // поправка капитала «за другое»: дельта между введённым и текущим
+  const [capFixOpen, setCapFixOpen] = useState(false);
+  const [fixDelta, setFixDelta] = useState(0);
 
   // «Сохранить» открывает подтверждение: журнал будет сброшен
   function saveCap(): void {
@@ -72,6 +75,16 @@ export default function DashboardPage({ go }: Props): ReactElement {
           delta: t.dashboard.deltaSpent(money(d.paid)),
           deltaPositive: false,
         });
+      } else if (d.kind === 'other') {
+        const delta = d.got - d.paid;
+        cap += delta;
+        pts.push({
+          value: cap,
+          ts: d.ts,
+          label: t.dashboard.pointOther,
+          delta: `${delta >= 0 ? '+' : ''}${money(delta)}`,
+          deltaPositive: delta >= 0,
+        });
       } else {
         cap += d.got;
         pts.push({
@@ -93,9 +106,9 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const dayStart = new Date();
   dayStart.setHours(0, 0, 0, 0);
   const today = deals.filter((d) => d.ts >= dayStart.getTime());
-  const todayProfit = today.filter((d) => d.kind !== 'buy').reduce((s, d) => s + d.profit, 0);
+  const todayProfit = today.filter((d) => d.kind === 'sell').reduce((s, d) => s + d.profit, 0);
 
-  const recent = deals.slice(0, 7);
+  const recent = deals.filter((d) => d.kind !== 'other').slice(0, 7);
   const topMargin = useMemo(
     () =>
       [...items]
@@ -179,10 +192,36 @@ export default function DashboardPage({ go }: Props): ReactElement {
           value={capInput}
           onChange={setCapInput}
           onOk={saveCap}
+          ok2Label={t.dashboard.capFixBtn}
+          onOk2={() => {
+            const next = Math.max(0, Number(capInput) || 0);
+            setFixDelta(next - capitalOf(state));
+            setCapFixOpen(true);
+          }}
           onCancel={() => setEditCap(false)}
-          okLabel={t.common.save}
+          okLabel={t.dashboard.capReplaceBtn}
           cancelLabel={t.common.cancel}
           hint={t.dashboard.capWillBecome + ' ' + moneyCur(Number(capInput) || 0, cur)}
+        />
+      )}
+
+      {capFixOpen && (
+        <ConfirmModal
+          open
+          title={t.dashboard.capFixTitle}
+          message={t.dashboard.capFixText(
+            moneyCur(capitalOf(state), cur),
+            moneyCur(Math.max(0, Number(capInput) || 0), cur),
+            `${fixDelta >= 0 ? '+' : ''}${moneyCur(fixDelta, cur)}`,
+          )}
+          confirmLabel={t.dashboard.capFixBtn}
+          cancelLabel={t.common.cancel}
+          onConfirm={() => {
+            dispatch({ type: 'addOther', delta: fixDelta });
+            setCapFixOpen(false);
+            setEditCap(false);
+          }}
+          onCancel={() => setCapFixOpen(false)}
         />
       )}
 

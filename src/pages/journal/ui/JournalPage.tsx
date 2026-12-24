@@ -42,12 +42,12 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   // период кривой профита
   const [period, setPeriod] = useState<Period>('all');
   // фильтры журнала
-  const [typeF, setTypeF] = useState<'all' | 'buy' | 'sell'>('all');
+  const [typeF, setTypeF] = useState<'all' | 'buy' | 'sell' | 'other'>('all');
   const [channelF, setChannelF] = useState<'all' | 'auction' | 'direct'>('all');
   const [itemF, setItemF] = useState('');
   const [dayF, setDayF] = useState('');
 
-  const sells = deals.filter((d) => d.kind !== 'buy');
+  const sells = deals.filter((d) => d.kind === 'sell');
   const buys = deals.filter((d) => d.kind === 'buy');
   const total = useMemo(() => sells.reduce((s, d) => s + d.profit, 0), [sells]);
   // комиссия сделки = цена×кол-во − чистыми (факт, по каждому каналу своя ставка)
@@ -75,7 +75,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
           (typeF === 'all' || d.kind === typeF) &&
           (channelF === 'all' ||
             d.kind === 'buy' ||
-            (d.channel ?? 'auction') === channelF) &&
+            (d.kind === 'sell' && (d.channel ?? 'auction') === channelF)) &&
           (!itemF || d.itemName === itemF) &&
           (!dayF || dayKeyOf(d.ts) === dayF),
       ),
@@ -96,7 +96,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const cumPoints = useMemo(() => {
     const startTs = periodStart(period);
     let acc = 0;
-    const older = [...deals].reverse().filter((d) => d.kind !== 'buy');
+    const older = [...deals].reverse().filter((d) => d.kind === 'sell');
     // база: профит до начала периода
     for (const d of older) if (startTs === null || d.ts < startTs) acc += d.profit;
     const pts: Array<{ value: number; label: string; sub?: string; ts?: number }> = [
@@ -131,15 +131,15 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
       const head = ['Дата', 'Тип', 'Канал', 'Предмет', 'Кол-во', 'Цена/шт', 'Отдал/Себест.', 'Получил', 'Комиссия', 'Профит'];
       const rows = filtered.map((d) => [
         dt(d.ts),
-        d.kind === 'buy' ? t.journal.dealBuy : t.journal.dealSell,
-        d.kind === 'buy' ? '—' : d.channel === 'direct' ? t.journal.cDirect : t.journal.cAuction,
-        d.itemName,
-        String(d.qty),
-        String(d.price),
+        d.kind === 'buy' ? t.journal.dealBuy : d.kind === 'other' ? t.journal.other : t.journal.dealSell,
+        d.kind === 'sell' ? (d.channel === 'direct' ? t.journal.cDirect : t.journal.cAuction) : '—',
+        d.kind === 'other' ? t.journal.otherName : d.itemName,
+        d.qty > 0 ? String(d.qty) : '—',
+        d.price > 0 ? String(d.price) : '—',
         String(d.paid),
         String(d.got),
-        d.kind === 'buy' ? '0' : String(d.price * d.qty - d.got),
-        d.kind === 'buy' ? '0' : String(d.profit),
+        d.kind === 'sell' ? String(d.price * d.qty - d.got) : '0',
+        d.kind === 'sell' ? String(d.profit) : '0',
       ]);
       const csv =
         '\uFEFF' +
@@ -233,6 +233,12 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
               >
                 {t.journal.fSell}
               </button>
+              <button
+                className={`btn seg-btn ${typeF === 'other' ? 'active' : ''}`}
+                onClick={() => setTypeF('other')}
+              >
+                {t.journal.fOther}
+              </button>
             </div>
             <div className="seg">
               <button
@@ -307,17 +313,17 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                 </thead>
                 <tbody>
                   {filtered.map((d) => {
-                    const fee = d.kind !== 'buy' ? d.price * d.qty - d.got : 0;
+                    const fee = d.kind === 'sell' ? d.price * d.qty - d.got : 0;
                     return (
                     <tr key={d.id} data-deal-id={d.id}>
                       <td className="muted">{dt(d.ts)}</td>
                       <td>
-                        <span className={`chip ${d.kind === 'buy' ? 'tone-warn' : 'tone-ok'}`}>
-                          {d.kind === 'buy' ? t.journal.dealBuy : t.journal.dealSell}
+                        <span className={`chip ${d.kind === 'buy' ? 'tone-warn' : d.kind === 'sell' ? 'tone-ok' : ''}`}>
+                          {d.kind === 'buy' ? t.journal.dealBuy : d.kind === 'sell' ? t.journal.dealSell : t.journal.other}
                         </span>
                       </td>
                       <td>
-                        {d.kind !== 'buy' ? (
+                        {d.kind === 'sell' ? (
                           <span className={`chip ${d.channel === 'direct' ? 'tone-ok' : 'tone-warn'}`}>
                             {d.channel === 'direct' ? t.journal.cDirect : t.journal.cAuction}
                           </span>
@@ -325,20 +331,20 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                           <span className="muted">—</span>
                         )}
                       </td>
-                      <td>{d.itemName}</td>
-                      <td className="mono num">{d.qty}</td>
+                      <td>{d.kind === 'other' ? t.journal.otherName : d.itemName}</td>
+                      <td className="mono num">{d.qty > 0 ? d.qty : '—'}</td>
                       <td className="mono num">{d.price > 0 ? moneyCur(d.price, cur) : '—'}</td>
                       <td className="mono num">
-                        {d.kind !== 'buy' && fee > 0 ? (
+                        {d.kind === 'sell' && fee > 0 ? (
                           <span className="bad">−{moneyCur(fee, cur)}</span>
                         ) : (
                           <span className="muted">—</span>
                         )}
                       </td>
-                      <td className="mono num">{moneyCur(d.paid, cur)}</td>
+                      <td className="mono num">{d.paid > 0 ? moneyCur(d.paid, cur) : '—'}</td>
                       <td className="mono num">{d.got > 0 ? moneyCur(d.got, cur) : '—'}</td>
-                      <td className={`mono num ${d.kind === 'buy' ? 'muted' : 'accent'}`}>
-                        {d.kind === 'buy' ? '—' : `${d.profit >= 0 ? '+' : ''}${moneyCur(d.profit, cur)}`}
+                      <td className={`mono num ${d.kind === 'sell' ? 'accent' : 'muted'}`}>
+                        {d.kind === 'sell' ? `${d.profit >= 0 ? '+' : ''}${moneyCur(d.profit, cur)}` : '—'}
                       </td>
                       <td>
                         <button

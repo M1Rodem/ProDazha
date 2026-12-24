@@ -15,6 +15,9 @@ interface Props {
   okLabel: string;
   cancelLabel: string;
   hint?: string;
+  /** второе действие: средняя кнопка с другой логикой (например, «поправка без сброса») */
+  ok2Label?: string;
+  onOk2?(): void;
 }
 
 /** Переиспользуемая модалка с одним полем ввода (капитал, цель на день) */
@@ -25,6 +28,8 @@ export default function PromptModal({
   value,
   onChange,
   onOk,
+  onOk2,
+  ok2Label,
   onCancel,
   okLabel,
   cancelLabel,
@@ -58,6 +63,11 @@ export default function PromptModal({
           <button className="btn" onClick={onCancel}>
             {cancelLabel}
           </button>
+          {ok2Label && onOk2 && (
+            <button className="btn" onClick={onOk2}>
+              {ok2Label}
+            </button>
+          )}
           <button className="btn btn-accent" onClick={onOk}>
             {okLabel}
           </button>

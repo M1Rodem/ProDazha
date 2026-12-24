@@ -1,4 +1,4 @@
-export type DealKind = 'buy' | 'sell';
+export type DealKind = 'buy' | 'sell' | 'other';
 export type DealChannel = 'auction' | 'direct';
 
 export interface Deal {
