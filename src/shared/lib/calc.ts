@@ -46,7 +46,7 @@ export function capitalOf(state: {
 
 /** Средняя цена закупки позиции по истории покупок */
 export function avgBuyPrice(
-  deals: { kind?: 'buy' | 'sell'; itemId?: string; paid: number; qty: number }[],
+  deals: { kind?: 'buy' | 'sell' | 'other'; itemId?: string; paid: number; qty: number }[],
   itemId?: string,
 ): number | null {
   if (!itemId) return null;
@@ -64,7 +64,7 @@ export function avgBuyPrice(
 /** Себестоимость единицы склада: средняя закупка из сделок (взвешенная), иначе прайс */
 export function itemCostBasis(
   item: { id: string; buy: number },
-  deals: { kind?: 'buy' | 'sell'; itemId?: string; paid: number; qty: number }[],
+  deals: { kind?: 'buy' | 'sell' | 'other'; itemId?: string; paid: number; qty: number }[],
 ): number {
   return avgBuyPrice(deals, item.id) ?? item.buy;
 }
@@ -72,7 +72,7 @@ export function itemCostBasis(
 /** Вложено в склад и ожидаемый профит при продаже всего по ценам прайса */
 export function stockEconomics(
   items: { id: string; buy: number; sell: number; stock: number }[],
-  deals: { kind?: 'buy' | 'sell'; itemId?: string; paid: number; qty: number }[],
+  deals: { kind?: 'buy' | 'sell' | 'other'; itemId?: string; paid: number; qty: number }[],
   comm: number,
 ): { invested: number; netAll: number; profit: number } {
   let invested = 0;
