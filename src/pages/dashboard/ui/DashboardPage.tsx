@@ -58,7 +58,8 @@ export default function DashboardPage({ go }: Props): ReactElement {
     for (const d of older) {
       if (d.kind === 'buy') cap -= d.paid;
       else if (d.kind === 'other') cap += d.got - d.paid;
-      else cap += d.got;
+      else if (d.kind === 'sell') cap += d.got;
+      // inventory: остаток без движения денег — капитал не меняет
     }
     // точки внутри периода
     const inPeriod = startTs === null ? [...deals].reverse() : [...deals].reverse().filter((d) => d.ts >= startTs);
@@ -91,7 +92,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
           delta: `${delta >= 0 ? '+' : ''}${money(delta)}`,
           deltaPositive: delta >= 0,
         });
-      } else {
+      } else if (d.kind === 'sell') {
         cap += d.got;
         pts.push({
           value: cap,
@@ -114,7 +115,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const today = deals.filter((d) => d.ts >= dayStart.getTime());
   const todayProfit = today.filter((d) => d.kind === 'sell').reduce((s, d) => s + d.profit, 0);
 
-  const recent = deals.filter((d) => d.kind !== 'other').slice(0, 7);
+  const recent = deals.filter((d) => d.kind !== 'other' && d.kind !== 'inventory').slice(0, 7);
   const topMargin = useMemo(
     () =>
       [...items]

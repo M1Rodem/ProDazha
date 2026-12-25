@@ -70,7 +70,7 @@ function Shell(): ReactElement {
   const dayKey = dayStart.toDateString();
   const todayProfit = useMemo(
     () =>
-      deals.filter((d) => d.kind !== 'buy' && d.ts >= dayStart.getTime()).reduce((s, d) => s + d.profit, 0),
+      deals.filter((d) => d.kind === 'sell' && d.ts >= dayStart.getTime()).reduce((s, d) => s + d.profit, 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [deals, dayKey],
   );

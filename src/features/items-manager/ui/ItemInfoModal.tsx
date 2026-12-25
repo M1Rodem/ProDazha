@@ -39,7 +39,7 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
 
   const mine = useMemo(() => deals.filter((d) => d.itemId === item.id || d.itemName === item.name), [deals, item.id, item.name]);
   const buys = useMemo(() => mine.filter((d) => d.kind === 'buy').slice().reverse(), [mine]);
-  const sells = useMemo(() => mine.filter((d) => d.kind !== 'buy').slice().reverse(), [mine]);
+  const sells = useMemo(() => mine.filter((d) => d.kind === 'sell').slice().reverse(), [mine]);
 
   const avgBuy = avgBuyPrice(deals, item.id);
   const costUnit = itemCostBasis(item, deals);
