@@ -84,3 +84,21 @@ body.is-dragging { user-select: none; }
 }
 .drag-ghost-fly.settling .drag-ghost { transform: scale(1); }
 @keyframes ghostIn { from { transform: scale(1); } }
+
+/* ── быстрое добавление позиции на рабочем экране ── */
+.inline-add { position: relative; flex: 1 1 260px; max-width: 380px; }
+.inline-add-row { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.inline-add-input { width: 100%; padding: 7px 10px; }
+.inline-add-list {
+  position: absolute; z-index: 50; left: 0; right: 0; top: calc(100% + 4px);
+  background: var(--panel-solid); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45); overflow: hidden;
+}
+.inline-add-item {
+  display: flex; align-items: center; gap: 8px; justify-content: space-between;
+  width: 100%; padding: 8px 11px; background: none; border: none;
+  color: var(--text); cursor: pointer; text-align: left; font-size: 13px;
+}
+.inline-add-item.hl { background: var(--accent-soft); }
+.inline-add-item.create { color: var(--accent); border-top: 1px solid var(--border-soft); }
+.inline-add-empty { padding: 10px 11px; color: var(--muted); font-size: 12.5px; }

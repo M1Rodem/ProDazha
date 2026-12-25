@@ -98,22 +98,24 @@ function Shell(): ReactElement {
     setActive(tab);
     setFocus(f ?? {});
   };
-  // незаписанные позиции в Скупке (бейдж на вкладке, с анимацией исчезновения)
+  // незаписанные позиции в Скупке (бейдж на вкладке) — считаем прямо из черновика
+  const pendingBuy = useMemo(() => {
+    let n = 0;
+    for (const [id, row] of Object.entries(state.draft.buyRows)) {
+      if (row.qty > 0 && state.items.some((i) => i.id === id)) n += 1;
+    }
+    return n;
+  }, [state.draft.buyRows, state.items]);
   const [badge, setBadge] = useState({ n: 0, closing: false });
   useEffect(() => {
-    const onPending = (e: Event): void => {
-      const n = (e as CustomEvent<number>).detail ?? 0;
-      setBadge((b) => {
-        if (n === 0 && b.n > 0) {
-          window.setTimeout(() => setBadge({ n: 0, closing: false }), 300);
-          return { n: b.n, closing: true };
-        }
-        return { n, closing: false };
-      });
-    };
-    window.addEventListener('buy-pending', onPending);
-    return () => window.removeEventListener('buy-pending', onPending);
-  }, []);
+    setBadge((b) => {
+      if (pendingBuy === 0 && b.n > 0) {
+        window.setTimeout(() => setBadge({ n: 0, closing: false }), 300);
+        return { n: b.n, closing: true };
+      }
+      return { n: pendingBuy, closing: false };
+    });
+  }, [pendingBuy]);
 
   // «луч за мышкой» на карточках: координаты курсора — в CSS-переменные (--mx/--my), без ре-рендеров
   useEffect(() => {

@@ -156,6 +156,8 @@ export default function MoneyInput({
         onFocus={() => {
           setDraft(value === 0 ? '' : String(value));
           setInvalid(false);
+          // выделяем содержимое: правка начинается с чистого числа
+          window.requestAnimationFrame(() => boxRef.current?.select());
         }}
         onBlur={commit}
         onKeyDown={onKeyDown}
