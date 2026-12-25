@@ -1,4 +1,4 @@
-import {
+﻿import {
   createContext,
   useContext,
   useEffect,
@@ -12,9 +12,11 @@ import {
 } from 'react';
 import type { Catalog } from '@/entities/item/model/types';
 import { uid } from '@/shared/lib/format';
-import { OLD_STATE_KEY, STATE_KEY } from '@/shared/lib/storage-keys';
+import { BUY_ROWS_KEY, OLD_STATE_KEY, STATE_KEY } from '@/shared/lib/storage-keys';
+import { avgBuyPrice } from '@/shared/lib/calc';
 import { makeItem } from '@/entities/item/model/makeItem';
 import type { Item } from '@/entities/item/model/types';
+import type { Deal } from '@/entities/deal/model/types';
 import { DEFAULT_SETTINGS, type AppState, type Action } from './state';
 import { migrateOld, normalizeState } from './normalize';
 
@@ -33,7 +35,28 @@ function freshState(empty = false): AppState {
     items: empty ? [] : defaultItems(),
     deals: [],
     settings: { ...DEFAULT_SETTINGS },
+    draft: { buyRows: {}, sell: null },
   };
+}
+
+/** Черновик Скупки раньше жил отдельным ключом — переносим в состояние один раз */
+function migrateLegacyBuyRows(state: AppState): AppState {
+  if (Object.keys(state.draft.buyRows).length > 0) return state;
+  try {
+    const raw = localStorage.getItem(BUY_ROWS_KEY);
+    if (!raw) return state;
+    const parsed = JSON.parse(raw) as Record<string, { price?: unknown; qty?: unknown }>;
+    const buyRows: AppState['draft']['buyRows'] = {};
+    for (const [id, rec] of Object.entries(parsed ?? {})) {
+      const price = Number(rec?.price);
+      const qty = Number(rec?.qty);
+      if (!Number.isFinite(price) || !Number.isFinite(qty) || price < 0 || qty < 0) continue;
+      buyRows[id] = { price, qty: Math.floor(qty) };
+    }
+    return { ...state, draft: { ...state.draft, buyRows } };
+  } catch {
+    return state;
+  }
 }
 
 function loadState(): AppState {
@@ -47,12 +70,20 @@ function loadState(): AppState {
         continue;
       }
       const normalized = normalizeState(JSON.parse(raw) as Partial<AppState>);
-      if (normalized) return normalized;
+      if (normalized) return migrateLegacyBuyRows(normalized);
     } catch {
       // повреждённое состояние — начнём заново
     }
   }
   return freshState();
+}
+
+/** Остаток после применения дельты сделки к складу */
+function stockAfter(item: Item, deal: Deal): number {
+  if (deal.kind === 'buy') return item.stock + deal.qty;
+  if (deal.kind === 'sell') return Math.max(0, item.stock - deal.qty);
+  if (deal.kind === 'inventory') return Math.max(0, item.stock + deal.qty);
+  return item.stock;
 }
 
 function reducer(state: AppState, action: Action): AppState {
@@ -72,15 +103,16 @@ function reducer(state: AppState, action: Action): AppState {
     case 'purchase': {
       const item = state.items.find((i) => i.id === action.itemId);
       if (!item || action.qty <= 0 || action.price < 0) return state;
-      const paid = action.price * action.qty;
-      const deal = {
+      const qty = Math.floor(action.qty);
+      const paid = action.price * qty;
+      const deal: Deal = {
         id: uid(),
         ts: Date.now(),
-        kind: 'buy' as const,
-        channel: 'direct' as const,
+        kind: 'buy',
+        channel: 'direct',
         itemId: item.id,
         itemName: item.name,
-        qty: action.qty,
+        qty,
         price: action.price,
         paid,
         got: 0,
@@ -88,28 +120,27 @@ function reducer(state: AppState, action: Action): AppState {
       };
       return {
         ...state,
-        items: state.items.map((i) =>
-          i.id === item.id ? { ...i, stock: i.stock + action.qty } : i,
-        ),
+        items: state.items.map((i) => (i.id === item.id ? { ...i, stock: i.stock + qty } : i)),
         deals: [deal, ...state.deals],
       };
     }
     case 'sell': {
       const item = state.items.find((i) => i.id === action.itemId);
       if (!item || action.qty <= 0 || action.received < 0) return state;
-      const qty = Math.min(action.qty, item.stock);
+      const qty = Math.floor(action.qty);
       if (qty <= 0) return state;
-      // себестоимость — от прайса закупки (предсказуемо, без «смешанных» средних)
-      // аукцион: комиссия из настроек; прямая: без комиссии
-      // received — ЧИСТЫМИ (на руки); price сохраняется как цена покупателя за шт (до комиссии)
-      const comm = action.channel === 'auction' ? state.settings.commission : 0;
+      // себестоимость — взвешенная средняя из закупок (та же, что в Складе и Журнале)
+      const costUnit = avgBuyPrice(state.deals, item.id) ?? item.buy;
+      // комиссия сделки: явно переданная ставка, иначе из настроек (только аукцион)
+      const comm =
+        action.commission ?? (action.channel === 'auction' ? state.settings.commission : 0);
       const got = action.received;
       const gross = comm < 1 ? got / (1 - comm) : got;
-      const paid = item.buy * qty;
-      const deal = {
+      const paid = costUnit * qty;
+      const deal: Deal = {
         id: uid(),
         ts: Date.now(),
-        kind: 'sell' as const,
+        kind: 'sell',
         channel: action.channel,
         itemId: item.id,
         itemName: item.name,
@@ -118,11 +149,13 @@ function reducer(state: AppState, action: Action): AppState {
         paid,
         got,
         profit: got - paid,
+        commission: comm,
       };
       return {
         ...state,
+        // транзитная продажа: остаток не уходит в минус, просто становится нулём
         items: state.items.map((i) =>
-          i.id === item.id ? { ...i, stock: i.stock - qty } : i,
+          i.id === item.id ? { ...i, stock: Math.max(0, i.stock - qty) } : i,
         ),
         deals: [deal, ...state.deals],
       };
@@ -133,6 +166,87 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, deals: [action.deal, ...state.deals] };
     case 'removeDeal':
       return { ...state, deals: state.deals.filter((d) => d.id !== action.id) };
+    case 'updateDeal': {
+      const src = state.deals.find((d) => d.id === action.id);
+      if (!src) return state;
+      const next: Deal = { ...src, ...action.patch };
+      next.qty =
+        next.kind === 'inventory' ? Math.trunc(next.qty) : Math.max(0, Math.floor(next.qty));
+      next.price = Math.max(0, next.price);
+      next.got = Math.max(0, next.got);
+      if (src.kind === 'buy') {
+        next.paid = next.price * next.qty;
+        next.got = 0;
+        next.profit = 0;
+      } else if (src.kind === 'sell') {
+        const unit = src.qty > 0 ? src.paid / src.qty : next.price;
+        next.paid = unit * next.qty;
+        next.profit = next.got - next.paid;
+      } else {
+        next.paid = 0;
+        next.profit = 0;
+      }
+      // правка меняет остаток на разницу количеств
+      const stockDelta = next.qty - src.qty;
+      const item = src.itemId ? state.items.find((i) => i.id === src.itemId) : undefined;
+      const items = item
+        ? state.items.map((i) => {
+            if (i.id !== item.id) return i;
+            const nextStock =
+              src.kind === 'sell'
+                ? Math.max(0, i.stock - stockDelta)
+                : Math.max(0, i.stock + stockDelta);
+            return { ...i, stock: nextStock };
+          })
+        : state.items;
+      return { ...state, items, deals: state.deals.map((d) => (d.id === action.id ? next : d)) };
+    }
+    case 'repeatDeal': {
+      const src = state.deals.find((d) => d.id === action.id);
+      if (!src || src.kind === 'other') return state;
+      const item = src.itemId ? state.items.find((i) => i.id === src.itemId) : undefined;
+      if (!item) return state;
+      const deal: Deal = { ...src, id: uid(), ts: Date.now() };
+      if (deal.kind === 'sell') {
+        const costUnit = avgBuyPrice(state.deals, item.id) ?? item.buy;
+        deal.paid = costUnit * deal.qty;
+        deal.profit = deal.got - deal.paid;
+      }
+      return {
+        ...state,
+        items: state.items.map((i) =>
+          i.id === item.id ? { ...i, stock: stockAfter(i, deal) } : i,
+        ),
+        deals: [deal, ...state.deals],
+      };
+    }
+    case 'stockAdjust': {
+      const item = state.items.find((i) => i.id === action.itemId);
+      const delta = Math.trunc(action.delta);
+      if (!item || delta === 0) return state;
+      const nextStock = Math.max(0, item.stock + delta);
+      const applied = nextStock - item.stock;
+      if (applied === 0) return state;
+      const deal: Deal = {
+        id: uid(),
+        ts: Date.now(),
+        kind: 'inventory',
+        channel: 'direct',
+        itemId: item.id,
+        itemName: item.name,
+        qty: applied,
+        price: 0,
+        paid: 0,
+        got: 0,
+        profit: 0,
+        note: action.note?.trim() || undefined,
+      };
+      return {
+        ...state,
+        items: state.items.map((i) => (i.id === item.id ? { ...i, stock: nextStock } : i)),
+        deals: [deal, ...state.deals],
+      };
+    }
     case 'clearDeals':
       return { ...state, deals: [] };
     case 'updateSettings':
@@ -149,20 +263,38 @@ function reducer(state: AppState, action: Action): AppState {
       // поправка капитала «за другое»: +дельта как приход, −дельта как расход.
       // История сделок остаётся; в графиках появляется точка «За другое»
       if (!action.delta) return state;
-      const deal = {
+      const deal: Deal = {
         id: uid(),
         ts: Date.now(),
-        kind: 'other' as const,
-        channel: 'direct' as const,
+        kind: 'other',
+        channel: 'direct',
         itemName: '',
         qty: 0,
         price: 0,
         paid: action.delta < 0 ? -action.delta : 0,
         got: action.delta > 0 ? action.delta : 0,
         profit: 0,
+        note: action.note?.trim() || undefined,
       };
       return { ...state, deals: [deal, ...state.deals] };
     }
+    case 'setBuyRow': {
+      const prev = state.draft.buyRows[action.id] ?? { price: 0, qty: 0 };
+      const next = { ...prev, ...action.patch };
+      next.price = Math.max(0, next.price);
+      next.qty = Math.max(0, Math.floor(next.qty));
+      return {
+        ...state,
+        draft: { ...state.draft, buyRows: { ...state.draft.buyRows, [action.id]: next } },
+      };
+    }
+    case 'clearBuyQty': {
+      const buyRows: AppState['draft']['buyRows'] = {};
+      for (const [id, row] of Object.entries(state.draft.buyRows)) buyRows[id] = { ...row, qty: 0 };
+      return { ...state, draft: { ...state.draft, buyRows } };
+    }
+    case 'setSellDraft':
+      return { ...state, draft: { ...state.draft, sell: action.draft } };
     case 'import':
       return action.state;
     case 'reset':

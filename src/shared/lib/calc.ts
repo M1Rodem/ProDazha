@@ -30,10 +30,11 @@ export function lotMath(buy: number, sell: number, comm: number, qty: number): L
 
 // ── реальный торговый цикл: закупки/продажи двигают склад и капитал ──
 
-/** Реальный капитал: стартовый − суммы закупок + чистыми с продаж */
+/** Реальный капитал: стартовый − суммы закупок + чистыми с продаж.
+ *  inventory и other деньги сами по себе не двигают — корректировка остатка бесплатна. */
 export function capitalOf(state: {
   settings: { startCapital: number };
-  deals: { kind?: 'buy' | 'sell' | 'other'; paid: number; got: number }[];
+  deals: { kind?: 'buy' | 'sell' | 'other' | 'inventory'; paid: number; got: number }[];
 }): number {
   let c = state.settings.startCapital;
   for (const d of state.deals) {
@@ -44,9 +45,48 @@ export function capitalOf(state: {
   return c;
 }
 
+/** Торговый профит: только продажи (поправки и корректировки остатка не в счёте) */
+export function tradeProfit(deals: { kind?: string; profit: number }[]): number {
+  let p = 0;
+  for (const d of deals) if (d.kind === 'sell') p += d.profit;
+  return p;
+}
+
+/** Время последнего поступления предмета на склад (закупка или приход по корректировке) */
+export function lastStockInTs(
+  deals: { kind?: string; itemId?: string; ts: number; qty: number }[],
+  itemId?: string,
+): number | null {
+  if (!itemId) return null;
+  let ts: number | null = null;
+  for (const d of deals) {
+    if (d.itemId !== itemId) continue;
+    if (!(d.kind === 'buy' || (d.kind === 'inventory' && d.qty > 0))) continue;
+    if (ts === null || d.ts > ts) ts = d.ts;
+  }
+  return ts;
+}
+
+/** Средняя цена продажи (факт, чистыми за штуку) */
+export function avgSellPrice(
+  deals: { kind?: string; itemId?: string; qty: number; got: number }[],
+  itemId?: string,
+): number | null {
+  if (!itemId) return null;
+  let got = 0;
+  let qty = 0;
+  for (const d of deals) {
+    if (d.kind === 'sell' && d.itemId === itemId) {
+      got += d.got;
+      qty += d.qty;
+    }
+  }
+  return qty > 0 ? got / qty : null;
+}
+
 /** Средняя цена закупки позиции по истории покупок */
 export function avgBuyPrice(
-  deals: { kind?: 'buy' | 'sell' | 'other'; itemId?: string; paid: number; qty: number }[],
+  deals: { kind?: 'buy' | 'sell' | 'other' | 'inventory'; itemId?: string; paid: number; qty: number }[],
   itemId?: string,
 ): number | null {
   if (!itemId) return null;
@@ -64,7 +104,7 @@ export function avgBuyPrice(
 /** Себестоимость единицы склада: средняя закупка из сделок (взвешенная), иначе прайс */
 export function itemCostBasis(
   item: { id: string; buy: number },
-  deals: { kind?: 'buy' | 'sell' | 'other'; itemId?: string; paid: number; qty: number }[],
+  deals: { kind?: 'buy' | 'sell' | 'other' | 'inventory'; itemId?: string; paid: number; qty: number }[],
 ): number {
   return avgBuyPrice(deals, item.id) ?? item.buy;
 }
@@ -72,7 +112,7 @@ export function itemCostBasis(
 /** Вложено в склад и ожидаемый профит при продаже всего по ценам прайса */
 export function stockEconomics(
   items: { id: string; buy: number; sell: number; stock: number }[],
-  deals: { kind?: 'buy' | 'sell' | 'other'; itemId?: string; paid: number; qty: number }[],
+  deals: { kind?: 'buy' | 'sell' | 'other' | 'inventory'; itemId?: string; paid: number; qty: number }[],
   comm: number,
 ): { invested: number; netAll: number; profit: number } {
   let invested = 0;

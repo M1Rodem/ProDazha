@@ -1,10 +1,12 @@
 import { makeItem } from '@/entities/item/model/makeItem';
 import type { Item, TrackedItem } from '@/entities/item/model/types';
-import type { Deal, DealChannel } from '@/entities/deal/model/types';
-import { DEFAULT_SETTINGS, type AppState } from './state';
+import type { Deal, DealChannel, DealKind } from '@/entities/deal/model/types';
+import { DEFAULT_SETTINGS, type AppState, type BuyRowDraft, type Draft, type SellDraft } from './state';
 
 /** Канал сделки по умолчанию для старых записей — аукцион (с комиссией) */
 export const dealChannel = (d: { channel?: DealChannel }): DealChannel => d.channel ?? 'auction';
+
+const KINDS: DealKind[] = ['buy', 'sell', 'other', 'inventory'];
 
 /** Старые отслеживаемые предметы вливаются в позиции (по auctionId, без дублей) */
 export function mergeTracked(items: Item[], tracked: TrackedItem[]): void {
@@ -13,6 +15,43 @@ export function mergeTracked(items: Item[], tracked: TrackedItem[]): void {
     if (items.some((i) => i.auctionId === t.auctionId)) continue;
     items.push(makeItem({ name: t.name, auctionId: t.auctionId, category: t.category ?? '' }, 1));
   }
+}
+
+function num(v: unknown, fallback = 0): number {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function clamp01(v: number): number {
+  return Math.min(1, Math.max(0, v));
+}
+
+/** Черновик ввода: валидация чисел, чтобы мусор не превращался в NaN-суммы */
+export function normalizeDraft(raw: unknown): Draft {
+  const d = (raw && typeof raw === 'object' ? raw : {}) as Partial<Draft>;
+  const buyRows: Record<string, BuyRowDraft> = {};
+  if (d.buyRows && typeof d.buyRows === 'object') {
+    for (const [id, rec] of Object.entries(d.buyRows)) {
+      const price = num((rec as BuyRowDraft | undefined)?.price);
+      const qty = num((rec as BuyRowDraft | undefined)?.qty);
+      if (price < 0 || qty < 0) continue;
+      buyRows[id] = { price, qty: Math.floor(qty) };
+    }
+  }
+  let sell: SellDraft | null = null;
+  if (d.sell && typeof d.sell === 'object') {
+    const s = d.sell as Partial<SellDraft>;
+    sell = {
+      itemId: typeof s.itemId === 'string' ? s.itemId : '',
+      qty: Math.max(0, Math.floor(num(s.qty))),
+      amount: Math.max(0, num(s.amount)),
+      channel: s.channel === 'direct' ? 'direct' : 'auction',
+      commission: clamp01(num(s.commission)),
+      mode: s.mode === 'gross' ? 'gross' : 'net',
+      basis: s.basis === 'unit' ? 'unit' : 'total',
+    };
+  }
+  return { buyRows, sell };
 }
 
 /** Миграция со старого формата (v0.1: gifts → items) */
@@ -49,6 +88,7 @@ export function migrateOld(raw: string): AppState | null {
         channel: dealChannel(d),
       })),
       settings: { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) },
+      draft: { buyRows: {}, sell: null },
     };
   } catch {
     return null;
@@ -64,7 +104,18 @@ export function normalizeState(p: Partial<AppState> & { tracked?: TrackedItem[] 
   mergeTracked(items, Array.isArray(p.tracked) ? p.tracked : []);
   return {
     items,
-    deals: p.deals.map((d) => ({ ...d, kind: d.kind ?? 'sell', channel: dealChannel(d) })),
+    deals: p.deals.map((d) => ({
+      ...d,
+      kind: KINDS.includes(d.kind) ? d.kind : 'sell',
+      channel: dealChannel(d),
+      qty: num(d.qty),
+      price: num(d.price),
+      paid: num(d.paid),
+      got: num(d.got),
+      profit: num(d.profit),
+      ts: num(d.ts, Date.now()),
+    })),
     settings: { ...DEFAULT_SETTINGS, ...p.settings },
+    draft: normalizeDraft((p as Partial<AppState>).draft),
   };
 }
