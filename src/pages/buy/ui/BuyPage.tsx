@@ -15,12 +15,10 @@ import ClickNum from '@/shared/ui/ClickNum';
 import MoneyInput from '@/shared/ui/MoneyInput';
 import Select from '@/shared/ui/Select';
 import ItemInfoModal from '@/features/items-manager/ui/ItemInfoModal';
-import InlineAddItem from '@/features/items-manager/ui/InlineAddItem';
+import Tooltip from '@/shared/ui/Tooltip';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 import type { NavFocus } from '@/shared/lib/nav';
 import type { Deal } from '@/entities/deal/model/types';
-
-const QTY_PRESETS = [1, 5, 10, 25];
 
 type SortKey = 'default' | 'margin' | 'name' | 'stock';
 
@@ -49,8 +47,6 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
   // поиск, сортировка и выделение строк
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<SortKey>('default');
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [bulkPrice, setBulkPrice] = useState(0);
 
   const rowFor = (id: string, fallback: number) => buyRows[id] ?? { price: fallback, qty: 0 };
 
@@ -162,34 +158,6 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
     dispatch({ type: 'clearBuyQty' });
   }
 
-  function toggleSelected(id: string): void {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  function toggleAll(): void {
-    setSelected((prev) => {
-      const allIds = rowsData.map((x) => x.it.id);
-      const allOn = allIds.length > 0 && allIds.every((id) => prev.has(id));
-      return allOn ? new Set<string>() : new Set(allIds);
-    });
-  }
-
-  function applyBulkPrice(): void {
-    if (bulkPrice <= 0) return;
-    let n = 0;
-    for (const id of selected) {
-      if (!items.some((i) => i.id === id)) continue;
-      setPrice(id, bulkPrice);
-      n += 1;
-    }
-    if (n > 0) toast(t.buy.bulkApplied(n));
-  }
-
   function recordBatch(): void {
     if (filledRows.length === 0) return;
     const now = Date.now();
@@ -237,9 +205,6 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
     return () => window.removeEventListener('app-submit', onSubmit);
   });
 
-  const allSelected =
-    rowsData.length > 0 && rowsData.every((x) => selected.has(x.it.id));
-
   return (
     <div className="page buy-page">
       <div className="card">
@@ -269,62 +234,28 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
         </div>
 
         <div className="buy-toolbar">
-          <InlineAddItem />
           <span className="hint muted">{t.buy.enterHint}</span>
           <span className="hint muted">{t.buy.pasteHint}</span>
         </div>
-
-        {selected.size > 0 && (
-          <div className="buy-bulk">
-            <span className="hint">{t.buy.selectedN(selected.size)}</span>
-            <MoneyInput
-              value={bulkPrice}
-              onChange={setBulkPrice}
-              commitOn="live"
-              className="bulk-price-in"
-              placeholder={t.buy.bulkPricePh}
-              min={0}
-            />
-            <button className="btn btn-accent" disabled={bulkPrice <= 0} onClick={applyBulkPrice}>
-              {t.buy.bulkApply}
-            </button>
-            <button className="linkbtn" onClick={() => setSelected(new Set())}>
-              {t.buy.clearSel}
-            </button>
-          </div>
-        )}
 
         <div className="tbl-wrap">
           <table className="tbl zebra buy-tbl">
             <thead>
               <tr>
-                <th className="th-check">
-                  <input
-                    type="checkbox"
-                    className="act-check"
-                    checked={allSelected}
-                    onChange={toggleAll}
-                    title={t.buy.selectAll}
-                  />
-                </th>
                 <th>{t.buy.thItem}</th>
                 <th>{t.buy.thPrice}</th>
                 <th>{t.buy.thQty}</th>
                 <th>{t.buy.thSum}</th>
-                <th>{t.buy.thMargin}</th>
+                <th>
+                  <Tooltip title={t.buy.thMargin} text={t.buy.tipMargin}>
+                    <span>{t.buy.thMargin}</span>
+                  </Tooltip>
+                </th>
               </tr>
             </thead>
             <tbody>
               {rowsData.map(({ it, r, sum, unitProfit, margin }, row) => (
-                <tr key={it.id} data-item-id={it.id} className={selected.has(it.id) ? 'row-selected' : ''}>
-                  <td className="td-check">
-                    <input
-                      type="checkbox"
-                      className="act-check"
-                      checked={selected.has(it.id)}
-                      onChange={() => toggleSelected(it.id)}
-                    />
-                  </td>
+                <tr key={it.id} data-item-id={it.id}>
                   <td>
                     <div className="item-cell">
                       <ItemImg
@@ -370,37 +301,23 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                     />
                   </td>
                   <td>
-                    <div className="qty-cell">
-                      <MoneyInput
-                        className="cell-in qty-in"
-                        value={r.qty}
-                        onChange={(qty) => setQty(it.id, qty)}
-                        min={0}
-                        max={999999}
-                        placeholder="0"
-                        dataCol="qty"
-                        dataRow={row}
-                        onEnter={() => {
-                          if (row < rowsData.length - 1) focusCell('qty', row + 1);
-                        }}
-                        onTab={(shift) => {
-                          if (shift) focusCell('price', row);
-                          else if (row < rowsData.length - 1) focusCell('price', row + 1);
-                        }}
-                      />
-                      <div className="qpresets">
-                        {QTY_PRESETS.map((n) => (
-                          <button
-                            key={n}
-                            className={`btn chip-btn qchip ${r.qty === n ? 'active' : ''}`}
-                            onClick={() => setQty(it.id, n)}
-                            title={t.buy.presetTitle(n)}
-                          >
-                            ×{n}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    <MoneyInput
+                      className="cell-in qty-in"
+                      value={r.qty}
+                      onChange={(qty) => setQty(it.id, qty)}
+                      min={0}
+                      max={999999}
+                      placeholder="0"
+                      dataCol="qty"
+                      dataRow={row}
+                      onEnter={() => {
+                        if (row < rowsData.length - 1) focusCell('qty', row + 1);
+                      }}
+                      onTab={(shift) => {
+                        if (shift) focusCell('price', row);
+                        else if (row < rowsData.length - 1) focusCell('price', row + 1);
+                      }}
+                    />
                   </td>
                   <td>
                     <ClickNum raw={sum}>{money(sum)}</ClickNum>
@@ -425,7 +342,9 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
         )}
 
         <div className="total-hero">
-          <span className="total-label">{t.buy.payTo}</span>
+          <Tooltip title={t.buy.payTo} text={t.buy.tipTotal}>
+            <span className="total-label">{t.buy.payTo}</span>
+          </Tooltip>
           <ClickNum raw={total}>
             <span className="total-num mono">{money(useCountUp(total))}</span>
           </ClickNum>
