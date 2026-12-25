@@ -1,8 +1,9 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import './buy.css';
 import { useApp } from '@/entities/app-state';
 import { capitalOf, stockEconomics, marginPct } from '@/shared/lib/calc';
 import { money, moneyCur, dt, pct, uid } from '@/shared/lib/format';
+import { parseDealText } from '@/shared/lib/parseDealText';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { toast } from '@/shared/lib/toast';
 import { useCountUp } from '@/shared/lib/useCountUp';
@@ -61,6 +62,47 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
   function setQty(id: string, qty: number): void {
     dispatch({ type: 'setBuyRow', id, patch: { qty } });
   }
+
+  /** Разбор вставленного из чата текста продавца: «Огромный подарок 12к x3» */
+  function applyPastedText(text: string): void {
+    const res = parseDealText(
+      text,
+      items.map((i) => ({ id: i.id, name: i.name })),
+    );
+    if (res.rows.length === 0) {
+      toast(t.buy.pasteNone);
+      return;
+    }
+    for (const row of res.rows) {
+      dispatch({ type: 'setBuyRow', id: row.itemId, patch: { price: row.price, qty: row.qty } });
+      dispatch({ type: 'updateItem', id: row.itemId, patch: { buy: row.price } });
+    }
+    toast(
+      res.unmatched.length > 0
+        ? t.buy.pastePartial(res.rows.length, res.unmatched.join(', '))
+        : t.buy.pasteDone(res.rows.length),
+      6000,
+    );
+  }
+
+  const pasteRef = useRef(applyPastedText);
+  useEffect(() => {
+    pasteRef.current = applyPastedText;
+  });
+
+  // Ctrl+V в любом месте экрана (вне полей ввода) — разобрать текст сделки
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent): void => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      const text = e.clipboardData?.getData('text') ?? '';
+      if (!text.trim()) return;
+      e.preventDefault();
+      pasteRef.current(text);
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, []);
 
   /** переход по ячейкам: Enter — вниз по столбцу, Tab — вправо/вниз построчно */
   function focusCell(col: 'price' | 'qty', row: number): void {
@@ -213,6 +255,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
         <div className="buy-toolbar">
           <InlineAddItem />
           <span className="hint muted">{t.buy.enterHint}</span>
+          <span className="hint muted">{t.buy.pasteHint}</span>
         </div>
 
         {selected.size > 0 && (

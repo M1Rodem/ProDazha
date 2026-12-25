@@ -152,6 +152,10 @@ export const en: Dictionary = {
     noMatch: 'Nothing matches the search.',
     empty: 'No active positions — add an item above.',
     undone: 'Purchase undone',
+    pasteHint: 'Ctrl+V — parse a chat line like «Huge 12k x3»',
+    pasteNone: 'No known positions with a price were found in the text',
+    pasteDone: (n: number) => `From clipboard: ${n} rows filled`,
+    pastePartial: (n: number, names: string) => `Filled ${n} rows · not found: ${names}`,
   },
   stock: {
     title: 'Stock · purchases minus sales',
