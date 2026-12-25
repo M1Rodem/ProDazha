@@ -363,8 +363,9 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                         if (row < rowsData.length - 1) focusCell('price', row + 1);
                       }}
                       onTab={(shift) => {
-                        if (shift) focusCell('price', Math.max(0, row - 1));
-                        else focusCell('qty', row);
+                        if (shift) {
+                          if (row > 0) focusCell('price', row - 1);
+                        } else focusCell('qty', row);
                       }}
                     />
                   </td>
