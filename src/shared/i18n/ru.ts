@@ -494,6 +494,14 @@ export const ru = {
     resetConfirm: 'Сбросить',
     resetToast: 'Сброшено',
     targetDaily: 'Цель профита на день',
+    tabItems: 'Товары',
+    tabLook: 'Вид',
+    tabData: 'Данные',
+    tabAbout: 'О приложении',
+    searchPh: 'Поиск по настройкам…',
+    nothingFound: 'По запросу ничего не нашлось.',
+    commissionHint:
+      'Ставка по умолчанию для новых сделок на аукционе — в конкретной сделке её можно изменить.',
   },
   itemsManager: {
     title: 'Все предметы',

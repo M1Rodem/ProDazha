@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { useApp, normalizeState } from '@/entities/app-state';
 import { useI18n, type Dictionary } from '@/shared/i18n';
 import { STATE_KEY } from '@/shared/lib/storage-keys';
@@ -16,10 +16,11 @@ import type { Settings } from '@/entities/settings/model/types';
 import { appVersion } from '@/shared/lib/version';
 import { toast } from '@/shared/lib/toast';
 import { invoke } from '@tauri-apps/api/core';
-import { Icon } from '@/shared/ui/Icon';
+import { Icon, type IconName } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import Select from '@/shared/ui/Select';
+import MoneyInput from '@/shared/ui/MoneyInput';
 import ItemPicker from '@/features/items-manager/ui/ItemPicker';
 import ItemsManagerModal from '@/features/items-manager/ui/ItemsManagerModal';
 import UpdaterCard from '@/features/updater/ui/UpdaterCard';
@@ -34,10 +35,22 @@ const ACCENT_NAMES: Record<Settings['accent'], keyof Dictionary['settings']> = {
   pink: 'accentPink',
 };
 
+type SettingsTab = 'items' | 'look' | 'data' | 'about';
+
+interface TabDef {
+  id: SettingsTab;
+  title: string;
+  icon: IconName;
+  /** ключевые слова для поиска по настройкам (рус + англ) */
+  kw: string;
+}
+
 export default function SettingsPage(): ReactElement {
   const { state, dispatch, catalog, setCatalog } = useApp();
   const { t } = useI18n();
   const { settings, items, deals } = state;
+  const [tab, setTab] = useState<SettingsTab>('items');
+  const [search, setSearch] = useState('');
   const [idxBusy, setIdxBusy] = useState(false);
   const [idxMsg, setIdxMsg] = useState('');
   const [manualId, setManualId] = useState('');
@@ -47,6 +60,42 @@ export default function SettingsPage(): ReactElement {
   const [resetOpen, setResetOpen] = useState(false);
   const [backups, setBackups] = useState<BackupInfo[]>([]);
   const [restoreFile, setRestoreFile] = useState<string | null>(null);
+
+  const tabs: TabDef[] = [
+    {
+      id: 'items',
+      title: t.settings.tabItems,
+      icon: 'warehouse',
+      kw: 'предмет предметы каталог комиссия аукцион торговля item items catalog commission auction trade',
+    },
+    {
+      id: 'look',
+      title: t.settings.tabLook,
+      icon: 'gear',
+      kw: 'тема акцент валюта внешний вид theme accent currency look appearance',
+    },
+    {
+      id: 'data',
+      title: t.settings.tabData,
+      icon: 'save',
+      kw: 'данные бэкап резервная копия конфиг трей сброс data backup config tray reset',
+    },
+    {
+      id: 'about',
+      title: t.settings.tabAbout,
+      icon: 'book',
+      kw: 'о приложении версия обновления github about version updates',
+    },
+  ];
+
+  const needle = search.trim().toLowerCase();
+  // пустой поиск → активная вкладка; поиск → все разделы, где нашлось совпадение
+  const show = (id: SettingsTab): boolean => {
+    if (!needle) return tab === id;
+    const def = tabs.find((x) => x.id === id);
+    return (def?.kw ?? '').includes(needle) || (def?.title ?? '').toLowerCase().includes(needle);
+  };
+  const anyShown = tabs.some((x) => show(x.id));
 
   async function refreshBackups(): Promise<void> {
     try {
@@ -153,7 +202,7 @@ export default function SettingsPage(): ReactElement {
     try {
       const raw = await invoke<string | null>('config_load_dialog');
       if (!raw) return;
-      // полная нормализация — как при загрузке состояния (№15 аудита)
+      // полная нормализация — как при загрузке состояния
       const parsed = normalizeState(JSON.parse(raw));
       if (!parsed) throw new Error('битый формат');
       dispatch({ type: 'import', state: parsed });
@@ -163,293 +212,341 @@ export default function SettingsPage(): ReactElement {
     }
   }
 
-  const taken = new Set(items.map((i) => i.auctionId).filter(Boolean));
+  const taken = useMemo(() => new Set(items.map((i) => i.auctionId).filter(Boolean)), [items]);
 
   return (
     <div className="page">
       <ConfirmModal
         open={resetOpen}
         title={t.settings.resetTitle}
-          message={t.settings.resetText}
-          confirmLabel={t.settings.resetConfirm}
-          cancelLabel={t.common.cancel}
-          onConfirm={() => {
-            dispatch({ type: 'reset' });
-            setResetOpen(false);
-            flash(t.settings.resetToast);
-          }}
-          onCancel={() => setResetOpen(false)}
-        />
+        message={t.settings.resetText}
+        confirmLabel={t.settings.resetConfirm}
+        cancelLabel={t.common.cancel}
+        onConfirm={() => {
+          dispatch({ type: 'reset' });
+          setResetOpen(false);
+          flash(t.settings.resetToast);
+        }}
+        onCancel={() => setResetOpen(false)}
+      />
 
       <ItemsManagerModal open={positionsOpen} onClose={() => setPositionsOpen(false)} />
 
-      <div className="settings-grid">
-        <div className="card wide">
-          <div className="card-head">
-            <div className="card-title">
-              {t.settings.trackingTitle}{' '}
-              <span className="muted">
-                {t.settings.withId(
-                  items.filter((i) => i.auctionId).length,
-                  items.length,
-                  catalog ? ` · ${t.nav.auction}: ${catalog.items.length}` : '',
-                )}
-              </span>
-            </div>
-            <div className="head-controls">
-              <button className={`btn ${idxBusy ? 'busy' : ''}`} disabled={idxBusy} onClick={() => void refreshIndex()}>
-                <Icon name="refresh" size={15} /> {idxBusy ? t.settings.refreshing : t.settings.refreshCatalog}
-              </button>
-              <button className="btn" onClick={() => setPositionsOpen(true)}>
-                <Icon name="warehouse" size={15} /> {t.settings.allItems(items.length)}
-              </button>
-            </div>
-          </div>
+      <div className="card settings-nav">
+        <div className="seg settings-tabs">
+          {tabs.map((x) => (
+            <button
+              key={x.id}
+              className={`btn seg-btn ${tab === x.id && !needle ? 'active' : ''}`}
+              onClick={() => {
+                setTab(x.id);
+                setSearch('');
+              }}
+            >
+              <Icon name={x.icon} size={14} /> {x.title}
+            </button>
+          ))}
+        </div>
+        <input
+          className="in settings-search"
+          placeholder={t.settings.searchPh}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
 
-          <div className="track-sections">
-            <div className="track-sec">
-              <div className="track-sec-title">
-                <Icon name="search" size={14} /> {t.settings.catalogSection}
+      {!anyShown && <div className="card empty">{t.settings.nothingFound}</div>}
+
+      <div className="settings-grid">
+        {show('items') && (
+          <div className="card wide" data-kw="items">
+            <div className="card-head">
+              <div className="card-title">
+                {t.settings.trackingTitle}{' '}
+                <span className="muted">
+                  {t.settings.withId(
+                    items.filter((i) => i.auctionId).length,
+                    items.length,
+                    catalog ? ` · ${t.nav.auction}: ${catalog.items.length}` : '',
+                  )}
+                </span>
               </div>
-              <ItemPicker
-                taken={taken}
-                onPick={(entry) => {
-                  if (taken.has(entry.i)) return;
-                  dispatch({
-                    type: 'addItemWith',
-                    item: makeItem(
-                      { name: entry.n, category: entry.c, auctionId: entry.i },
-                      1,
-                    ),
-                  });
-                  toast(t.settings.addedToast(entry.n));
-                }}
-              />
-              <em className="hint">{t.settings.catalogHint}</em>
+              <div className="head-controls">
+                <button className={`btn ${idxBusy ? 'busy' : ''}`} disabled={idxBusy} onClick={() => void refreshIndex()}>
+                  <Icon name="refresh" size={15} /> {idxBusy ? t.settings.refreshing : t.settings.refreshCatalog}
+                </button>
+                <button className="btn" onClick={() => setPositionsOpen(true)}>
+                  <Icon name="warehouse" size={15} /> {t.settings.allItems(items.length)}
+                </button>
+              </div>
+            </div>
+
+            <div className="track-sections">
+              <div className="track-sec">
+                <div className="track-sec-title">
+                  <Icon name="search" size={14} /> {t.settings.catalogSection}
+                </div>
+                <ItemPicker
+                  taken={taken}
+                  onPick={(entry) => {
+                    if (taken.has(entry.i)) return;
+                    dispatch({
+                      type: 'addItemWith',
+                      item: makeItem(
+                        { name: entry.n, category: entry.c, auctionId: entry.i },
+                        1,
+                      ),
+                    });
+                    toast(t.settings.addedToast(entry.n));
+                  }}
+                />
+                <em className="hint">{t.settings.catalogHint}</em>
+              </div>
+
+              <div className="track-divider" />
+
+              <div className="track-sec">
+                <div className="track-sec-title">
+                  <Icon name="plus" size={14} /> {t.settings.manualSection}
+                </div>
+                <div className="manual-col">
+                  <input
+                    className="in"
+                    placeholder={t.settings.itemNamePh}
+                    value={manualName}
+                    onChange={(e) => setManualName(e.target.value)}
+                  />
+                  <input
+                    className="in mono"
+                    placeholder={t.settings.itemIdPh}
+                    value={manualId}
+                    onChange={(e) => setManualId(e.target.value.trim())}
+                  />
+                  <button
+                    className="btn btn-accent"
+                    disabled={!manualName && !manualId}
+                    onClick={() => {
+                      let name = manualName.trim();
+                      let category = '';
+                      if (manualId && catalog) {
+                        const found = catalog.items.find((x) => x.i === manualId);
+                        if (found) {
+                          if (!name) name = found.n;
+                          category = found.c;
+                        }
+                      }
+                      if (!name) name = manualId;
+                      dispatch({
+                        type: 'addItemWith',
+                        item: makeItem({ name, category, auctionId: manualId }, 1),
+                      });
+                      setManualId('');
+                      setManualName('');
+                      toast(t.settings.manualAddedToast);
+                    }}
+                  >
+                    <Icon name="plus" size={15} /> {t.settings.addItem}
+                  </button>
+                </div>
+                <em className="hint">{t.settings.manualHint}</em>
+              </div>
             </div>
 
             <div className="track-divider" />
 
-            <div className="track-sec">
-              <div className="track-sec-title">
-                <Icon name="plus" size={14} /> {t.settings.manualSection}
-              </div>
-              <div className="manual-col">
-                <input
-                  className="in"
-                  placeholder={t.settings.itemNamePh}
-                  value={manualName}
-                  onChange={(e) => setManualName(e.target.value)}
-                />
-                <input
-                  className="in mono"
-                  placeholder={t.settings.itemIdPh}
-                  value={manualId}
-                  onChange={(e) => setManualId(e.target.value.trim())}
-                />
-                <button
-                  className="btn btn-accent"
-                  disabled={!manualName && !manualId}
-                  onClick={() => {
-                    let name = manualName.trim();
-                    let category = '';
-                    if (manualId && catalog) {
-                      const found = catalog.items.find((x) => x.i === manualId);
-                      if (found) {
-                        if (!name) name = found.n;
-                        category = found.c;
-                      }
-                    }
-                    if (!name) name = manualId;
-                    dispatch({
-                      type: 'addItemWith',
-                      item: makeItem({ name, category, auctionId: manualId }, 1),
-                    });
-                    setManualId('');
-                    setManualName('');
-                    toast(t.settings.manualAddedToast);
-                  }}
-                >
-                  <Icon name="plus" size={15} /> {t.settings.addItem}
-                </button>
-              </div>
-              <em className="hint">{t.settings.manualHint}</em>
-            </div>
-          </div>
-
-          {idxMsg && <div className="hint" style={{ marginTop: 10 }}>{idxMsg}</div>}
-        </div>
-
-        <div className="card wide">
-          <div className="card-title">{t.settings.lookTitle}</div>
-          <div className="fld row">
-            <span>{t.settings.currency}</span>
-            <Select
-              value={settings.currency}
-              options={['₽', 'k', '$', '€', '₴', '₸', '—'].map((c) => ({
-                value: c,
-                label: c === '—' ? t.settings.noSign : c,
-              }))}
-              onChange={(v) => upd({ currency: v })}
-            />
-          </div>
-          <div className="fld row">
-            <span>{t.settings.theme}</span>
-            <Select
-              value={settings.theme}
-              options={[
-                { value: 'dark', label: t.settings.themeDark },
-                { value: 'emission', label: t.settings.themeEmission },
-                { value: 'snow', label: t.settings.themeSnow },
-                { value: 'light', label: t.settings.themeLight },
-              ]}
-              onChange={(v) => upd({ theme: v as typeof settings.theme })}
-            />
-          </div>
-          <div className="fld row">
-            <span>{t.settings.accent}</span>
-            <div className="swatches">
-              {(['amber', 'green', 'cyan', 'red', 'pink'] as const).map((a) => (
-                <button
-                  key={a}
-                  className={`swatch sw-${a} ${settings.accent === a ? 'active' : ''}`}
-                  data-name={t.settings[ACCENT_NAMES[a]]}
-                  onClick={() => upd({ accent: a })}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="card wide">
-          <div className="card-title">{t.settings.aboutTitle}</div>
-          <div className="about">
-            <div className="about-logo">
-              <LogoTrefoil size={64} />
-            </div>
-            <div className="about-body">
-              <div className="about-name">
-                ProDazha <span className="chip tone-ok">v{ver}</span>
-              </div>
-              <div className="muted">{t.settings.aboutTagline}</div>
-              <div className="about-grid">
-                <div>
-                  <span className="muted">{t.settings.engine}</span> Tauri 2 + React 19
-                </div>
-                <div>
-                  <span className="muted">{t.settings.marketData}</span> STALZONE
-                </div>
-                <div>
-                  <span className="muted">{t.settings.catalogSource}</span> EXBO-Studio/stalzone-database
-                </div>
-                <div>
-                  <span className="muted">{t.settings.storage}</span> {t.settings.storageValue}
-                </div>
-                <div>
-                  <span className="muted">GitHub:</span>{' '}
-                  <a
-                    className="link-accent"
-                    href="https://github.com/M1Rodem"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      void openUrl('https://github.com/M1Rodem');
-                    }}
-                  >
-                    M1Rodem
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <UpdaterCard />
-        </div>
-
-        <div className="card wide">
-          <div className="card-title">{t.settings.dataTitle}</div>
-          <div className="data-btns">
-            <button className="btn" onClick={() => void saveConfig()}>
-              <Icon name="save" size={15} /> {t.settings.saveConfig}
-            </button>
-            <button className="btn" onClick={() => void openDataFolder()}>
-              <Icon name="folder" size={15} /> {t.settings.openDataPath}
-            </button>
-            <button className="btn" onClick={() => void loadConfig()}>
-              <Icon name="open" size={15} /> {t.settings.loadConfig}
-            </button>
-            <button className="btn btn-danger-ghost" onClick={() => setResetOpen(true)}>
-              <Icon name="trash" size={15} /> {t.settings.reset}
-            </button>
-          </div>
-          <div className="hint muted" style={{ marginTop: 8 }}>
-            {t.settings.dataHint(items.length, items.filter((i) => i.auctionId).length, deals.length)}
-          </div>
-
-          {/* ползунок: сворачивание в трей при закрытии */}
-          <div className="tray-row">
-            <span>{t.settings.trayTitle}</span>
-            <label className="switch">
-              <input
-                type="checkbox"
-                checked={settings.trayOnClose}
-                onChange={(e) =>
-                  dispatch({ type: 'updateSettings', patch: { trayOnClose: e.target.checked } })
-                }
+            <div className="fld row" style={{ marginTop: 12 }}>
+              <span>{t.settings.commission}</span>
+              <MoneyInput
+                value={Math.round(settings.commission * 1000) / 10}
+                onChange={(v) => upd({ commission: Math.min(0.5, Math.max(0, v / 100)) })}
+                integer={false}
+                min={0}
+                max={50}
+                suffix="%"
               />
-              <span className="switch-slider" />
-            </label>
-          </div>
-
-          {/* автобэкапы: список, восстановление, ручное создание */}
-          <div className="bk-block">
-            <div className="bk-head">
-              <span className="bk-title">{t.settings.backupsTitle}</span>
-              <button className="btn" onClick={() => void createBackup()}>
-                <Icon name="save" size={14} /> {t.settings.backupsCreate}
-              </button>
             </div>
-            {lastBackup && <div className="hint muted">{t.settings.backupsLast(lastBackup.created)}</div>}
-            {backups.length === 0 ? (
-              <div className="hint muted">{t.settings.backupsEmpty}</div>
-            ) : (
-              <div className="bk-list">
-                {backups.map((b) => (
-                  <div className="bk-row" key={b.file}>
-                    <div className="bk-meta">
-                      <b className="mono">{b.created}</b>
-                      <span className="muted">
-                        {b.deals} / {b.items} · {Math.max(1, Math.round(b.bytes / 1024))} KB
-                      </span>
-                    </div>
-                    <div className="bk-actions">
-                      <button className="btn" onClick={() => setRestoreFile(b.file)}>
-                        {t.settings.backupsRestoreBtn}
-                      </button>
-                      <button
-                        className="icon-btn danger"
-                        title={t.settings.backupsDeleteBtn}
-                        onClick={() => void deleteBackup(b.file)}
-                      >
-                        <Icon name="trash" size={14} />
-                      </button>
-                    </div>
-                  </div>
+            <em className="hint muted">{t.settings.commissionHint}</em>
+
+            {idxMsg && <div className="hint" style={{ marginTop: 10 }}>{idxMsg}</div>}
+          </div>
+        )}
+
+        {show('look') && (
+          <div className="card wide">
+            <div className="card-title">{t.settings.lookTitle}</div>
+            <div className="fld row">
+              <span>{t.settings.currency}</span>
+              <Select
+                value={settings.currency}
+                options={['₽', 'k', '$', '€', '₴', '₸', '—'].map((c) => ({
+                  value: c,
+                  label: c === '—' ? t.settings.noSign : c,
+                }))}
+                onChange={(v) => upd({ currency: v })}
+              />
+            </div>
+            <div className="fld row">
+              <span>{t.settings.theme}</span>
+              <Select
+                value={settings.theme}
+                options={[
+                  { value: 'dark', label: t.settings.themeDark },
+                  { value: 'emission', label: t.settings.themeEmission },
+                  { value: 'snow', label: t.settings.themeSnow },
+                  { value: 'light', label: t.settings.themeLight },
+                ]}
+                onChange={(v) => upd({ theme: v as typeof settings.theme })}
+              />
+            </div>
+            <div className="fld row">
+              <span>{t.settings.accent}</span>
+              <div className="swatches">
+                {(['amber', 'green', 'cyan', 'red', 'pink'] as const).map((a) => (
+                  <button
+                    key={a}
+                    className={`swatch sw-${a} ${settings.accent === a ? 'active' : ''}`}
+                    data-name={t.settings[ACCENT_NAMES[a]]}
+                    onClick={() => upd({ accent: a })}
+                  />
                 ))}
               </div>
-            )}
+            </div>
           </div>
+        )}
 
-          <ConfirmModal
-            open={restoreFile !== null}
-            title={t.settings.backupsRestoreBtn}
-            message={t.settings.backupsRestoreAsk}
-            confirmLabel={t.settings.backupsRestoreBtn}
-            cancelLabel={t.common.cancel}
-            onConfirm={() => void doRestore()}
-            onCancel={() => setRestoreFile(null)}
-          />
-        </div>
+        {show('about') && (
+          <div className="card wide">
+            <div className="card-title">{t.settings.aboutTitle}</div>
+            <div className="about">
+              <div className="about-logo">
+                <LogoTrefoil size={64} />
+              </div>
+              <div className="about-body">
+                <div className="about-name">
+                  ProDazha <span className="chip tone-ok">v{ver}</span>
+                </div>
+                <div className="muted">{t.settings.aboutTagline}</div>
+                <div className="about-grid">
+                  <div>
+                    <span className="muted">{t.settings.engine}</span> Tauri 2 + React 19
+                  </div>
+                  <div>
+                    <span className="muted">{t.settings.marketData}</span> STALZONE
+                  </div>
+                  <div>
+                    <span className="muted">{t.settings.catalogSource}</span> EXBO-Studio/stalzone-database
+                  </div>
+                  <div>
+                    <span className="muted">{t.settings.storage}</span> {t.settings.storageValue}
+                  </div>
+                  <div>
+                    <span className="muted">GitHub:</span>{' '}
+                    <a
+                      className="link-accent"
+                      href="https://github.com/M1Rodem"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        void openUrl('https://github.com/M1Rodem');
+                      }}
+                    >
+                      M1Rodem
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <UpdaterCard />
+          </div>
+        )}
+
+        {show('data') && (
+          <div className="card wide">
+            <div className="card-title">{t.settings.dataTitle}</div>
+            <div className="data-btns">
+              <button className="btn" onClick={() => void saveConfig()}>
+                <Icon name="save" size={15} /> {t.settings.saveConfig}
+              </button>
+              <button className="btn" onClick={() => void openDataFolder()}>
+                <Icon name="folder" size={15} /> {t.settings.openDataPath}
+              </button>
+              <button className="btn" onClick={() => void loadConfig()}>
+                <Icon name="open" size={15} /> {t.settings.loadConfig}
+              </button>
+              <button className="btn btn-danger-ghost" onClick={() => setResetOpen(true)}>
+                <Icon name="trash" size={15} /> {t.settings.reset}
+              </button>
+            </div>
+            <div className="hint muted" style={{ marginTop: 8 }}>
+              {t.settings.dataHint(items.length, items.filter((i) => i.auctionId).length, deals.length)}
+            </div>
+
+            {/* ползунок: сворачивание в трей при закрытии */}
+            <div className="tray-row">
+              <span>{t.settings.trayTitle}</span>
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  checked={settings.trayOnClose}
+                  onChange={(e) =>
+                    dispatch({ type: 'updateSettings', patch: { trayOnClose: e.target.checked } })
+                  }
+                />
+                <span className="switch-slider" />
+              </label>
+            </div>
+
+            {/* автобэкапы: список, восстановление, ручное создание */}
+            <div className="bk-block">
+              <div className="bk-head">
+                <span className="bk-title">{t.settings.backupsTitle}</span>
+                <button className="btn" onClick={() => void createBackup()}>
+                  <Icon name="save" size={14} /> {t.settings.backupsCreate}
+                </button>
+              </div>
+              {lastBackup && <div className="hint muted">{t.settings.backupsLast(lastBackup.created)}</div>}
+              {backups.length === 0 ? (
+                <div className="hint muted">{t.settings.backupsEmpty}</div>
+              ) : (
+                <div className="bk-list">
+                  {backups.map((b) => (
+                    <div className="bk-row" key={b.file}>
+                      <div className="bk-meta">
+                        <b className="mono">{b.created}</b>
+                        <span className="muted">
+                          {b.deals} / {b.items} · {Math.max(1, Math.round(b.bytes / 1024))} KB
+                        </span>
+                      </div>
+                      <div className="bk-actions">
+                        <button className="btn" onClick={() => setRestoreFile(b.file)}>
+                          {t.settings.backupsRestoreBtn}
+                        </button>
+                        <button
+                          className="icon-btn danger"
+                          title={t.settings.backupsDeleteBtn}
+                          onClick={() => void deleteBackup(b.file)}
+                        >
+                          <Icon name="trash" size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
+
+      <ConfirmModal
+        open={restoreFile !== null}
+        title={t.settings.backupsRestoreBtn}
+        message={t.settings.backupsRestoreAsk}
+        confirmLabel={t.settings.backupsRestoreBtn}
+        cancelLabel={t.common.cancel}
+        onConfirm={() => void doRestore()}
+        onCancel={() => setRestoreFile(null)}
+      />
     </div>
   );
 }

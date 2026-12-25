@@ -488,6 +488,14 @@ export const en: Dictionary = {
     resetConfirm: 'Reset',
     resetToast: 'Cleared',
     targetDaily: 'Daily profit goal',
+    tabItems: 'Items',
+    tabLook: 'Look',
+    tabData: 'Data',
+    tabAbout: 'About',
+    searchPh: 'Search settings…',
+    nothingFound: 'Nothing matches the search.',
+    commissionHint:
+      'Default rate for new auction deals — it can be changed per deal on the Selling screen.',
   },
   itemsManager: {
     title: 'All items',

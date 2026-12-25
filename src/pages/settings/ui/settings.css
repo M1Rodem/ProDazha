@@ -141,3 +141,12 @@ html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background
 .bk-meta b { font-size: 13px; }
 .bk-meta .muted { font-size: 11.5px; }
 .bk-actions { display: flex; align-items: center; gap: 6px; }
+
+/* навигация по настройкам: подвкладки + поиск */
+.settings-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.settings-tabs { flex-wrap: wrap; }
+.settings-search { width: 220px; padding: 7px 10px; }
+.settings-nav + .settings-grid { margin-top: 0; }
