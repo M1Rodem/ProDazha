@@ -261,9 +261,15 @@
 .in.invalid { border-color: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent); }
 
 /* числовое поле: «12к», «12000*3», разряды вне фокуса */
-.money-in { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }.money-in .in { width: 100%; min-width: 0; text-align: right; }
+.money-in { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }.money-in .in { width: 100%; min-width: 0; text-align: center; }
 .money-suffix { color: var(--muted); font-size: 12px; }
 .money-in.has-suffix .in { padding-right: 6px; }
+.money-in.compact .in { padding-left: 6px; padding-right: 6px; text-align: center; color: var(--text); }
+
+/* обёртка подсказки не должна ломать инлайн-раскладку заголовков и лейблов */
+.tip-wrap { display: inline-flex; }
+th .tip-wrap { display: inline-flex; align-items: center; }
+.tip-wrap .hint { cursor: help; }
 
 option { background: var(--panel); color: var(--text); }
 
@@ -338,7 +344,7 @@ option { background: var(--panel); color: var(--text); }
   white-space: nowrap;
 }
 .tbl td { padding: 8px 12px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; user-select: text; }
-.tbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl td.num { text-align: center; font-variant-numeric: tabular-nums; }
 .tbl tbody tr { transition: background 0.15s ease; }
 .tbl tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
 /* кликабельная строка таблицы: переход к операции в Журнале */

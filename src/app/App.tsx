@@ -96,17 +96,27 @@ function Shell(): ReactElement {
     }
     return n;
   }, [state.draft.buyRows, state.items]);
-  const [badge, setBadge] = useState({ n: 0, closing: false });
+  const [buyBadge, setBuyBadge] = useState({ n: 0, closing: false });
   useEffect(() => {
-    setBadge((b) => {
+    setBuyBadge((b) => {
       if (pendingBuy === 0 && b.n > 0) {
-        window.setTimeout(() => setBadge({ n: 0, closing: false }), 300);
+        window.setTimeout(() => setBuyBadge({ n: 0, closing: false }), 300);
         return { n: b.n, closing: true };
       }
       return { n: pendingBuy, closing: false };
     });
   }, [pendingBuy]);
   const pendingSell = state.draft.sell && state.draft.sell.qty > 0 ? 1 : 0;
+  const [sellBadge, setSellBadge] = useState({ n: 0, closing: false });
+  useEffect(() => {
+    setSellBadge((b) => {
+      if (pendingSell === 0 && b.n > 0) {
+        window.setTimeout(() => setSellBadge({ n: 0, closing: false }), 300);
+        return { n: b.n, closing: true };
+      }
+      return { n: pendingSell, closing: false };
+    });
+  }, [pendingSell]);
   const dirty = pendingBuy + pendingSell;
 
   // X сворачивает в трей (как Discord), если включено в настройках; полный выход — меню трея
@@ -246,12 +256,12 @@ function Shell(): ReactElement {
         !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
       const mod = e.ctrlKey || e.metaKey;
 
-      if (mod && !e.shiftKey && e.key.toLowerCase() === 'k') {
+      if (mod && !e.shiftKey && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) {
         e.preventDefault();
         setPaletteOpen((v) => !v);
         return;
       }
-      if (mod && e.shiftKey && e.key.toLowerCase() === 'c') {
+      if (mod && e.shiftKey && (e.code === 'KeyC' || e.key.toLowerCase() === 'c')) {
         e.preventDefault();
         void openCalculator();
         return;
@@ -261,7 +271,7 @@ function Shell(): ReactElement {
         window.dispatchEvent(new Event('app-submit'));
         return;
       }
-      if (mod && !e.shiftKey && e.key.toLowerCase() === 'z' && !typing) {
+      if (mod && !e.shiftKey && (e.code === 'KeyZ' || e.key.toLowerCase() === 'z') && !typing) {
         e.preventDefault();
         const label = runUndo();
         toast(label ? t.toasts.undoDone(label) : t.toasts.undoNone);
@@ -334,12 +344,20 @@ function Shell(): ReactElement {
             >
               <Icon name={x.icon} size={17} />
               <span className="nav-label">{x.title}</span>
-              {x.id === 'buy' && badge.n > 0 && (
+              {x.id === 'buy' && buyBadge.n > 0 && (
                 <i
-                  key={badge.closing ? 'closing' : badge.n}
-                  className={`nav-badge ${badge.closing ? 'closing' : ''}`}
+                  key={buyBadge.closing ? 'closing' : buyBadge.n}
+                  className={`nav-badge ${buyBadge.closing ? 'closing' : ''}`}
                 >
-                  {badge.n}
+                  {buyBadge.n}
+                </i>
+              )}
+              {x.id === 'sell' && sellBadge.n > 0 && (
+                <i
+                  key={sellBadge.closing ? 'closing' : sellBadge.n}
+                  className={`nav-badge ${sellBadge.closing ? 'closing' : ''}`}
+                >
+                  {sellBadge.n}
                 </i>
               )}
               {active === x.id && <i className="nav-dot" />}
@@ -373,15 +391,6 @@ function Shell(): ReactElement {
             <div className="topbar-sub">{tab.sub}</div>
           </div>
           <div className="topbar-right">
-            {dirty > 0 && (
-              <button
-                className="btn pending-chip"
-                title={t.app.pendingTitle}
-                onClick={() => go(pendingBuy > 0 ? 'buy' : 'sell')}
-              >
-                <Icon name="warn" size={13} /> {t.app.pending(dirty)}
-              </button>
-            )}
             <div className={`topbar-goal ${goalDone ? 'done' : ''}`}>
               <div className="topbar-goal-top">
                 <span className="topbar-goal-label">{t.dashboard.goalTitleDay}</span>
