@@ -97,8 +97,10 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
     const startTs = periodStart(period);
     let acc = 0;
     const older = [...deals].reverse().filter((d) => d.kind === 'sell');
-    // база: профит до начала периода
-    for (const d of older) if (startTs === null || d.ts < startTs) acc += d.profit;
+    // база: профит до начала периода («Всё время» → база = старт, без двойного счёта)
+    if (startTs !== null) {
+      for (const d of older) if (d.ts < startTs) acc += d.profit;
+    }
     const pts: Array<{ value: number; label: string; sub?: string; ts?: number }> = [
       { value: acc, label: t.dashboard.pointStart, ts: startTs ?? 0 },
     ];

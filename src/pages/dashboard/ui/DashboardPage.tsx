@@ -51,15 +51,16 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const capPoints = useMemo(() => {
     const startTs = periodStart(period);
     // база капитала на начало периода: всё, что было до него
+    // («Всё время» → база = стартовый капитал, сделки только в точках — без двойного счёта)
     let cap = settings.startCapital;
-    const older = [...deals].reverse().filter((d) => startTs === null || d.ts < startTs);
+    const older = startTs === null ? [] : [...deals].reverse().filter((d) => d.ts < startTs);
     for (const d of older) {
       if (d.kind === 'buy') cap -= d.paid;
       else if (d.kind === 'other') cap += d.got - d.paid;
       else cap += d.got;
     }
     // точки внутри периода
-    const inPeriod = [...deals].reverse().filter((d) => startTs === null || d.ts >= startTs);
+    const inPeriod = startTs === null ? [...deals].reverse() : [...deals].reverse().filter((d) => d.ts >= startTs);
     const pts: Array<{
       value: number;
       label: string;
