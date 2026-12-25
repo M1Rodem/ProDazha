@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from 'react';
+﻿import { useMemo, useState, type ReactElement } from 'react';
 import './dashboard.css';
 import { useApp } from '@/entities/app-state';
 import { moneyCur, money, pct, dt } from '@/shared/lib/format';
@@ -34,7 +34,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
 
   const [editCap, setEditCap] = useState(false);
   const capModal = useModalLifecycle(editCap, () => setEditCap(false));
-  const [capInput, setCapInput] = useState('');
+  const [capInput, setCapInput] = useState(0);
   const [capConfirm, setCapConfirm] = useState(false);
   // поправка капитала «за другое»: дельта между введённым и текущим
   const [capFixOpen, setCapFixOpen] = useState(false);
@@ -42,7 +42,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
 
   // «Сохранить» открывает подтверждение: журнал будет сброшен
   function saveCap(): void {
-    if ((Number(capInput) || 0) < 0) return;
+    if (capInput < 0) return;
     setCapConfirm(true);
   }
 
@@ -132,7 +132,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
           clickable={{
             title: t.dashboard.editCapital,
             onOpen: () => {
-              setCapInput(settings.startCapital === 0 ? '' : String(settings.startCapital));
+              setCapInput(settings.startCapital);
               setEditCap(true);
             },
           }}
@@ -145,7 +145,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                 title={t.dashboard.editCapital}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setCapInput(settings.startCapital === 0 ? '' : String(settings.startCapital));
+                  setCapInput(settings.startCapital);
                   setEditCap(true);
                 }}
               >
@@ -201,14 +201,14 @@ export default function DashboardPage({ go }: Props): ReactElement {
           onOk={saveCap}
           ok2Label={t.dashboard.capFixBtn}
           onOk2={() => {
-            const next = Math.max(0, Number(capInput) || 0);
+            const next = Math.max(0, capInput);
             setFixDelta(next - capitalOf(state));
             setCapFixOpen(true);
           }}
           onCancel={() => setEditCap(false)}
           okLabel={t.dashboard.capReplaceBtn}
           cancelLabel={t.common.cancel}
-          hint={t.dashboard.capWillBecome + ' ' + moneyCur(Number(capInput) || 0, cur)}
+          hint={t.dashboard.capWillBecome + ' ' + moneyCur(capInput, cur)}
         />
       )}
 
@@ -218,7 +218,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
           title={t.dashboard.capFixTitle}
           message={t.dashboard.capFixText(
             moneyCur(capitalOf(state), cur),
-            moneyCur(Math.max(0, Number(capInput) || 0), cur),
+            moneyCur(Math.max(0, capInput), cur),
             `${fixDelta >= 0 ? '+' : ''}${moneyCur(fixDelta, cur)}`,
           )}
           confirmLabel={t.dashboard.capFixBtn}
@@ -247,7 +247,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
             void backupNow(state);
             const prevDeals = [...deals];
             const prevStart = settings.startCapital;
-            dispatch({ type: 'applyCapital', value: Math.max(0, Number(capInput) || 0) });
+            dispatch({ type: 'applyCapital', value: Math.max(0, capInput) });
             armUndo(t.toasts.undoCapital, () => {
               dispatch({ type: 'updateSettings', patch: { startCapital: prevStart } });
               for (const d of [...prevDeals].reverse()) dispatch({ type: 'addDeal', deal: d });
@@ -347,3 +347,4 @@ export default function DashboardPage({ go }: Props): ReactElement {
     </div>
   );
 }
+

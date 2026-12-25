@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import MoneyInput from './MoneyInput';
 
 interface Props {
   /** Окно всегда смонтировано родителем (родительский useModalLifecycle держит его в DOM на время закрытия) */
@@ -6,8 +7,8 @@ interface Props {
   title: string;
   /** подпись поля ввода */
   label: string;
-  value: string;
-  onChange(v: string): void;
+  value: number;
+  onChange(v: number): void;
   /** подтверждение (кнопка «Сохранить» и Enter) */
   onOk(): void;
   /** отмена (кнопка, клик по фону, Escape) */
@@ -45,17 +46,13 @@ export default function PromptModal({
         <div className="card-title">{title}</div>
         <label className="fld">
           <span>{label}</span>
-          <input
-            className="in mono"
-            type="number"
+          <MoneyInput
+            value={value}
+            onChange={onChange}
             min={0}
             autoFocus
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') onOk();
-              if (e.key === 'Escape') onCancel();
-            }}
+            onEnter={onOk}
+            onEscape={onCancel}
           />
         </label>
         {hint && <div className="hint">{hint}</div>}

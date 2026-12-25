@@ -54,7 +54,7 @@ function Shell(): ReactElement {
   // цель на день — блок справа в шапке (только на Дашборде)
   const [editGoal, setEditGoal] = useState(false);
   const goalModal = useModalLifecycle(editGoal, () => setEditGoal(false));
-  const [goalInput, setGoalInput] = useState('');
+  const [goalInput, setGoalInput] = useState(0);
   const dayStart = new Date();
   dayStart.setHours(0, 0, 0, 0);
   const dayKey = dayStart.toDateString();
@@ -71,7 +71,7 @@ function Shell(): ReactElement {
   function saveGoal(): void {
     dispatch({
       type: 'updateSettings',
-      patch: { targetDaily: Math.max(0, Math.floor(Number(goalInput) || 0)) },
+      patch: { targetDaily: Math.max(0, Math.floor(goalInput)) },
     });
     setEditGoal(false);
   }
@@ -389,7 +389,7 @@ function Shell(): ReactElement {
                   className="icon-btn topbar-goal-edit"
                   title={t.dashboard.editGoal}
                   onClick={() => {
-                    setGoalInput(goal > 0 ? String(goal) : '');
+                    setGoalInput(goal > 0 ? goal : 0);
                     setEditGoal(true);
                   }}
                 >

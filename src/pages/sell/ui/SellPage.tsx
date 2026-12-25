@@ -118,8 +118,15 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
     [deals, item?.id],
   );
 
-  function repeatLast(): void {
-    if (!item || !lastSale) return;
+  /** смена смысла суммы без изменения итога «чистыми» */
+  function switchMode(next: 'net' | 'gross'): void {
+    if (next === mode) return;
+    const value = next === 'net' ? net : gross;
+    const per = basis === 'unit' && qty > 0 ? value / qty : value;
+    patchSell({ mode: next, amount: Math.round(per * 100) / 100 });
+  }
+
+  function repeatLast(): void {    if (!item || !lastSale) return;
     patchSell({
       qty: lastSale.qty,
       amount: lastSale.got,
@@ -267,26 +274,38 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             <div className="seg mode-seg">
               <button
                 className={`btn seg-btn ${mode === 'net' ? 'active' : ''}`}
-                onClick={() => patchSell({ mode: 'net' })}
+                onClick={() => switchMode('net')}
               >
                 {t.sell.modeNet}
               </button>
               <button
                 className={`btn seg-btn ${mode === 'gross' ? 'active' : ''}`}
-                onClick={() => patchSell({ mode: 'gross' })}
+                onClick={() => switchMode('gross')}
               >
                 {t.sell.modeGross}
               </button>
               <span className="mode-sep" />
               <button
                 className={`btn seg-btn ${basis === 'total' ? 'active' : ''}`}
-                onClick={() => patchSell({ basis: 'total' })}
+                onClick={() => {
+                  if (basis === 'total') return;
+                  patchSell({
+                    basis: 'total',
+                    amount: qty > 0 ? Math.round(amount * qty * 100) / 100 : amount,
+                  });
+                }}
               >
                 {t.sell.basisTotal}
               </button>
               <button
                 className={`btn seg-btn ${basis === 'unit' ? 'active' : ''}`}
-                onClick={() => patchSell({ basis: 'unit' })}
+                onClick={() => {
+                  if (basis === 'unit') return;
+                  patchSell({
+                    basis: 'unit',
+                    amount: qty > 0 ? Math.round((amount / qty) * 100) / 100 : amount,
+                  });
+                }}
               >
                 {t.sell.basisUnit}
               </button>
