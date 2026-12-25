@@ -10,6 +10,19 @@
 .ob-progress .muted { margin-left: auto; font-size: 11.5px; }
 
 .ob-text { font-size: 13.5px; line-height: 1.55; color: var(--text); margin-top: 6px; }
+.ob-keys {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-top: 12px; padding: 10px 12px;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
+}
+.ob-key { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text); }
+.ob-key kbd {
+  flex: 0 0 92px; text-align: center;
+  padding: 2px 6px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--panel-solid);
+  font-family: Consolas, ui-monospace, monospace; font-size: 11.5px; color: var(--accent);
+}
+.ob-key span { color: var(--muted); }
 .ob-hints { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
 .ob-hints code {
   background: var(--panel-2); border: 1px solid var(--border-soft);

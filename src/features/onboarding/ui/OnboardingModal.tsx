@@ -48,11 +48,16 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
         </div>
         <div className="card-title">{current.title}</div>
         <div className="ob-text">{current.text}</div>
-        <div className="ob-hints">
-          <span className="hint muted"><code>Ctrl+K</code> — {t.palette.hint}</span>
-          <span className="hint muted"><code>Ctrl+Enter</code> — {t.onboarding.hintSubmit}</span>
-          <span className="hint muted"><code>Ctrl+Z</code> — {t.onboarding.hintUndo}</span>
-        </div>
+        {last && (
+          <div className="ob-keys">
+            {t.onboarding.hotkeys.map((h) => (
+              <div className="ob-key" key={h.key}>
+                <kbd>{h.key}</kbd>
+                <span>{h.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="btn-row ob-actions">
           <span className="btn-row" style={{ gap: 8 }}>
             {step > 0 && (
