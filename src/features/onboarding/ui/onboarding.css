@@ -1,19 +1,18 @@
-.onboarding { width: min(760px, calc(100vw - 48px)); }
-.ob-steps { display: flex; flex-direction: column; gap: 10px; }
-.ob-step {
-  display: flex; gap: 12px; align-items: flex-start;
-  background: var(--panel-2);
-  border: 1px solid var(--border-soft);
-  border-radius: 12px;
-  padding: 10px 14px;
+.onboarding { width: min(620px, calc(100vw - 48px)); }
+
+.ob-progress { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+.ob-dot {
+  width: 18px; height: 4px; border-radius: 999px;
+  background: var(--border); transition: background 0.2s, width 0.2s;
 }
-.ob-step-num {
-  display: grid; place-items: center;
-  width: 32px; height: 32px; flex-shrink: 0;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent);
-  border-radius: 10px;
+.ob-dot.done { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.ob-dot.on { background: var(--accent); width: 30px; }
+.ob-progress .muted { margin-left: auto; font-size: 11.5px; }
+
+.ob-text { font-size: 13.5px; line-height: 1.55; color: var(--text); margin-top: 6px; }
+.ob-hints { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.ob-hints code {
+  background: var(--panel-2); border: 1px solid var(--border-soft);
+  border-radius: 6px; padding: 1px 5px; font-family: Consolas, ui-monospace, monospace;
 }
-.ob-step-title { font-weight: 700; font-size: 13.5px; }
-.ob-step-text { color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.45; }
+.ob-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; flex-wrap: wrap; }

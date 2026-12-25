@@ -448,6 +448,10 @@ function Shell(): ReactElement {
           markOnboardingSeen();
           setOnboarding(false);
         }}
+        onGo={(id) => {
+          setOnboarding(false);
+          go(id);
+        }}
       />
       {goalModal.visible && (
         <PromptModal
