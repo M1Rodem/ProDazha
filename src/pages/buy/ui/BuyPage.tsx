@@ -224,6 +224,15 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
     armUndo(t.toasts.undoBuy, undo);
   }
 
+  // Ctrl+Enter — записать закупку, не уходя с экрана
+  useEffect(() => {
+    const onSubmit = (): void => {
+      if (filledRows.length > 0) recordBatch();
+    };
+    window.addEventListener('app-submit', onSubmit);
+    return () => window.removeEventListener('app-submit', onSubmit);
+  });
+
   const allSelected =
     rowsData.length > 0 && rowsData.every((x) => selected.has(x.it.id));
 

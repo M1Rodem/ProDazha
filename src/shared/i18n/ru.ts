@@ -47,6 +47,17 @@ export const ru = {
     noData: 'Нет данных для графика',
     qty: (n: number) => `кол-во: ${n} шт`,
   },
+  palette: {
+    placeholder: 'Вкладка, предмет или действие…',
+    tabs: 'Вкладки',
+    items: 'Предметы',
+    actions: 'Действия',
+    itemStock: 'открыть на Складе',
+    itemSell: 'продать',
+    undo: 'Отменить последнее действие',
+    noMatch: 'Ничего не найдено',
+    hint: 'Ctrl+K — палитра команд',
+  },
   marginTone: {
     bad: 'убыток',
     warn: 'тонко',

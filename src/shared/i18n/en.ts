@@ -44,6 +44,17 @@ export const en: Dictionary = {
     noData: 'No data for the chart',
     qty: (n: number) => `amount: ${n} pcs`,
   },
+  palette: {
+    placeholder: 'Tab, item or action…',
+    tabs: 'Tabs',
+    items: 'Items',
+    actions: 'Actions',
+    itemStock: 'open in Stock',
+    itemSell: 'sell',
+    undo: 'Undo last action',
+    noMatch: 'Nothing found',
+    hint: 'Ctrl+K — command palette',
+  },
   marginTone: {
     bad: 'loss',
     warn: 'thin',

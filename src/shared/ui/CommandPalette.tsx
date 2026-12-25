@@ -1,0 +1,195 @@
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useI18n } from '@/shared/i18n';
+import { Icon, type IconName } from '@/shared/ui/Icon';
+import './palette.css';
+
+export interface PaletteTab {
+  id: string;
+  title: string;
+  sub: string;
+  icon: IconName;
+}
+
+export interface PaletteItem {
+  id: string;
+  name: string;
+}
+
+interface Cmd {
+  key: string;
+  group: string;
+  icon: IconName;
+  title: string;
+  sub?: string;
+  run(): void;
+}
+
+interface Props {
+  open: boolean;
+  onClose(): void;
+  tabs: PaletteTab[];
+  items: PaletteItem[];
+  onGoTab(tabId: string): void;
+  onGoStockItem(id: string): void;
+  onGoSellItem(id: string): void;
+  onOpenCalculator(): void;
+  onUndo(): void;
+}
+
+/** Палитра команд (Ctrl+K): вкладки, предметы, быстрые действия */
+export default function CommandPalette({
+  open,
+  onClose,
+  tabs,
+  items,
+  onGoTab,
+  onGoStockItem,
+  onGoSellItem,
+  onOpenCalculator,
+  onUndo,
+}: Props): ReactElement {
+  const { t } = useI18n();
+  const [q, setQ] = useState('');
+  const [cursor, setCursor] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      setQ('');
+      setCursor(0);
+      window.setTimeout(() => inputRef.current?.focus(), 0);
+    }
+  }, [open]);
+
+  const commands = useMemo<Cmd[]>(() => {
+    const out: Cmd[] = [];
+    for (const tab of tabs) {
+      out.push({
+        key: `tab-${tab.id}`,
+        group: t.palette.tabs,
+        icon: tab.icon,
+        title: tab.title,
+        sub: tab.sub,
+        run: () => onGoTab(tab.id),
+      });
+    }
+    for (const item of items) {
+      out.push({
+        key: `stock-${item.id}`,
+        group: t.palette.items,
+        icon: 'warehouse',
+        title: item.name,
+        sub: t.palette.itemStock,
+        run: () => onGoStockItem(item.id),
+      });
+      out.push({
+        key: `sell-${item.id}`,
+        group: t.palette.items,
+        icon: 'trend',
+        title: item.name,
+        sub: t.palette.itemSell,
+        run: () => onGoSellItem(item.id),
+      });
+    }
+    out.push(
+      {
+        key: 'calc',
+        group: t.palette.actions,
+        icon: 'calc',
+        title: t.common.calculator,
+        sub: 'Ctrl+Shift+C',
+        run: () => onOpenCalculator(),
+      },
+      {
+        key: 'undo',
+        group: t.palette.actions,
+        icon: 'swap',
+        title: t.palette.undo,
+        sub: 'Ctrl+Z',
+        run: () => onUndo(),
+      },
+    );
+    return out;
+  }, [tabs, items, t, onGoTab, onGoStockItem, onGoSellItem, onOpenCalculator, onUndo]);
+
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    if (!needle) return commands.filter((c) => c.group === t.palette.tabs || c.key === 'calc' || c.key === 'undo');
+    return commands.filter(
+      (c) => c.title.toLowerCase().includes(needle) || c.sub?.toLowerCase().includes(needle),
+    );
+  }, [commands, q, t]);
+
+  useEffect(() => {
+    setCursor(0);
+  }, [q]);
+
+  useEffect(() => {
+    const el = listRef.current?.children[cursor] as HTMLElement | undefined;
+    el?.scrollIntoView({ block: 'nearest' });
+  }, [cursor]);
+
+  if (!open) return <></>;
+
+  function run(c: Cmd): void {
+    onClose();
+    c.run();
+  }
+
+  function onKeyDown(e: React.KeyboardEvent): void {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setCursor((c) => Math.min(c + 1, Math.max(0, filtered.length - 1)));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setCursor((c) => Math.max(0, c - 1));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const c = filtered[cursor];
+      if (c) run(c);
+    }
+  }
+
+  return (
+    <div className="palette-overlay" onClick={onClose}>
+      <div className="palette" onClick={(e) => e.stopPropagation()}>
+        <div className="palette-input-row">
+          <Icon name="search" size={16} />
+          <input
+            ref={inputRef}
+            className="in palette-input"
+            placeholder={t.palette.placeholder}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={onKeyDown}
+          />
+          <kbd className="palette-kbd">Esc</kbd>
+        </div>
+        <div className="palette-list" ref={listRef}>
+          {filtered.length === 0 && <div className="palette-empty">{t.palette.noMatch}</div>}
+          {filtered.map((c, i) => (
+            <button
+              key={c.key}
+              className={`palette-item ${i === cursor ? 'hl' : ''}`}
+              onMouseEnter={() => setCursor(i)}
+              onClick={() => run(c)}
+            >
+              <span className="palette-icon">
+                <Icon name={c.icon} size={16} />
+              </span>
+              <span className="palette-text">
+                <b>{c.title}</b>
+                {c.sub && <span className="muted">{c.sub}</span>}
+              </span>
+              <span className="palette-group muted">{c.group}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

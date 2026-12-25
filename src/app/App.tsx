@@ -9,8 +9,10 @@ import { I18nProvider, useI18n } from '@/shared/i18n';
 import { moneyCur } from '@/shared/lib/format';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { toast } from '@/shared/lib/toast';
+import { runUndo } from '@/shared/lib/undo';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { Icon, type IconName } from '@/shared/ui/Icon';
+import CommandPalette from '@/shared/ui/CommandPalette';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import Toasts from '@/shared/ui/Toasts';
 import PromptModal from '@/shared/ui/PromptModal';
@@ -42,6 +44,7 @@ function Shell(): ReactElement {
   const cur = settings.currency;
   const goal = settings.targetDaily;
   const [active, setActive] = useState('dash');
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   // X сворачивает в трей (как Discord), если включено в настройках; полный выход — меню трея
   useEffect(() => {
@@ -231,6 +234,50 @@ function Shell(): ReactElement {
 
   const tab = TABS.find((x) => x.id === active) ?? TABS[0];
 
+  // глобальные горячие клавиши: палитра, вкладки, запись формы, отмена, калькулятор
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      const el = e.target as HTMLElement | null;
+      const typing =
+        !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+      const mod = e.ctrlKey || e.metaKey;
+
+      if (mod && !e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+        return;
+      }
+      if (mod && e.shiftKey && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        void openCalculator();
+        return;
+      }
+      if (mod && e.key === 'Enter') {
+        e.preventDefault();
+        window.dispatchEvent(new Event('app-submit'));
+        return;
+      }
+      if (mod && !e.shiftKey && e.key.toLowerCase() === 'z' && !typing) {
+        e.preventDefault();
+        const label = runUndo();
+        toast(label ? t.toasts.undoDone(label) : t.toasts.undoNone);
+        return;
+      }
+      if (e.altKey && /^[1-7]$/.test(e.key)) {
+        e.preventDefault();
+        const target = TABS[Number(e.key) - 1];
+        if (target) {
+          setActive(target.id);
+          setFocus({});
+        }
+        return;
+      }
+      if (e.key === 'Escape' && paletteOpen) setPaletteOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   // колесо мыши не должно менять число в number-инпутах
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
@@ -357,6 +404,23 @@ function Shell(): ReactElement {
           {tab.node(go)}
         </div>
       </main>
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        tabs={TABS.map((x) => ({ id: x.id, title: x.title, sub: x.sub, icon: x.icon }))}
+        items={state.items.filter((i) => i.active).map((i) => ({ id: i.id, name: i.name }))}
+        onGoTab={(id) => {
+          setActive(id);
+          setFocus({});
+        }}
+        onGoStockItem={(id) => go('stock', { stockItem: id })}
+        onGoSellItem={(id) => go('sell', { sellItem: id })}
+        onOpenCalculator={() => void openCalculator()}
+        onUndo={() => {
+          const label = runUndo();
+          toast(label ? t.toasts.undoDone(label) : t.toasts.undoNone);
+        }}
+      />
       <OnboardingModal
         open={onboarding}
         onClose={() => {

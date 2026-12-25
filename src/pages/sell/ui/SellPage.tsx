@@ -174,6 +174,15 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
     patchSell({ qty: 0, amount: 0 });
   }
 
+  // Ctrl+Enter — записать продажу текущей позиции
+  useEffect(() => {
+    const onSubmit = (): void => {
+      if (!disabled) doSell();
+    };
+    window.addEventListener('app-submit', onSubmit);
+    return () => window.removeEventListener('app-submit', onSubmit);
+  });
+
   const sales = deals.filter((d) => d.kind === 'sell').slice(0, 6);
   const disabled = !item || qty <= 0 || net <= 0;
 
