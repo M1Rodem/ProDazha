@@ -1,17 +1,20 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, type ReactElement } from 'react';
 import './sell.css';
 import { useApp } from '@/entities/app-state';
-import { capitalOf } from '@/shared/lib/calc';
-import { money, moneyCur, dt, clampNum, curSuffix } from '@/shared/lib/format';
+import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
+import { money, moneyCur, dt, uid, curSuffix } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { Icon } from '@/shared/ui/Icon';
 import Select from '@/shared/ui/Select';
+import MoneyInput from '@/shared/ui/MoneyInput';
 import { SELL_CHANNEL_KEY } from '@/shared/lib/storage-keys';
 import type { NavFocus } from '@/shared/lib/nav';
+import type { Deal, DealChannel } from '@/entities/deal/model/types';
+import type { SellDraft } from '@/entities/app-state/model/state';
 
-const QTY_PRESETS = [1, 2, 25, 50, 100, 500];
+const QTY_PRESETS = [1, 5, 10, 25, 50];
 
 interface Props {
   go(tab: string, focus?: NavFocus): void;
@@ -23,101 +26,153 @@ interface Props {
 export default function SellPage({ go, focusItem, onFocused }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
-  const { items, deals, settings } = state;
+  const { items, deals, settings, draft } = state;
   const cur = settings.currency;
   const comm = settings.commission;
 
-  const sellable = items.filter((it) => it.active);
-  const [idx, setIdx] = useState(0);
-  const [qty, setQty] = useState(0);
-  // канал сделки: на аукционе (комиссия из настроек) или напрямую (без комиссии)
-  const [channel, setChannel] = useState<'auction' | 'direct'>(() => {
-    try {
-      const v = localStorage.getItem(SELL_CHANNEL_KEY);
-      return v === 'direct' ? 'direct' : 'auction';
-    } catch {
-      return 'auction';
-    }
-  });
+  const sellable = useMemo(() => items.filter((it) => it.active), [items]);
+  const sell = draft.sell;
+  const item = sellable.find((i) => i.id === sell?.itemId) ?? null;
+
+  // черновик формы живёт в состоянии: позиция, кол-во, сумма, канал и комиссия не теряются
   useEffect(() => {
+    if (sell) return;
+    let saved: string | null = null;
     try {
-      localStorage.setItem(SELL_CHANNEL_KEY, channel);
+      saved = localStorage.getItem(SELL_CHANNEL_KEY);
     } catch {
-      // хранилище недоступно — запоминаем только в сессии
+      saved = null;
     }
-  }, [channel]);
-  // «получил за сделку» — фактическая сумма за всё проданное кол-во
-  const [received, setReceived] = useState(0);
-  const [receivedAuto, setReceivedAuto] = useState(true);
+    dispatch({
+      type: 'setSellDraft',
+      draft: {
+        itemId: sellable[0]?.id ?? '',
+        qty: 0,
+        amount: 0,
+        channel: saved === 'direct' ? 'direct' : 'auction',
+        commission: comm,
+        mode: 'net',
+        basis: 'total',
+      },
+    });
+  }, [sell, sellable, dispatch, comm]);
 
-  const item = sellable[idx];
-  const capital = capitalOf(state);
-  const qtyCapped = item ? Math.min(Math.max(0, qty), item.stock) : 0;
-  const blocked = item ? qty > item.stock : false;
+  function patchSell(patch: Partial<SellDraft>): void {
+    dispatch({
+      type: 'setSellDraft',
+      draft: {
+        itemId: item?.id ?? '',
+        qty: 0,
+        amount: 0,
+        channel: 'auction',
+        commission: comm,
+        mode: 'net',
+        basis: 'total',
+        ...(sell ?? {}),
+        ...patch,
+      },
+    });
+  }
 
-  // «получил чистыми» — ввод по факту сделки; покупатель платит больше (аукцион снимает комиссию)
-  const commRate = channel === 'auction' ? comm : 0;
-  const net = received; // чистыми на руки — то, что ввели
-  const gross = commRate > 0 && commRate < 1 ? received / (1 - commRate) : received; // покупатель платит
-  const commission = gross - net;
-  const cost = item ? item.buy * qtyCapped : 0;
-  const profit = net - cost;
-  const capitalAfter = capital + net;
-  const unit = qtyCapped > 0 ? net / qtyCapped : 0; // фактическая цена за шт (чистыми)
-  const breakEvenNet = item ? item.buy * qtyCapped : 0; // чистыми, чтобы выйти в ноль
-
-  // если выбранный предмет исчез (удалён/деактивирован) — сброс на первый доступный
+  // выбранная позиция исчезла из прайса — переключаемся на первую доступную
   useEffect(() => {
-    if (idx >= sellable.length && sellable.length > 0) {
-      setIdx(0);
-      setQty(0);
-      setReceived(0);
-      setReceivedAuto(true);
+    if (sell && sellable.length > 0 && !sellable.some((x) => x.id === sell.itemId)) {
+      patchSell({ itemId: sellable[0].id, qty: 0, amount: 0 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idx, sellable.length]);
+  }, [sellable, sell]);
 
   // переход с другой вкладки (например, со Склада): выбрать нужную позицию
   useEffect(() => {
     if (!focusItem) return;
-    const i = sellable.findIndex((x) => x.id === focusItem);
-    if (i >= 0) pick(i);
+    if (!sellable.some((x) => x.id === focusItem)) return;
+    patchSell({ itemId: focusItem, qty: 0, amount: 0 });
     onFocused?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusItem]);
 
-  // смена кол-ва автозаполняет «получил чистыми» из прайса (цена − комиссия канала), пока поле не тронуто вручную
-  function setQtyAuto(q: number): void {
-    setQty(q);
-    if (receivedAuto && item) {
-      const sellNet = channel === 'auction' ? item.sell * (1 - comm) : item.sell;
-      setReceived(sellNet * q);
-    }
+  const qty = sell?.qty ?? 0;
+  const basis = sell?.basis ?? 'total';
+  const mode = sell?.mode ?? 'net';
+  const channel: DealChannel = sell?.channel ?? 'auction';
+  // ставка комиссии этой сделки: у прямой сделки её нет
+  const rate = channel === 'auction' ? Math.min(1, Math.max(0, sell?.commission ?? comm)) : 0;
+  const amount = sell?.amount ?? 0;
+
+  // сумма может означать «за сделку» или «за штуку» и «чистыми» или «платит покупатель»
+  const base = basis === 'unit' ? amount * qty : amount;
+  const net = mode === 'gross' ? base * (1 - rate) : base;
+  const gross = mode === 'gross' ? base : rate < 1 ? base / (1 - rate) : base;
+  const commissionValue = gross - net;
+
+  const costUnit = item ? avgBuyPrice(deals, item.id) ?? item.buy : 0;
+  const cost = costUnit * qty;
+  const profit = net - cost;
+  const capital = capitalOf(state);
+  const capitalAfter = capital + net;
+  const unit = qty > 0 ? net / qty : 0;
+  const overStock = item !== null && qty > item.stock;
+  const lastSale = useMemo(
+    () => deals.find((d) => d.kind === 'sell' && d.itemId === item?.id),
+    [deals, item?.id],
+  );
+
+  function repeatLast(): void {
+    if (!item || !lastSale) return;
+    patchSell({
+      qty: lastSale.qty,
+      amount: lastSale.got,
+      mode: 'net',
+      basis: 'total',
+      channel: lastSale.channel,
+      commission: lastSale.commission ?? (lastSale.channel === 'auction' ? comm : 0),
+    });
   }
 
-  function pick(idx: number): void {
-    setIdx(idx);
-    setQty(0);
-    setReceived(0);
-    setReceivedAuto(true);
+  /** подставить сумму по прайсу продажи (чистыми, за всю сделку) */
+  function fillByPrice(): void {
+    if (!item || qty <= 0) return;
+    const c = channel === 'auction' ? comm : 0;
+    patchSell({ amount: item.sell * (1 - c) * qty, mode: 'net', basis: 'total' });
   }
 
   function doSell(): void {
-    if (!item || qtyCapped <= 0 || received <= 0) return;
-    dispatch({
-      type: 'sell',
-      itemId: item.id,
-      qty: qtyCapped,
-      received,
+    if (!item || qty <= 0 || net <= 0) return;
+    const deal: Deal = {
+      id: uid(),
+      ts: Date.now(),
+      kind: 'sell',
       channel,
+      itemId: item.id,
+      itemName: item.name,
+      qty,
+      price: qty > 0 ? gross / qty : 0,
+      paid: cost,
+      got: net,
+      profit,
+      commission: rate,
+    };
+    const prevStock = item.stock;
+    dispatch({ type: 'addDeal', deal });
+    // транзитная продажа: остаток не уходит в минус
+    dispatch({
+      type: 'updateItem',
+      id: item.id,
+      patch: { stock: Math.max(0, prevStock - qty) },
     });
-    toast(t.toasts.sold(qtyCapped, moneyCur(net, cur), money(profit)));
-    setQty(0);
-    setReceived(0);
-    setReceivedAuto(true);
+    toast(t.toasts.sold(qty, moneyCur(net, cur), money(profit)), 5200, {
+      label: t.journal.undo,
+      run: () => {
+        dispatch({ type: 'removeDeal', id: deal.id });
+        dispatch({ type: 'updateItem', id: item.id, patch: { stock: prevStock } });
+        toast(t.sell.undone);
+      },
+    });
+    patchSell({ qty: 0, amount: 0 });
   }
 
   const sales = deals.filter((d) => d.kind === 'sell').slice(0, 6);
+  const disabled = !item || qty <= 0 || net <= 0;
 
   return (
     <div className="page">
@@ -129,22 +184,20 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
           <div className="seg channel-seg">
             <button
               className={`btn seg-btn ${channel === 'auction' ? 'active' : ''}`}
-              onClick={() => setChannel('auction')}
+              onClick={() => patchSell({ channel: 'auction', commission: rate || comm })}
             >
               <Icon name="globe" size={14} /> {t.sell.channelAuction}
             </button>
             <button
               className={`btn seg-btn ${channel === 'direct' ? 'active' : ''}`}
-              onClick={() => setChannel('direct')}
+              onClick={() => patchSell({ channel: 'direct' })}
             >
               <Icon name="tag" size={14} /> {t.sell.channelDirect}
             </button>
           </div>
 
           <div className="fld">
-            <span>
-              {t.sell.position}
-            </span>
+            <span>{t.sell.position}</span>
             <Select
               value={item?.id ?? ''}
               searchable
@@ -154,28 +207,29 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                   ? sellable.map((it) => ({ value: it.id, label: t.sell.optionStock(it.name, it.stock) }))
                   : [{ value: '', label: t.sell.noPositions }]
               }
-              onChange={(id) => pick(sellable.findIndex((x) => x.id === id))}
+              onChange={(id) => patchSell({ itemId: id, qty: 0, amount: 0 })}
             />
           </div>
 
           <div className="fld">
             <span>
-              {t.sell.qty} {blocked && <b className="bad">{t.sell.qtyOver}</b>}
+              {t.sell.qty}
+              {overStock && <b className="warn-inline"> · {t.sell.qtyOver}</b>}
             </span>
             <div className="qty-line">
-              <input
-                className="in mono qty-input"
-                type="number"
+              <MoneyInput
+                className="qty-input"
+                value={qty}
+                onChange={(v) => patchSell({ qty: v })}
                 min={0}
+                max={999999}
                 placeholder="0"
-                value={qty === 0 ? '' : qty}
-                onChange={(e) => setQtyAuto(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
               />
               {QTY_PRESETS.map((q) => (
                 <button
                   key={q}
                   className={`btn chip-btn qchip ${qty === q ? 'active' : ''}`}
-                  onClick={() => setQtyAuto(q)}
+                  onClick={() => patchSell({ qty: q })}
                 >
                   {q}
                   {t.sell.pcs}
@@ -184,70 +238,91 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               <button
                 className={`btn chip-btn qchip ${item != null && qty === item.stock && item.stock > 0 ? 'active' : ''}`}
                 disabled={!item || item.stock <= 0}
-                onClick={() => setQtyAuto(item?.stock ?? 0)}
+                onClick={() => patchSell({ qty: item?.stock ?? 0 })}
               >
                 {t.sell.allStock}
               </button>
             </div>
-          </div>
-
-          <div className="fld">
-            <span>{t.sell.receivedLabel}</span>
-            <input
-              className="in mono"
-              type="number"
-              min={0}
-              value={received === 0 ? '' : received}
-              onChange={(e) => {
-                setReceived(Math.max(0, Number(e.target.value) || 0));
-                setReceivedAuto(false);
-              }}
-            />
-            <em className="hint">
-              {t.sell.receivedPerUnit(`${money(unit)}${curSuffix(cur)}`, t.sell.pcs)}
-            </em>
-            {item && item.buy > 0 && qtyCapped > 0 && (
-              <em className="hint accent">
-                {t.sell.breakEvenHint(money(breakEvenNet), money(breakEvenNet / Math.max(1, qtyCapped)))}
+            {overStock && (
+              <em className="hint warn-inline">
+                {t.sell.overStockTransit(item?.stock ?? 0)}
               </em>
             )}
           </div>
 
-          {/* канал-зависимый блок: плавно сворачивается/разворачивается без пересборки */}
-          <div className="channel-extra">
-            <div className={`collapse ${channel === 'auction' ? 'open' : ''}`}>
-              <div className="fld">
-                <span>{t.sell.commissionField}</span>
-                <input
-                  className="in mono"
-                  type="number"
-                  min={0}
-                  max={50}
-                  step={0.5}
-                  value={Math.round(comm * 1000) / 10 || ''}
-                  onChange={(e) =>
-                    dispatch({
-                      type: 'updateSettings',
-                      patch: { commission: clampNum(Number(e.target.value) / 100, 0, 0.5) },
-                    })
-                  }
-                />
-                <em className="hint">
-                  {t.sell.commissionHint(moneyCur(commission / Math.max(1, qtyCapped), cur), t.sell.pcs)}
-                </em>
-                <em className="hint muted">{t.sell.commissionGlobal}</em>
-              </div>
+          <div className="fld">
+            <span>{t.sell.amountLabel}</span>
+            <div className="seg mode-seg">
+              <button
+                className={`btn seg-btn ${mode === 'net' ? 'active' : ''}`}
+                onClick={() => patchSell({ mode: 'net' })}
+              >
+                {t.sell.modeNet}
+              </button>
+              <button
+                className={`btn seg-btn ${mode === 'gross' ? 'active' : ''}`}
+                onClick={() => patchSell({ mode: 'gross' })}
+              >
+                {t.sell.modeGross}
+              </button>
+              <span className="mode-sep" />
+              <button
+                className={`btn seg-btn ${basis === 'total' ? 'active' : ''}`}
+                onClick={() => patchSell({ basis: 'total' })}
+              >
+                {t.sell.basisTotal}
+              </button>
+              <button
+                className={`btn seg-btn ${basis === 'unit' ? 'active' : ''}`}
+                onClick={() => patchSell({ basis: 'unit' })}
+              >
+                {t.sell.basisUnit}
+              </button>
             </div>
-            <div className={`collapse ${channel === 'direct' ? 'open' : ''}`}>
-              <em className="hint muted">{t.sell.directHint}</em>
+            <MoneyInput
+              value={amount}
+              onChange={(v) => patchSell({ amount: v })}
+              min={0}
+              placeholder={basis === 'unit' ? t.sell.amountUnitPh : t.sell.amountPh}
+            />
+            <em className="hint">
+              {t.sell.receivedPerUnit(`${money(unit)}${curSuffix(cur)}`, t.sell.pcs)}
+            </em>
+            {item && item.buy > 0 && qty > 0 && (
+              <em className="hint accent">
+                {t.sell.breakEvenHint(money(cost), money(costUnit))}
+              </em>
+            )}
+            <div className="sell-quick">
+              <button className="btn chip-btn" disabled={!lastSale} onClick={repeatLast}>
+                <Icon name="swap" size={12} /> {t.sell.repeatLast}
+              </button>
+              <button className="btn chip-btn" disabled={!item || qty <= 0} onClick={fillByPrice}>
+                {t.sell.fillByPrice}
+              </button>
             </div>
           </div>
-          {blocked && (
-            <div className="note bad-note">
-              <Icon name="warn" size={15} />
-              <span>{t.sell.overStock(item?.stock ?? 0)}</span>
+
+          {/* комиссия этой сделки — глобальная настройка остаётся значением по умолчанию */}
+          {channel === 'auction' && (
+            <div className="fld">
+              <span>{t.sell.commissionDeal}</span>
+              <MoneyInput
+                value={Math.round(rate * 1000) / 10}
+                onChange={(v) => patchSell({ commission: Math.min(0.5, Math.max(0, v / 100)) })}
+                integer={false}
+                min={0}
+                max={50}
+                suffix="%"
+              />
+              <em className="hint muted">{t.sell.commissionDealHint(Math.round(comm * 1000) / 10)}</em>
             </div>
           )}
+          {channel === 'direct' && <em className="hint muted">{t.sell.directHint}</em>}
+
+          <button className="btn btn-accent wide-btn" disabled={disabled} onClick={doSell}>
+            <Icon name="tag" size={15} /> {t.sell.record}
+          </button>
         </div>
 
         <div className="card result">
@@ -258,8 +333,8 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
           </div>
           <div className={`collapse res-collapse ${channel === 'auction' ? 'open' : ''}`}>
             <div className="res-row">
-              <span>{t.sell.commission(Math.round(comm * 100))}</span>
-              <b className="bad mono">−{moneyCur(commission, cur)}</b>
+              <span>{t.sell.commission(Math.round(rate * 100))}</span>
+              <b className="bad mono">−{moneyCur(commissionValue, cur)}</b>
             </div>
           </div>
           <div className="res-row">
@@ -281,14 +356,6 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               {moneyCur(useCountUp(profit), cur)}
             </b>
           </div>
-
-          <button
-            className="btn btn-accent wide-btn"
-            disabled={qtyCapped <= 0 || received <= 0 || blocked}
-            onClick={doSell}
-          >
-            <Icon name="tag" size={15} /> {t.sell.record}
-          </button>
         </div>
       </div>
 
@@ -297,51 +364,49 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
         {sales.length === 0 ? (
           <div className="empty">{t.sell.recentEmpty}</div>
         ) : (
-          <>
-            <div className="tbl-wrap scroll-y">
-              <table className="tbl zebra">
-                <thead>
-                  <tr>
-                    <th>{t.sell.thDate}</th>
-                    <th>{t.sell.thChannel}</th>
-                    <th>{t.sell.thItem}</th>
-                    <th>{t.sell.thQty}</th>
-                    <th>{t.sell.thPrice}</th>
-                    <th>{t.sell.thNet}</th>
-                    <th>{t.sell.thProfit}</th>
+          <div className="tbl-wrap scroll-y">
+            <table className="tbl zebra">
+              <thead>
+                <tr>
+                  <th>{t.sell.thDate}</th>
+                  <th>{t.sell.thChannel}</th>
+                  <th>{t.sell.thItem}</th>
+                  <th>{t.sell.thQty}</th>
+                  <th>{t.sell.thPrice}</th>
+                  <th>{t.sell.thNet}</th>
+                  <th>{t.sell.thProfit}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sales.map((d) => (
+                  <tr
+                    key={d.id}
+                    data-deal-id={d.id}
+                    className="row-link"
+                    title={t.common.openInJournal}
+                    onClick={() => go('journal', { deal: d.id })}
+                  >
+                    <td className="muted">{dt(d.ts)}</td>
+                    <td>
+                      <span className={`chip ${d.channel === 'direct' ? 'tone-ok' : 'tone-warn'}`}>
+                        {d.channel === 'direct' ? t.sell.channelDirect : t.sell.channelAuction}
+                      </span>
+                    </td>
+                    <td>{d.itemName}</td>
+                    <td className="mono num">
+                      {d.qty} {t.sell.pcs}
+                    </td>
+                    <td className="mono num">{moneyCur(d.price, cur)}</td>
+                    <td className="mono num">{d.got > 0 ? moneyCur(d.got, cur) : '—'}</td>
+                    <td className="mono num accent">
+                      {d.profit >= 0 ? '+' : ''}
+                      {moneyCur(d.profit, cur)}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {sales.map((d) => (
-                    <tr
-                      key={d.id}
-                      data-deal-id={d.id}
-                      className="row-link"
-                      title={t.common.openInJournal}
-                      onClick={() => go('journal', { deal: d.id })}
-                    >
-                      <td className="muted">{dt(d.ts)}</td>
-                      <td>
-                        <span className={`chip ${d.channel === 'direct' ? 'tone-ok' : 'tone-warn'}`}>
-                          {d.channel === 'direct' ? t.sell.channelDirect : t.sell.channelAuction}
-                        </span>
-                      </td>
-                      <td>{d.itemName}</td>
-                      <td className="mono num">
-                        {d.qty} {t.sell.pcs}
-                      </td>
-                      <td className="mono num">{moneyCur(d.price, cur)}</td>
-                      <td className="mono num">{d.got > 0 ? moneyCur(d.got, cur) : '—'}</td>
-                      <td className="mono num accent">
-                        {d.profit >= 0 ? '+' : ''}
-                        {moneyCur(d.profit, cur)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

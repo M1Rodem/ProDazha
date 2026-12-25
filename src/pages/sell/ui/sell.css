@@ -37,3 +37,11 @@
 .result { display: flex; flex-direction: column; }
 .result .card-title { margin-bottom: 6px; }
 .result .btn.wide-btn { margin-top: auto; }
+
+/* режим суммы: чистыми / платит покупатель, за сделку / за штуку */
+.mode-seg { flex-wrap: wrap; }
+.mode-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
+.sell-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.sell-quick .chip-btn { padding: 5px 10px; font-size: 12px; border-radius: 999px; }
+.warn-inline { color: var(--warn); font-weight: 700; font-size: 12px; }
+.hint.warn-inline { font-weight: 400; }
