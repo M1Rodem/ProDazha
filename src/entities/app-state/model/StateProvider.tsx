@@ -228,10 +228,15 @@ export function StateProvider({ children }: { children: ReactNode }): ReactEleme
       document.documentElement.dataset.theme = state.settings.theme;
       document.documentElement.dataset.accent = state.settings.accent;
     };
-    // плавный кроссфейд всех цветов при смене темы/акцента (View Transitions, Chromium)
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-    if (typeof doc.startViewTransition === 'function') doc.startViewTransition(apply);
-    else apply();
+    // плавный кроссфейд всех цветов при смене темы/акцента (View Transitions, Chromium).
+    // старт нового перехода во время старого — норма: его отмену (AbortError) глушим,
+    // иначе она всплывает unhandled-рекцией на весь экран
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+    if (typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(apply).finished.catch(() => {});
+    } else apply();
   }, [state.settings.theme, state.settings.accent]);
 
   const setCatalog = (c: Catalog): void => {
