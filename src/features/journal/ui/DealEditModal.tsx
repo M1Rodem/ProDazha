@@ -61,6 +61,7 @@ export default function DealEditModal({ deal, onClose }: Props): ReactElement {
             onChange={setQty}
             min={deal.kind === 'inventory' ? -999999 : 0}
             max={999999}
+            disabled={deal.kind === 'other'}
           />
         </label>
 

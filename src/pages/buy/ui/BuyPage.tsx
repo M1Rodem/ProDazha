@@ -122,27 +122,31 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const buys = useMemo(() => deals.filter((d) => d.kind === 'buy'), [deals]);
 
-  const rowsData = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    const list = items
+  const rowsAll = useMemo(() => {
+    return items
       .filter((it) => it.active)
-      .filter((it) => !needle || it.name.toLowerCase().includes(needle))
       .map((it) => {
         const r = rowFor(it.id, it.buy);
         const sum = r.qty * r.price;
         const unitProfit = it.sell > 0 ? it.sell * (1 - comm) - r.price : null;
         const margin = it.sell > 0 && r.price > 0 ? it.sell * (1 - comm) - r.price : null;
         const marginRatio = it.sell > 0 && r.price > 0 ? marginPct(r.price, it.sell, comm) : -Infinity;
-        return { it, r, sum, unitProfit, margin, marginRatio };      });
+        return { it, r, sum, unitProfit, margin, marginRatio };
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, comm, buyRows]);
+
+  const rowsData = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const list = rowsAll.filter((x) => !needle || x.it.name.toLowerCase().includes(needle));
     if (sort === 'margin') return [...list].sort((a, b) => b.marginRatio - a.marginRatio);
     if (sort === 'name') return [...list].sort((a, b) => a.it.name.localeCompare(b.it.name));
     if (sort === 'stock') return [...list].sort((a, b) => b.it.stock - a.it.stock);
     return list;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, q, sort, comm, buyRows]);
+  }, [rowsAll, q, sort]);
 
-  const total = rowsData.reduce((s, x) => s + x.sum, 0);
-  const filledRows = rowsData.filter((x) => x.r.qty > 0 && x.r.price > 0);
+  const total = rowsAll.reduce((s, x) => s + x.sum, 0);
+  const filledRows = rowsAll.filter((x) => x.r.qty > 0 && x.r.price > 0);
   const filled = filledRows.length;
 
   async function copyTotal(): Promise<void> {

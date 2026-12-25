@@ -182,8 +182,16 @@ function reducer(state: AppState, action: Action): AppState {
         const unit = src.qty > 0 ? src.paid / src.qty : next.price;
         next.paid = unit * next.qty;
         next.profit = next.got - next.paid;
-      } else {
+      } else if (src.kind === 'inventory') {
         next.paid = 0;
+        next.got = 0;
+        next.profit = 0;
+      } else {
+        // поправка капитала: сумма и знак не редактируются, сохраняем как было
+        next.qty = src.qty;
+        next.price = src.price;
+        next.paid = src.paid;
+        next.got = src.got;
         next.profit = 0;
       }
       // правка меняет остаток на разницу количеств
