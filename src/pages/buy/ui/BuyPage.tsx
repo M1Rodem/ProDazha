@@ -357,14 +357,16 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
       </div>
 
       <div className="card">
-        <button
-          className="btn btn-accent wide-btn"
-          disabled={filled === 0}
-          onClick={recordBatch}
-          title={t.buy.recordTitle}
-        >
-          <Icon name="save" size={15} /> {t.buy.record(filled)}
-        </button>
+        <Tooltip title={t.buy.record(filled)} text={t.buy.tipRecord}>
+          <button
+            className="btn btn-accent wide-btn"
+            disabled={filled === 0}
+            onClick={recordBatch}
+            title={t.buy.recordTitle}
+          >
+            <Icon name="save" size={15} /> {t.buy.record(filled)}
+          </button>
+        </Tooltip>
         <div className="hint muted" style={{ marginTop: 8 }}>
           {t.buy.recordHint}
         </div>

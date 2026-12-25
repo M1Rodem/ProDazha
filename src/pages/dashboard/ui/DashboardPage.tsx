@@ -15,6 +15,7 @@ import PeriodFilter, { periodStart, type Period } from '@/shared/ui/PeriodFilter
 import LineChart from '@/shared/ui/charts/LineChart';
 import StatCard from '@/shared/ui/StatCard';
 import { Icon } from '@/shared/ui/Icon';
+import Tooltip from '@/shared/ui/Tooltip';
 
 interface Props {
   go(tab: string, focus?: NavFocus): void;
@@ -128,67 +129,83 @@ export default function DashboardPage({ go }: Props): ReactElement {
   return (
     <div className="page">
       <div className="stat-grid">
-        <StatCard
-          clickable={{
-            title: t.dashboard.editCapital,
-            onOpen: () => {
-              setCapInput(settings.startCapital);
-              setEditCap(true);
-            },
-          }}
-          labelClass="with-icon"
-          label={
-            <>
-              <Icon name="dash" size={13} /> {t.dashboard.capital}
-              <button
-                className="icon-btn cap-edit"
-                title={t.dashboard.editCapital}
-                onClick={(e) => {
-                  e.stopPropagation();
+        <Tooltip title={t.dashboard.capital} text={t.dashboard.tipCapital}>
+          <div className="tip-fill">
+            <StatCard
+              clickable={{
+                title: t.dashboard.editCapital,
+                onOpen: () => {
                   setCapInput(settings.startCapital);
                   setEditCap(true);
-                }}
-              >
-                <Icon name="edit" size={11} />
-              </button>
-            </>
-          }
-          value={<span className="accent">{moneyCur(useCountUp(capital), cur)}</span>}
-          sub={`${t.dashboard.capitalDelta}: ${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`}
-        />
-        <StatCard
-          clickable={{ title: t.common.openInStock, onOpen: () => go('stock') }}
-          labelClass="with-icon"
-          label={
-            <>
-              <Icon name="warehouse" size={13} /> {t.dashboard.invested}
-            </>
-          }
-          value={moneyCur(econ.invested, cur)}
-          sub={t.dashboard.investedSub(units)}
-        />
-        <StatCard
-          clickable={{ title: t.common.openInStock, onOpen: () => go('stock') }}
-          labelClass="with-icon"
-          label={
-            <>
-              <Icon name="trend" size={13} /> {t.dashboard.stockProfit}
-            </>
-          }
-          value={<span className="accent">{moneyCur(econ.profit, cur)}</span>}
-          sub={t.dashboard.expectedSub}
-        />
-        <StatCard
-          clickable={{ title: t.common.openInJournal, onOpen: () => go('journal') }}
-          labelClass="with-icon"
-          label={
-            <>
-              <Icon name="book" size={13} /> {t.dashboard.dealsToday}
-            </>
-          }
-          value={moneyCur(todayProfit, cur)}
-          sub={t.dashboard.dealsTodaySub(buys, sells)}
-        />
+                },
+              }}
+              labelClass="with-icon"
+              label={
+                <>
+                  <Icon name="dash" size={13} /> {t.dashboard.capital}
+                  <button
+                    className="icon-btn cap-edit"
+                    title={t.dashboard.editCapital}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCapInput(settings.startCapital);
+                      setEditCap(true);
+                    }}
+                  >
+                    <Icon name="edit" size={11} />
+                  </button>
+                </>
+              }
+              value={<span className="accent">{moneyCur(useCountUp(capital), cur)}</span>}
+              sub={`${t.dashboard.capitalDelta}: ${totalProfit >= 0 ? '+' : ''}${moneyCur(totalProfit, cur)}`}
+            />
+          </div>
+        </Tooltip>
+        <Tooltip title={t.dashboard.invested} text={t.dashboard.tipInvested}>
+          <div className="tip-fill">
+            <StatCard
+              clickable={{ title: t.common.openInStock, onOpen: () => go('stock') }}
+              labelClass="with-icon"
+              label={
+                <>
+                  <Icon name="warehouse" size={13} /> {t.dashboard.invested}
+                </>
+              }
+              value={moneyCur(econ.invested, cur)}
+              sub={t.dashboard.investedSub(units)}
+            />
+          </div>
+        </Tooltip>
+        <Tooltip title={t.dashboard.stockProfit} text={t.dashboard.tipExpectedProfit}>
+          <div className="tip-fill">
+            <StatCard
+              clickable={{ title: t.common.openInStock, onOpen: () => go('stock') }}
+              labelClass="with-icon"
+              label={
+                <>
+                  <Icon name="trend" size={13} /> {t.dashboard.stockProfit}
+                </>
+              }
+              value={<span className="accent">{moneyCur(econ.profit, cur)}</span>}
+              sub={t.dashboard.expectedSub}
+            />
+          </div>
+        </Tooltip>
+        <Tooltip title={t.dashboard.dealsToday} text={t.dashboard.tipTodayProfit}>
+          <div className="tip-fill">
+            <StatCard
+              clickable={{ title: t.common.openInJournal, onOpen: () => go('journal') }}
+              labelClass="with-icon"
+              label={
+                <>
+                  <Icon name="book" size={13} /> {t.dashboard.dealsToday}
+                </>
+              }
+              value={moneyCur(todayProfit, cur)}
+              sub={t.dashboard.dealsTodaySub(buys, sells)}
+            />
+          </div>
+        </Tooltip>
       </div>
 
       {capModal.visible && (

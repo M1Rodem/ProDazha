@@ -13,6 +13,7 @@ import { runUndo } from '@/shared/lib/undo';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import CommandPalette from '@/shared/ui/CommandPalette';
+import Tooltip from '@/shared/ui/Tooltip';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import Toasts from '@/shared/ui/Toasts';
 import PromptModal from '@/shared/ui/PromptModal';
@@ -220,7 +221,7 @@ function Shell(): ReactElement {
       id: 'sell',
       title: t.nav.sell,
       sub: t.nav.sellSub,
-      icon: 'trend',
+      icon: 'money',
       node: () => (
         <SellPage
           go={go}
@@ -381,7 +382,7 @@ function Shell(): ReactElement {
           <span>{t.onboarding.reopen}</span>
         </button>
         <div className="sidebar-foot mono">
-          v{ver || '—'} <LangSwitch />
+          v{ver || '-'} <Tooltip title={t.common.language} text={t.app.tipLang}><span><LangSwitch /></span></Tooltip>
         </div>
       </aside>
       <main className="main">
@@ -391,43 +392,47 @@ function Shell(): ReactElement {
             <div className="topbar-sub">{tab.sub}</div>
           </div>
           <div className="topbar-right">
-            <div className={`topbar-goal ${goalDone ? 'done' : ''}`}>
-              <div className="topbar-goal-top">
-                <span className="topbar-goal-label">{t.dashboard.goalTitleDay}</span>
-                <button
-                  className="icon-btn topbar-goal-edit"
-                  title={t.dashboard.editGoal}
-                  onClick={() => {
-                    setGoalInput(goal > 0 ? goal : 0);
-                    setEditGoal(true);
-                  }}
-                >
-                  <Icon name="edit" size={12} />
-                </button>
+            <Tooltip title={t.dashboard.goalTitleDay} text={t.dashboard.tipGoal}>
+              <div className={`topbar-goal ${goalDone ? 'done' : ''}`}>
+                <div className="topbar-goal-top">
+                  <span className="topbar-goal-label">{t.dashboard.goalTitleDay}</span>
+                  <button
+                    className="icon-btn topbar-goal-edit"
+                    title={t.dashboard.editGoal}
+                    onClick={() => {
+                      setGoalInput(goal > 0 ? goal : 0);
+                      setEditGoal(true);
+                    }}
+                  >
+                    <Icon name="edit" size={12} />
+                  </button>
+                </div>
+                <div className="topbar-goal-nums">
+                  <b className="topbar-goal-num">{moneyCur(todayCount, cur)}</b>
+                  {goal > 0 && <span className="topbar-goal-max">/ {moneyCur(goal, cur)}</span>}
+                  {goal > 0 && (
+                    <span className={`topbar-goal-pct ${goalDone ? 'ok' : ''}`}>{goalPct}%</span>
+                  )}
+                </div>
+                <div className="topbar-goal-bar">
+                  {goal > 0 && (
+                    <div
+                      className={`goal-fill ${goalDone ? 'done' : ''}`}
+                      style={{ width: `${goalPct}%` }}
+                    />
+                  )}
+                </div>
               </div>
-              <div className="topbar-goal-nums">
-                <b className="topbar-goal-num">{moneyCur(todayCount, cur)}</b>
-                {goal > 0 && <span className="topbar-goal-max">/ {moneyCur(goal, cur)}</span>}
-                {goal > 0 && (
-                  <span className={`topbar-goal-pct ${goalDone ? 'ok' : ''}`}>{goalPct}%</span>
-                )}
-              </div>
-              <div className="topbar-goal-bar">
-                {goal > 0 && (
-                  <div
-                    className={`goal-fill ${goalDone ? 'done' : ''}`}
-                    style={{ width: `${goalPct}%` }}
-                  />
-                )}
-              </div>
-            </div>
-          <button
-            className="icon-btn topbar-calc"
-            title={t.common.calculator}
-            onClick={() => void openCalculator()}
-          >
-            <Icon name="calc" size={22} />
-          </button>
+            </Tooltip>
+            <Tooltip title={t.common.calculator} text={t.app.tipCalculator}>
+              <button
+                className="icon-btn topbar-calc"
+                title={t.common.calculator}
+                onClick={() => void openCalculator()}
+              >
+                <Icon name="calc" size={22} />
+              </button>
+            </Tooltip>
           </div>
         </header>
         <div className="content" key={tab.id}>

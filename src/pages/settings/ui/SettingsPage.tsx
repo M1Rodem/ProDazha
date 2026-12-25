@@ -13,6 +13,7 @@ interface BackupInfo {
 import { loadItemsIndex, updateItemsIndex } from '@/entities/item/api/itemsIndex';
 import { makeItem } from '@/entities/item/model/makeItem';
 import type { Settings } from '@/entities/settings/model/types';
+import { SUPPORT_LINKS } from '@/shared/lib/support';
 import { appVersion } from '@/shared/lib/version';
 import { toast } from '@/shared/lib/toast';
 import { invoke } from '@tauri-apps/api/core';
@@ -20,6 +21,7 @@ import { Icon, type IconName } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import Select from '@/shared/ui/Select';
+import Tooltip from '@/shared/ui/Tooltip';
 import ItemPicker from '@/features/items-manager/ui/ItemPicker';
 import ItemsManagerModal from '@/features/items-manager/ui/ItemsManagerModal';
 import UpdaterCard from '@/features/updater/ui/UpdaterCard';
@@ -271,12 +273,16 @@ export default function SettingsPage(): ReactElement {
                 </span>
               </div>
               <div className="head-controls">
-                <button className={`btn ${idxBusy ? 'busy' : ''}`} disabled={idxBusy} onClick={() => void refreshIndex()}>
-                  <Icon name="refresh" size={15} /> {idxBusy ? t.settings.refreshing : t.settings.refreshCatalog}
-                </button>
-                <button className="btn" onClick={() => setPositionsOpen(true)}>
-                  <Icon name="warehouse" size={15} /> {t.settings.allItems(items.length)}
-                </button>
+                <Tooltip title={t.settings.refreshCatalog} text={t.settings.tipRefreshCatalog}>
+                  <button className={`btn ${idxBusy ? 'busy' : ''}`} disabled={idxBusy} onClick={() => void refreshIndex()}>
+                    <Icon name="refresh" size={15} /> {idxBusy ? t.settings.refreshing : t.settings.refreshCatalog}
+                  </button>
+                </Tooltip>
+                <Tooltip title={t.settings.allItems(items.length)} text={t.settings.tipAllItems}>
+                  <button className="btn" onClick={() => setPositionsOpen(true)}>
+                    <Icon name="warehouse" size={15} /> {t.settings.allItems(items.length)}
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -440,6 +446,34 @@ export default function SettingsPage(): ReactElement {
               </div>
             </div>
 
+            {/* поддержать автора: сюда добавляются донат-ссылки */}
+            <div className="support-block">
+              <div className="support-title">♥ {t.settings.supportAuthor}</div>
+              <div className="hint muted" style={{ marginBottom: 8 }}>
+                {t.settings.supportText}
+              </div>
+              <div className="support-links">
+                {SUPPORT_LINKS.length === 0 && (
+                  <span className="hint muted">{t.settings.supportSoon}</span>
+                )}
+                {SUPPORT_LINKS.map((l) => (
+                  <button
+                    key={l.url}
+                    className="btn support-link"
+                    onClick={() => void openUrl(l.url)}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+                <button
+                  className="btn"
+                  onClick={() => void openUrl('https://github.com/M1Rodem/ProDazha')}
+                >
+                  <Icon name="book" size={14} /> {t.settings.supportLinkGitHub}
+                </button>
+              </div>
+            </div>
+
             <UpdaterCard />
           </div>
         )}
@@ -448,18 +482,26 @@ export default function SettingsPage(): ReactElement {
           <div className="card wide">
             <div className="card-title">{t.settings.dataTitle}</div>
             <div className="data-btns">
-              <button className="btn" onClick={() => void saveConfig()}>
-                <Icon name="save" size={15} /> {t.settings.saveConfig}
-              </button>
-              <button className="btn" onClick={() => void openDataFolder()}>
-                <Icon name="folder" size={15} /> {t.settings.openDataPath}
-              </button>
-              <button className="btn" onClick={() => void loadConfig()}>
-                <Icon name="open" size={15} /> {t.settings.loadConfig}
-              </button>
-              <button className="btn btn-danger-ghost" onClick={() => setResetOpen(true)}>
-                <Icon name="trash" size={15} /> {t.settings.reset}
-              </button>
+              <Tooltip title={t.settings.saveConfig} text={t.settings.tipSaveConfig}>
+                <button className="btn" onClick={() => void saveConfig()}>
+                  <Icon name="save" size={15} /> {t.settings.saveConfig}
+                </button>
+              </Tooltip>
+              <Tooltip title={t.settings.openDataPath} text={t.settings.tipOpenData}>
+                <button className="btn" onClick={() => void openDataFolder()}>
+                  <Icon name="folder" size={15} /> {t.settings.openDataPath}
+                </button>
+              </Tooltip>
+              <Tooltip title={t.settings.loadConfig} text={t.settings.tipLoadConfig}>
+                <button className="btn" onClick={() => void loadConfig()}>
+                  <Icon name="open" size={15} /> {t.settings.loadConfig}
+                </button>
+              </Tooltip>
+              <Tooltip title={t.settings.reset} text={t.settings.tipReset}>
+                <button className="btn btn-danger-ghost" onClick={() => setResetOpen(true)}>
+                  <Icon name="trash" size={15} /> {t.settings.reset}
+                </button>
+              </Tooltip>
             </div>
             <div className="hint muted" style={{ marginTop: 8 }}>
               {t.settings.dataHint(items.length, items.filter((i) => i.auctionId).length, deals.length)}
@@ -484,9 +526,11 @@ export default function SettingsPage(): ReactElement {
             <div className="bk-block">
               <div className="bk-head">
                 <span className="bk-title">{t.settings.backupsTitle}</span>
-                <button className="btn" onClick={() => void createBackup()}>
-                  <Icon name="save" size={14} /> {t.settings.backupsCreate}
-                </button>
+                <Tooltip title={t.settings.backupsCreate} text={t.settings.tipCreateBackup}>
+                  <button className="btn" onClick={() => void createBackup()}>
+                    <Icon name="save" size={14} /> {t.settings.backupsCreate}
+                  </button>
+                </Tooltip>
               </div>
               {lastBackup && <div className="hint muted">{t.settings.backupsLast(lastBackup.created)}</div>}
             <div className="hint muted">{t.settings.backupsLimit}</div>

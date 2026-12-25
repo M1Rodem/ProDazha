@@ -275,16 +275,24 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
         <>
           {/* 2. профит + операции + комиссии, в ряд */}
           <div className="journal-cols">
-            <StatCard
-              label={t.journal.salesProfit}
-              valueClass="small accent"
-              value={`${total >= 0 ? '+' : ''}${moneyCur(total, cur)}`}
-            />
-            <StatCard
-              label={t.journal.operations}
-              valueClass="small"
-              value={t.journal.opsCount(buys.length, sells.length)}
-            />
+            <Tooltip title={t.journal.salesProfit} text={t.journal.tipSalesProfit}>
+              <div className="tip-fill">
+                <StatCard
+                  label={t.journal.salesProfit}
+                  valueClass="small accent"
+                  value={`${total >= 0 ? '+' : ''}${moneyCur(total, cur)}`}
+                />
+              </div>
+            </Tooltip>
+            <Tooltip title={t.journal.operations} text={t.journal.tipOperations}>
+              <div className="tip-fill">
+                <StatCard
+                  label={t.journal.operations}
+                  valueClass="small"
+                  value={t.journal.opsCount(buys.length, sells.length)}
+                />
+              </div>
+            </Tooltip>
             <Tooltip title={t.journal.commissionTotal} text={t.journal.tipCommission}>
               <div>
                 <StatCard

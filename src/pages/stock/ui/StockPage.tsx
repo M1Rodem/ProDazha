@@ -196,13 +196,16 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 size={48}
                 iconData={r.it.iconData}
               />
-              <div
-                className="pos-name clickable"
-                title={t.stock.openInSell}
-                onClick={() => go('sell', { sellItem: r.it.id })}
-              >
-                {r.it.name}
-              </div>
+              <div className="pos-name">{r.it.name}</div>
+              <Tooltip title={t.stock.openInSell} text={t.stock.tipSell}>
+                <button
+                  className="icon-btn stock-info-btn"
+                  title={t.stock.openInSell}
+                  onClick={() => go('sell', { sellItem: r.it.id })}
+                >
+                  <Icon name="money" size={19} />
+                </button>
+              </Tooltip>
               <Tooltip title={t.stock.addShortcut} text={t.stock.tipBuy}>
                 <button
                   className="icon-btn stock-info-btn"
@@ -212,16 +215,18 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                   <Icon name="cart" size={19} />
                 </button>
               </Tooltip>
-              <button
-                className="icon-btn stock-info-btn"
-                title={t.itemInfo.openTitle}
-                onClick={() => {
-                  setInfoId(r.it.id);
-                  setInfoOpen(true);
-                }}
-              >
-                <Icon name="trend" size={20} />
-              </button>
+              <Tooltip title={t.stock.tipHistory} text={t.itemInfo.openTitle}>
+                <button
+                  className="icon-btn stock-info-btn"
+                  title={t.itemInfo.openTitle}
+                  onClick={() => {
+                    setInfoId(r.it.id);
+                    setInfoOpen(true);
+                  }}
+                >
+                  <Icon name="trend" size={20} />
+                </button>
+              </Tooltip>
             </div>
 
             <div className="stock-count-row">

@@ -207,18 +207,22 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
 
           {/* канал сделки: аукцион (с комиссией) или прямая (без) */}
           <div className="seg channel-seg">
-            <button
-              className={`btn seg-btn ${channel === 'auction' ? 'active' : ''}`}
-              onClick={() => patchSell({ channel: 'auction', commission: rate || comm })}
-            >
-              <Icon name="globe" size={14} /> {t.sell.channelAuction}
-            </button>
-            <button
-              className={`btn seg-btn ${channel === 'direct' ? 'active' : ''}`}
-              onClick={() => patchSell({ channel: 'direct' })}
-            >
-              <Icon name="tag" size={14} /> {t.sell.channelDirect}
-            </button>
+            <Tooltip title={t.sell.channelAuction} text={t.sell.tipAuction}>
+              <button
+                className={`btn seg-btn ${channel === 'auction' ? 'active' : ''}`}
+                onClick={() => patchSell({ channel: 'auction', commission: rate || comm })}
+              >
+                <Icon name="globe" size={14} /> {t.sell.channelAuction}
+              </button>
+            </Tooltip>
+            <Tooltip title={t.sell.channelDirect} text={t.sell.tipDirect}>
+              <button
+                className={`btn seg-btn ${channel === 'direct' ? 'active' : ''}`}
+                onClick={() => patchSell({ channel: 'direct' })}
+              >
+                <Icon name="tag" size={14} /> {t.sell.channelDirect}
+              </button>
+            </Tooltip>
           </div>
 
           <div className="fld">

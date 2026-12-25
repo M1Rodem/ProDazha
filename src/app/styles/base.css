@@ -272,6 +272,9 @@ th .tip-wrap { display: inline-flex; align-items: center; }
 .tip-wrap .hint { cursor: help; }
 /* в грид-рядах подсказка не должна схлопывать карточку */
 .journal-cols .tip-wrap, .journal-cols .tip-wrap > div { display: block; width: 100%; }
+.tip-fill { display: block; width: 100%; }
+.tip-fill > .card { width: 100%; }
+.stat-grid .tip-wrap { display: block; width: 100%; }
 
 option { background: var(--panel); color: var(--text); }
 
