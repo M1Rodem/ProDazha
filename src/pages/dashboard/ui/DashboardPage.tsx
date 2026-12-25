@@ -53,7 +53,11 @@ export default function DashboardPage({ go }: Props): ReactElement {
     // база капитала на начало периода: всё, что было до него
     let cap = settings.startCapital;
     const older = [...deals].reverse().filter((d) => startTs === null || d.ts < startTs);
-    for (const d of older) cap += d.kind === 'buy' ? -d.paid : d.got;
+    for (const d of older) {
+      if (d.kind === 'buy') cap -= d.paid;
+      else if (d.kind === 'other') cap += d.got - d.paid;
+      else cap += d.got;
+    }
     // точки внутри периода
     const inPeriod = [...deals].reverse().filter((d) => startTs === null || d.ts >= startTs);
     const pts: Array<{
