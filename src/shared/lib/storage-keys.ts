@@ -6,3 +6,4 @@ export const BUY_ROWS_KEY = 'prodaza-buy-rows-v1';
 export const LANG_KEY = 'prodaza-lang';
 export const SELL_CHANNEL_KEY = 'prodaza-sell-channel-v1';
 export const CALC_HISTORY_KEY = 'prodaza-calc-history-v1';
+export const JOURNAL_FILTERS_KEY = 'prodaza-journal-filters-v1';

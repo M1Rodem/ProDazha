@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import './journal.css';
 import { invoke } from '@tauri-apps/api/core';
 import { useApp } from '@/entities/app-state';
@@ -6,6 +6,7 @@ import { useI18n } from '@/shared/i18n';
 import { moneyCur, dt } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { backupNow } from '@/shared/lib/backups';
+import { JOURNAL_FILTERS_KEY } from '@/shared/lib/storage-keys';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 import LineChart from '@/shared/ui/charts/LineChart';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
@@ -13,6 +14,8 @@ import Select from '@/shared/ui/Select';
 import StatCard from '@/shared/ui/StatCard';
 import PeriodFilter, { periodStart, type Period } from '@/shared/ui/PeriodFilter';
 import { Icon } from '@/shared/ui/Icon';
+import DealEditModal from '@/features/journal/ui/DealEditModal';
+import type { Deal } from '@/entities/deal/model/types';
 
 /** ключ дня для группировки/фильтра: дд.мм.гггг */
 function dayKeyOf(ts: number): string {
@@ -25,6 +28,36 @@ function dayStartOf(ts: number): number {
   const d = new Date(ts);
   d.setHours(0, 0, 0, 0);
   return d.getTime();
+}
+
+type TypeFilter = 'all' | 'buy' | 'sell' | 'other' | 'inventory';
+type ChannelFilter = 'all' | 'auction' | 'direct';
+
+interface Filters {
+  typeF: TypeFilter;
+  channelF: ChannelFilter;
+  itemF: string;
+  dayF: string;
+}
+
+const DEFAULT_FILTERS: Filters = { typeF: 'all', channelF: 'all', itemF: '', dayF: '' };
+
+function loadFilters(): Filters {
+  try {
+    const raw = localStorage.getItem(JOURNAL_FILTERS_KEY);
+    if (!raw) return DEFAULT_FILTERS;
+    const p = JSON.parse(raw) as Partial<Filters>;
+    const types: TypeFilter[] = ['all', 'buy', 'sell', 'other', 'inventory'];
+    const channels: ChannelFilter[] = ['all', 'auction', 'direct'];
+    return {
+      typeF: p.typeF && types.includes(p.typeF) ? p.typeF : 'all',
+      channelF: p.channelF && channels.includes(p.channelF) ? p.channelF : 'all',
+      itemF: typeof p.itemF === 'string' ? p.itemF : '',
+      dayF: typeof p.dayF === 'string' ? p.dayF : '',
+    };
+  } catch {
+    return DEFAULT_FILTERS;
+  }
 }
 
 interface Props {
@@ -41,11 +74,25 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const [clearOpen, setClearOpen] = useState(false);
   // период кривой профита
   const [period, setPeriod] = useState<Period>('all');
-  // фильтры журнала
-  const [typeF, setTypeF] = useState<'all' | 'buy' | 'sell' | 'other'>('all');
-  const [channelF, setChannelF] = useState<'all' | 'auction' | 'direct'>('all');
-  const [itemF, setItemF] = useState('');
-  const [dayF, setDayF] = useState('');
+  // фильтры журнала (запоминаются между запусками)
+  const [filters, setFilters] = useState<Filters>(loadFilters);
+  const { typeF, channelF, itemF, dayF } = filters;
+  const [editDeal, setEditDeal] = useState<Deal | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(JOURNAL_FILTERS_KEY, JSON.stringify(filters));
+    } catch {
+      // хранилище недоступно — фильтры живут только в сессии
+    }
+  }, [filters]);
+
+  function patchF(patch: Partial<Filters>): void {
+    setFilters((f) => ({ ...f, ...patch }));
+  }
+
+  const todayKey = dayKeyOf(Date.now());
+  const yesterdayKey = dayKeyOf(Date.now() - 86_400_000);
 
   const sells = deals.filter((d) => d.kind === 'sell');
   const buys = deals.filter((d) => d.kind === 'buy');
@@ -53,11 +100,11 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   // комиссия сделки = цена×кол-во − чистыми (факт, по каждому каналу своя ставка)
   const commissionTotal = sells.reduce((s, d) => s + (d.price * d.qty - d.got), 0);
 
-  // подытоги по дням: сколько сделок и профит за каждый день (сортировка по реальному времени)
+  // подытоги по дням: только продажи — поправки и корректировки не прибыль
   const dayStats = useMemo(() => {
     const m = new Map<string, { ts: number; ops: number; profit: number }>();
     for (const d of deals) {
-      if (d.kind === 'buy') continue;
+      if (d.kind !== 'sell') continue;
       const k = dayKeyOf(d.ts);
       const e = m.get(k) ?? { ts: dayStartOf(d.ts), ops: 0, profit: 0 };
       e.ops += 1;
@@ -65,6 +112,20 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
       m.set(k, e);
     }
     return Array.from(m.entries()).sort((a, b) => b[1].ts - a[1].ts);
+  }, [deals]);
+
+  // итог текущего месяца — быстрый ответ «как идёт месяц»
+  const monthStats = useMemo(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    let profit = 0;
+    let ops = 0;
+    for (const d of deals) {
+      if (d.kind !== 'sell' || d.ts < start) continue;
+      profit += d.profit;
+      ops += 1;
+    }
+    return { profit, ops };
   }, [deals]);
 
   // фильтрация: тип → канал → предмет → день
@@ -75,6 +136,8 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
           (typeF === 'all' || d.kind === typeF) &&
           (channelF === 'all' ||
             d.kind === 'buy' ||
+            d.kind === 'other' ||
+            d.kind === 'inventory' ||
             (d.kind === 'sell' && (d.channel ?? 'auction') === channelF)) &&
           (!itemF || d.itemName === itemF) &&
           (!dayF || dayKeyOf(d.ts) === dayF),
@@ -82,7 +145,10 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
     [deals, typeF, channelF, itemF, dayF],
   );
 
-  const itemNames = useMemo(() => Array.from(new Set(deals.map((d) => d.itemName))), [deals]);
+  const itemNames = useMemo(
+    () => Array.from(new Set(deals.filter((d) => d.kind !== 'other').map((d) => d.itemName))),
+    [deals],
+  );
   const days = useMemo(() => {
     const m = new Map<string, number>();
     for (const d of deals) {
@@ -130,18 +196,25 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
     try {
       const path = await invoke<string | null>('export_csv_dialog');
       if (!path) return;
-      const head = ['Дата', 'Тип', 'Канал', 'Предмет', 'Кол-во', 'Цена/шт', 'Отдал/Себест.', 'Получил', 'Комиссия', 'Профит'];
+      const head = ['Дата', 'Тип', 'Канал', 'Предмет', 'Кол-во', 'Цена/шт', 'Отдал/Себест.', 'Получил', 'Комиссия', 'Профит', 'Примечание'];
       const rows = filtered.map((d) => [
         dt(d.ts),
-        d.kind === 'buy' ? t.journal.dealBuy : d.kind === 'other' ? t.journal.other : t.journal.dealSell,
+        d.kind === 'buy'
+          ? t.journal.dealBuy
+          : d.kind === 'other'
+            ? t.journal.other
+            : d.kind === 'inventory'
+              ? t.journal.inventory
+              : t.journal.dealSell,
         d.kind === 'sell' ? (d.channel === 'direct' ? t.journal.cDirect : t.journal.cAuction) : '—',
-        d.kind === 'other' ? t.journal.otherName : d.itemName,
-        d.qty > 0 ? String(d.qty) : '—',
+        d.kind === 'other' ? t.journal.otherName : d.kind === 'inventory' ? t.journal.inventoryName : d.itemName,
+        d.qty !== 0 ? String(d.qty) : '—',
         d.price > 0 ? String(d.price) : '—',
         String(d.paid),
         String(d.got),
         d.kind === 'sell' ? String(d.price * d.qty - d.got) : '0',
         d.kind === 'sell' ? String(d.profit) : '0',
+        d.note ?? '',
       ]);
       const csv =
         '\uFEFF' +
@@ -151,6 +224,14 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
     } catch (e) {
       toast(t.journal.exportFail(String(e)));
     }
+  }
+
+  function removeDeal(d: Deal): void {
+    dispatch({ type: 'removeDeal', id: d.id });
+    toast(t.journal.deleted, 4200, {
+      label: t.journal.undo,
+      run: () => dispatch({ type: 'addDeal', deal: d }),
+    });
   }
 
   return (
@@ -219,45 +300,51 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
             <div className="seg">
               <button
                 className={`btn seg-btn ${typeF === 'all' ? 'active' : ''}`}
-                onClick={() => setTypeF('all')}
+                onClick={() => patchF({ typeF: 'all' })}
               >
                 {t.journal.fAll}
               </button>
               <button
                 className={`btn seg-btn ${typeF === 'buy' ? 'active' : ''}`}
-                onClick={() => setTypeF('buy')}
+                onClick={() => patchF({ typeF: 'buy' })}
               >
                 {t.journal.fBuy}
               </button>
               <button
                 className={`btn seg-btn ${typeF === 'sell' ? 'active' : ''}`}
-                onClick={() => setTypeF('sell')}
+                onClick={() => patchF({ typeF: 'sell' })}
               >
                 {t.journal.fSell}
               </button>
               <button
                 className={`btn seg-btn ${typeF === 'other' ? 'active' : ''}`}
-                onClick={() => setTypeF('other')}
+                onClick={() => patchF({ typeF: 'other' })}
               >
                 {t.journal.fOther}
+              </button>
+              <button
+                className={`btn seg-btn ${typeF === 'inventory' ? 'active' : ''}`}
+                onClick={() => patchF({ typeF: 'inventory' })}
+              >
+                {t.journal.fInventory}
               </button>
             </div>
             <div className="seg">
               <button
                 className={`btn seg-btn ${channelF === 'all' ? 'active' : ''}`}
-                onClick={() => setChannelF('all')}
+                onClick={() => patchF({ channelF: 'all' })}
               >
                 {t.journal.cAll}
               </button>
               <button
                 className={`btn seg-btn ${channelF === 'auction' ? 'active' : ''}`}
-                onClick={() => setChannelF('auction')}
+                onClick={() => patchF({ channelF: 'auction' })}
               >
                 {t.journal.cAuction}
               </button>
               <button
                 className={`btn seg-btn ${channelF === 'direct' ? 'active' : ''}`}
-                onClick={() => setChannelF('direct')}
+                onClick={() => patchF({ channelF: 'direct' })}
               >
                 {t.journal.cDirect}
               </button>
@@ -268,19 +355,42 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                 { value: '', label: t.journal.allItems },
                 ...itemNames.map((n) => ({ value: n, label: n })),
               ]}
-              onChange={setItemF}
+              onChange={(v) => patchF({ itemF: v })}
             />
             <Select
               value={dayF}
               options={[{ value: '', label: t.journal.allDays }, ...days.map((d) => ({ value: d, label: d }))]}
-              onChange={setDayF}
+              onChange={(v) => patchF({ dayF: v })}
             />
+            <div className="seg day-quick">
+              <button
+                className={`btn seg-btn ${dayF === todayKey ? 'active' : ''}`}
+                onClick={() => patchF({ dayF: dayF === todayKey ? '' : todayKey })}
+              >
+                {t.journal.dayToday}
+              </button>
+              <button
+                className={`btn seg-btn ${dayF === yesterdayKey ? 'active' : ''}`}
+                onClick={() => patchF({ dayF: dayF === yesterdayKey ? '' : yesterdayKey })}
+              >
+                {t.journal.dayYesterday}
+              </button>
+            </div>
           </div>
 
           {/* 5. все операции */}
           <div className="card">
             <div className="card-title">
               {t.journal.allTitle} <span className="muted">· {filtered.length}</span>
+            </div>
+            <div className="journal-quick-stats">
+              <span className="day-stat">
+                {t.journal.monthLabel}: {monthStats.ops} {t.journal.opsShort} ·{' '}
+                <b className={monthStats.profit >= 0 ? 'accent' : 'bad'}>
+                  {monthStats.profit >= 0 ? '+' : ''}
+                  {moneyCur(monthStats.profit, cur)}
+                </b>
+              </span>
             </div>
             {dayStats.length > 0 && (
               <div className="day-stats">
@@ -316,56 +426,94 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                 <tbody>
                   {filtered.map((d) => {
                     const fee = d.kind === 'sell' ? d.price * d.qty - d.got : 0;
+                    const name =
+                      d.kind === 'other'
+                        ? t.journal.otherName
+                        : d.kind === 'inventory'
+                          ? t.journal.inventoryName
+                          : d.itemName;
                     return (
-                    <tr key={d.id} data-deal-id={d.id}>
-                      <td className="muted">{dt(d.ts)}</td>
-                      <td>
-                        <span className={`chip ${d.kind === 'buy' ? 'tone-warn' : d.kind === 'sell' ? 'tone-ok' : ''}`}>
-                          {d.kind === 'buy' ? t.journal.dealBuy : d.kind === 'sell' ? t.journal.dealSell : t.journal.other}
-                        </span>
-                      </td>
-                      <td>
-                        {d.kind === 'sell' ? (
-                          <span className={`chip ${d.channel === 'direct' ? 'tone-ok' : 'tone-warn'}`}>
-                            {d.channel === 'direct' ? t.journal.cDirect : t.journal.cAuction}
+                      <tr key={d.id} data-deal-id={d.id}>
+                        <td className="muted">{dt(d.ts)}</td>
+                        <td>
+                          <span
+                            className={`chip ${
+                              d.kind === 'buy'
+                                ? 'tone-warn'
+                                : d.kind === 'sell'
+                                  ? 'tone-ok'
+                                  : ''
+                            }`}
+                          >
+                            {d.kind === 'buy'
+                              ? t.journal.dealBuy
+                              : d.kind === 'sell'
+                                ? t.journal.dealSell
+                                : d.kind === 'inventory'
+                                  ? t.journal.inventory
+                                  : t.journal.other}
                           </span>
-                        ) : (
-                          <span className="muted">—</span>
-                        )}
-                      </td>
-                      <td>{d.kind === 'other' ? t.journal.otherName : d.itemName}</td>
-                      <td className="mono num">{d.qty > 0 ? d.qty : '—'}</td>
-                      <td className="mono num">{d.price > 0 ? moneyCur(d.price, cur) : '—'}</td>
-                      <td className="mono num">
-                        {d.kind === 'sell' && fee > 0 ? (
-                          <span className="bad">−{moneyCur(fee, cur)}</span>
-                        ) : (
-                          <span className="muted">—</span>
-                        )}
-                      </td>
-                      <td className="mono num">{d.paid > 0 ? moneyCur(d.paid, cur) : '—'}</td>
-                      <td className="mono num">{d.got > 0 ? moneyCur(d.got, cur) : '—'}</td>
-                      <td className={`mono num ${d.kind === 'sell' ? 'accent' : 'muted'}`}>
-                        {d.kind === 'sell' ? `${d.profit >= 0 ? '+' : ''}${moneyCur(d.profit, cur)}` : '—'}
-                      </td>
-                      <td>
-                        <button
-                          className="icon-btn danger"
-                          title={t.journal.delete}
-                          onClick={() => {
-                            dispatch({ type: 'removeDeal', id: d.id });
-                            toast(t.journal.deleted, 4200, {
-                              label: t.journal.undo,
-                              run: () => dispatch({ type: 'addDeal', deal: d }),
-                            });
-                          }}
-                        >
-                          <Icon name="trash" size={15} />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
+                        </td>
+                        <td>
+                          {d.kind === 'sell' ? (
+                            <span className={`chip ${d.channel === 'direct' ? 'tone-ok' : 'tone-warn'}`}>
+                              {d.channel === 'direct' ? t.journal.cDirect : t.journal.cAuction}
+                            </span>
+                          ) : (
+                            <span className="muted">—</span>
+                          )}
+                        </td>
+                        <td>
+                          <span className="mono">{name}</span>
+                          {d.note && <div className="hint muted">{d.note}</div>}
+                        </td>
+                        <td className="mono num">{d.qty !== 0 ? d.qty : '—'}</td>
+                        <td className="mono num">{d.price > 0 ? moneyCur(d.price, cur) : '—'}</td>
+                        <td className="mono num">
+                          {d.kind === 'sell' && fee > 0 ? (
+                            <span className="bad">−{moneyCur(fee, cur)}</span>
+                          ) : (
+                            <span className="muted">—</span>
+                          )}
+                        </td>
+                        <td className="mono num">{d.paid > 0 ? moneyCur(d.paid, cur) : '—'}</td>
+                        <td className="mono num">{d.got > 0 ? moneyCur(d.got, cur) : '—'}</td>
+                        <td className={`mono num ${d.kind === 'sell' ? 'accent' : 'muted'}`}>
+                          {d.kind === 'sell' ? `${d.profit >= 0 ? '+' : ''}${moneyCur(d.profit, cur)}` : '—'}
+                        </td>
+                        <td>
+                          <div className="deal-actions">
+                            <button
+                              className="icon-btn"
+                              title={t.journal.editDeal}
+                              onClick={() => setEditDeal(d)}
+                            >
+                              <Icon name="edit" size={14} />
+                            </button>
+                            {d.kind !== 'other' && (
+                              <button
+                                className="icon-btn"
+                                title={t.journal.repeatDeal}
+                                onClick={() => {
+                                  dispatch({ type: 'repeatDeal', id: d.id });
+                                  toast(t.journal.repeated);
+                                }}
+                              >
+                                <Icon name="swap" size={14} />
+                              </button>
+                            )}
+                            <button
+                              className="icon-btn danger"
+                              title={t.journal.delete}
+                              onClick={() => removeDeal(d)}
+                            >
+                              <Icon name="trash" size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -373,20 +521,22 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
         </>
       )}
 
+      {editDeal && <DealEditModal deal={editDeal} onClose={() => setEditDeal(null)} />}
+
       <ConfirmModal
         open={clearOpen}
         title={t.journal.clearTitle}
-          message={t.journal.clearText}
-          confirmLabel={t.journal.clearConfirm}
-          cancelLabel={t.common.cancel}
-          onConfirm={() => {
-            void backupNow(state);
-            dispatch({ type: 'clearDeals' });
-            setClearOpen(false);
-            toast(t.journal.clearedToast);
-          }}
-          onCancel={() => setClearOpen(false)}
-        />
+        message={t.journal.clearText}
+        confirmLabel={t.journal.clearConfirm}
+        cancelLabel={t.common.cancel}
+        onConfirm={() => {
+          void backupNow(state);
+          dispatch({ type: 'clearDeals' });
+          setClearOpen(false);
+          toast(t.journal.clearedToast);
+        }}
+        onCancel={() => setClearOpen(false)}
+      />
     </div>
   );
 }

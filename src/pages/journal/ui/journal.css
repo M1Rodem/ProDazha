@@ -32,3 +32,9 @@
 @keyframes journalFlash {
   0% { background: var(--accent-soft); }
 }
+
+/* действия в строке: изменить / повторить / удалить */
+.deal-actions { display: flex; align-items: center; gap: 2px; }
+.deal-actions .icon-btn { width: 26px; height: 26px; border-radius: 7px; }
+.journal-quick-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.day-quick { margin-left: auto; }
