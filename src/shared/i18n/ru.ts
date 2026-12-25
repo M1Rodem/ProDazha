@@ -93,8 +93,8 @@ export const ru = {
     capFixTitle: 'Поправка капитала',
     capFixText: (cur: string, next: string, delta: string) =>
       `Капитал изменится с ${cur} на ${next}. Разница ${delta} запишется как «за другое» — история сделок останется.`,
-    capResetWarn:
-      'При изменении капитала журнал операций будет сброшен. Склад не изменится. Продолжить?',
+    capResetWarn: (n: number) =>
+      `При изменении капитала журнал операций будет сброшен (${n} оп.). Склад не изменится. Продолжить?`,
     recentTitle: 'Последние операции',
     recentEmpty: 'Операций пока нет — начни на вкладке «Скупка».',
     dealBuy: 'покупка',
@@ -529,6 +529,15 @@ export const ru = {
     copyFail: 'Не удалось скопировать итог',
     sold: (qty: number, net: string, profit: string) =>
       `Продано ${qty} шт · чистыми ${net} · профит ${profit}`,
+    undoBuy: 'Закупка',
+    undoSell: 'Продажа',
+    undoStock: 'Корректировка остатка',
+    undoDelete: 'Удаление операции',
+    undoEdit: 'Изменение операции',
+    undoClear: 'Очистка журнала',
+    undoCapital: 'Смена капитала',
+    undoDone: (label: string) => `Отменено: ${label}`,
+    undoNone: 'Нечего отменять',
   },
   onboarding: {
     title: 'Добро пожаловать в ProDazha',

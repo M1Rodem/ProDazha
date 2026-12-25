@@ -89,8 +89,8 @@ export const en: Dictionary = {
     capFixTitle: 'Capital adjustment',
     capFixText: (cur: string, next: string, delta: string) =>
       `Capital will change from ${cur} to ${next}. The difference ${delta} is recorded as "other" — deal history stays intact.`,
-    capResetWarn:
-      'Changing the capital resets the journal. Stock quantities stay untouched. Continue?',
+    capResetWarn: (n: number) =>
+      `Changing the capital resets the journal (${n} ops). Stock quantities stay untouched. Continue?`,
     recentTitle: 'Recent operations',
     recentEmpty: 'No operations yet — start on the Buying tab.',
     dealBuy: 'buy',
@@ -523,6 +523,15 @@ export const en: Dictionary = {
     copyFail: 'Failed to copy the total',
     sold: (qty: number, net: string, profit: string) =>
       `Sold ${qty} pcs · net ${net} · profit ${profit}`,
+    undoBuy: 'Purchase',
+    undoSell: 'Sale',
+    undoStock: 'Stock adjustment',
+    undoDelete: 'Deleted operation',
+    undoEdit: 'Operation edit',
+    undoClear: 'Journal cleared',
+    undoCapital: 'Capital change',
+    undoDone: (label: string) => `Undone: ${label}`,
+    undoNone: 'Nothing to undo',
   },
   onboarding: {
     title: 'Welcome to ProDazha',

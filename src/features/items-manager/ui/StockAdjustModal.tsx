@@ -2,8 +2,11 @@ import { useState, type ReactElement } from 'react';
 import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
 import { toast } from '@/shared/lib/toast';
+import { uid } from '@/shared/lib/format';
+import { armUndo } from '@/shared/lib/undo';
 import MoneyInput from '@/shared/ui/MoneyInput';
 import { Icon } from '@/shared/ui/Icon';
+import type { Deal } from '@/entities/deal/model/types';
 import './items-manager.css';
 
 interface Props {
@@ -31,8 +34,33 @@ export default function StockAdjustModal({
   function apply(): void {
     if (qty <= 0) return;
     const delta = mode === 'in' ? qty : -qty;
-    dispatch({ type: 'stockAdjust', itemId, delta, note });
-    toast(t.stock.adjustDone(itemName, delta));
+    const nextStock = Math.max(0, current + delta);
+    const applied = nextStock - current;
+    if (applied === 0) {
+      onClose();
+      return;
+    }
+    const deal: Deal = {
+      id: uid(),
+      ts: Date.now(),
+      kind: 'inventory',
+      channel: 'direct',
+      itemId,
+      itemName,
+      qty: applied,
+      price: 0,
+      paid: 0,
+      got: 0,
+      profit: 0,
+      note: note.trim() || undefined,
+    };
+    dispatch({ type: 'addDeal', deal });
+    dispatch({ type: 'updateItem', id: itemId, patch: { stock: nextStock } });
+    armUndo(t.toasts.undoStock, () => {
+      dispatch({ type: 'removeDeal', id: deal.id });
+      dispatch({ type: 'updateItem', id: itemId, patch: { stock: current } });
+    });
+    toast(t.stock.adjustDone(itemName, applied));
     onClose();
   }
 

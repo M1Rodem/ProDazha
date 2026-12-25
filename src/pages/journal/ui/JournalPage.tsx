@@ -7,6 +7,7 @@ import { moneyCur, dt } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { backupNow } from '@/shared/lib/backups';
 import { JOURNAL_FILTERS_KEY } from '@/shared/lib/storage-keys';
+import { armUndo } from '@/shared/lib/undo';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 import LineChart from '@/shared/ui/charts/LineChart';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
@@ -228,10 +229,14 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
 
   function removeDeal(d: Deal): void {
     dispatch({ type: 'removeDeal', id: d.id });
+    const undo = (): void => {
+      dispatch({ type: 'addDeal', deal: d });
+    };
     toast(t.journal.deleted, 4200, {
       label: t.journal.undo,
-      run: () => dispatch({ type: 'addDeal', deal: d }),
+      run: undo,
     });
+    armUndo(t.toasts.undoDelete, undo);
   }
 
   return (
@@ -531,9 +536,13 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
         cancelLabel={t.common.cancel}
         onConfirm={() => {
           void backupNow(state);
+          const prev = [...deals];
           dispatch({ type: 'clearDeals' });
           setClearOpen(false);
           toast(t.journal.clearedToast);
+          armUndo(t.toasts.undoClear, () => {
+            for (const d of [...prev].reverse()) dispatch({ type: 'addDeal', deal: d });
+          });
         }}
         onCancel={() => setClearOpen(false)}
       />

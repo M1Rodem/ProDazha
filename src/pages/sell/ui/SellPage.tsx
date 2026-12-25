@@ -10,6 +10,7 @@ import { Icon } from '@/shared/ui/Icon';
 import Select from '@/shared/ui/Select';
 import MoneyInput from '@/shared/ui/MoneyInput';
 import { SELL_CHANNEL_KEY } from '@/shared/lib/storage-keys';
+import { armUndo } from '@/shared/lib/undo';
 import type { NavFocus } from '@/shared/lib/nav';
 import type { Deal, DealChannel } from '@/entities/deal/model/types';
 import type { SellDraft } from '@/entities/app-state/model/state';
@@ -160,14 +161,16 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
       id: item.id,
       patch: { stock: Math.max(0, prevStock - qty) },
     });
+    const undo = (): void => {
+      dispatch({ type: 'removeDeal', id: deal.id });
+      dispatch({ type: 'updateItem', id: item.id, patch: { stock: prevStock } });
+      toast(t.sell.undone);
+    };
     toast(t.toasts.sold(qty, moneyCur(net, cur), money(profit)), 5200, {
       label: t.journal.undo,
-      run: () => {
-        dispatch({ type: 'removeDeal', id: deal.id });
-        dispatch({ type: 'updateItem', id: item.id, patch: { stock: prevStock } });
-        toast(t.sell.undone);
-      },
+      run: undo,
     });
+    armUndo(t.toasts.undoSell, undo);
     patchSell({ qty: 0, amount: 0 });
   }
 

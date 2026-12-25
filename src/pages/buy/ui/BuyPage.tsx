@@ -4,6 +4,7 @@ import { useApp } from '@/entities/app-state';
 import { capitalOf, stockEconomics, marginPct } from '@/shared/lib/calc';
 import { money, moneyCur, dt, pct, uid } from '@/shared/lib/format';
 import { parseDealText } from '@/shared/lib/parseDealText';
+import { armUndo } from '@/shared/lib/undo';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { toast } from '@/shared/lib/toast';
 import { useCountUp } from '@/shared/lib/useCountUp';
@@ -209,16 +210,18 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
       dispatch({ type: 'updateItem', id: it.id, patch: { stock: it.stock + r.qty, buy: r.price } });
     }
     dispatch({ type: 'clearBuyQty' });
+    const undo = (): void => {
+      for (const c of created) {
+        dispatch({ type: 'removeDeal', id: c.id });
+        dispatch({ type: 'updateItem', id: c.itemId, patch: { stock: c.prevStock, buy: c.prevBuy } });
+      }
+      toast(t.buy.undone);
+    };
     toast(t.buy.recorded(created.length), 5200, {
       label: t.journal.undo,
-      run: () => {
-        for (const c of created) {
-          dispatch({ type: 'removeDeal', id: c.id });
-          dispatch({ type: 'updateItem', id: c.itemId, patch: { stock: c.prevStock, buy: c.prevBuy } });
-        }
-        toast(t.buy.undone);
-      },
+      run: undo,
     });
+    armUndo(t.toasts.undoBuy, undo);
   }
 
   const allSelected =

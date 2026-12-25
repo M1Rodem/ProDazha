@@ -3,6 +3,7 @@ import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
 import MoneyInput from '@/shared/ui/MoneyInput';
 import { moneyCur } from '@/shared/lib/format';
+import { armUndo } from '@/shared/lib/undo';
 import type { Deal } from '@/entities/deal/model/types';
 
 interface Props {
@@ -27,10 +28,14 @@ export default function DealEditModal({ deal, onClose }: Props): ReactElement {
   const profit = isSell ? got - paid : 0;
 
   function save(): void {
+    const before = { qty: deal.qty, price: deal.price, got: deal.got, note: deal.note };
     dispatch({
       type: 'updateDeal',
       id: deal.id,
       patch: { qty, price, got: isSell ? got : deal.got, note: note.trim() || undefined },
+    });
+    armUndo(t.toasts.undoEdit, () => {
+      dispatch({ type: 'updateDeal', id: deal.id, patch: before });
     });
     onClose();
   }

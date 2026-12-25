@@ -8,6 +8,7 @@ import type { NavFocus } from '@/shared/lib/nav';
 import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
+import { armUndo } from '@/shared/lib/undo';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import PromptModal from '@/shared/ui/PromptModal';
 import PeriodFilter, { periodStart, type Period } from '@/shared/ui/PeriodFilter';
@@ -222,7 +223,11 @@ export default function DashboardPage({ go }: Props): ReactElement {
           confirmLabel={t.dashboard.capFixBtn}
           cancelLabel={t.common.cancel}
           onConfirm={() => {
+            const undoDelta = fixDelta;
             dispatch({ type: 'addOther', delta: fixDelta });
+            armUndo(t.toasts.undoCapital, () => {
+              dispatch({ type: 'addOther', delta: -undoDelta, note: t.toasts.undoCapital });
+            });
             setCapFixOpen(false);
             setEditCap(false);
           }}
@@ -234,12 +239,18 @@ export default function DashboardPage({ go }: Props): ReactElement {
         <ConfirmModal
           open
           title={t.dashboard.editCapital}
-          message={t.dashboard.capResetWarn}
+          message={t.dashboard.capResetWarn(deals.length)}
           confirmLabel={t.common.confirm}
           cancelLabel={t.common.cancel}
           onConfirm={() => {
             void backupNow(state);
+            const prevDeals = [...deals];
+            const prevStart = settings.startCapital;
             dispatch({ type: 'applyCapital', value: Math.max(0, Number(capInput) || 0) });
+            armUndo(t.toasts.undoCapital, () => {
+              dispatch({ type: 'updateSettings', patch: { startCapital: prevStart } });
+              for (const d of [...prevDeals].reverse()) dispatch({ type: 'addDeal', deal: d });
+            });
             setCapConfirm(false);
             setEditCap(false);
           }}
