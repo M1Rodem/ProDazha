@@ -184,6 +184,13 @@
 .topbar-goal.done .topbar-goal-num, .topbar-goal.done .topbar-goal-pct { color: var(--ok); }
 .topbar-goal.done .topbar-goal-bar { background: color-mix(in srgb, var(--ok) 25%, var(--border-soft)); }
 .topbar-right { display: flex; align-items: center; gap: 12px; }
+.pending-chip {
+  border-color: color-mix(in srgb, var(--warn) 55%, var(--border));
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  font-weight: 700;
+}
+.pending-chip:hover:not(:disabled) { border-color: var(--warn); }
 .topbar-calc { width: 44px; height: 44px; }
 @keyframes goalIn { from { opacity: 0; transform: translateY(-6px); } }
 
@@ -254,8 +261,7 @@
 .in.invalid { border-color: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent); }
 
 /* числовое поле: «12к», «12000*3», разряды вне фокуса */
-.money-in { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
-.money-in .in { width: 100%; min-width: 0; text-align: right; }
+.money-in { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }.money-in .in { width: 100%; min-width: 0; text-align: right; }
 .money-suffix { color: var(--muted); font-size: 12px; }
 .money-in.has-suffix .in { padding-right: 6px; }
 

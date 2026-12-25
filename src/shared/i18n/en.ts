@@ -23,6 +23,10 @@ export const en: Dictionary = {
   app: {
     title: 'PRODAZHA',
     subtitle: 'trade terminal',
+    pending: (n: number) => `Unsaved: ${n}`,
+    pendingTitle: 'There is unsaved input — open the tab',
+    trayPending: 'Unsaved rows are kept in Buy or Sell — saved as draft but not recorded',
+    paletteHint: 'Ctrl+K',
   },
   common: {
     done: 'Done',

@@ -46,19 +46,6 @@ function Shell(): ReactElement {
   const [active, setActive] = useState('dash');
   const [paletteOpen, setPaletteOpen] = useState(false);
 
-  // X сворачивает в трей (как Discord), если включено в настройках; полный выход — меню трея
-  useEffect(() => {
-    const un = getCurrentWindow().onCloseRequested((e) => {
-      if (settings.trayOnClose !== false) {
-        e.preventDefault();
-        void getCurrentWindow().hide();
-      }
-    });
-    return () => {
-      void un.then((f) => f());
-    };
-  }, [settings.trayOnClose]);
-
   // автобэкап: раз в 10 минут простоя (таймер сбрасывается при каждом изменении данных)
   useEffect(() => {
     const id = window.setInterval(() => void backupNow(state), 10 * 60 * 1000);
@@ -119,6 +106,23 @@ function Shell(): ReactElement {
       return { n: pendingBuy, closing: false };
     });
   }, [pendingBuy]);
+  const pendingSell = state.draft.sell && state.draft.sell.qty > 0 ? 1 : 0;
+  const dirty = pendingBuy + pendingSell;
+
+  // X сворачивает в трей (как Discord), если включено в настройках; полный выход — меню трея
+  // (предупреждаем, если в Скупке/Продаже остались незаписанные строки)
+  useEffect(() => {
+    const un = getCurrentWindow().onCloseRequested((e) => {
+      if (settings.trayOnClose !== false) {
+        e.preventDefault();
+        if (dirty > 0) toast(t.app.trayPending, 6000);
+        void getCurrentWindow().hide();
+      }
+    });
+    return () => {
+      void un.then((f) => f());
+    };
+  }, [settings.trayOnClose, dirty, t]);
 
   // «луч за мышкой» на карточках: координаты курсора — в CSS-переменные (--mx/--my), без ре-рендеров
   useEffect(() => {
@@ -344,6 +348,14 @@ function Shell(): ReactElement {
         </nav>
         <button
           className="sidebar-tut"
+          title={t.palette.hint}
+          onClick={() => setPaletteOpen(true)}
+        >
+          <Icon name="search" size={14} />
+          <span>{t.app.paletteHint}</span>
+        </button>
+        <button
+          className="sidebar-tut"
           title={t.onboarding.reopen}
           onClick={() => window.dispatchEvent(new Event('open-onboarding'))}
         >
@@ -361,6 +373,15 @@ function Shell(): ReactElement {
             <div className="topbar-sub">{tab.sub}</div>
           </div>
           <div className="topbar-right">
+            {dirty > 0 && (
+              <button
+                className="btn pending-chip"
+                title={t.app.pendingTitle}
+                onClick={() => go(pendingBuy > 0 ? 'buy' : 'sell')}
+              >
+                <Icon name="warn" size={13} /> {t.app.pending(dirty)}
+              </button>
+            )}
             <div className={`topbar-goal ${goalDone ? 'done' : ''}`}>
               <div className="topbar-goal-top">
                 <span className="topbar-goal-label">{t.dashboard.goalTitleDay}</span>

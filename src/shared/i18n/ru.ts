@@ -26,6 +26,10 @@ export const ru = {
   app: {
     title: 'PRODAZHA',
     subtitle: 'торговый терминал',
+    pending: (n: number) => `Незаписано: ${n}`,
+    pendingTitle: 'Есть незаписанные данные — открой вкладку',
+    trayPending: 'Незаписанные данные остались в Скупке или Продаже — они сохранены, но не проведены',
+    paletteHint: 'Ctrl+K',
   },
   common: {
     done: 'Готово',
