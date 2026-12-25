@@ -22,7 +22,7 @@
 .res-collapse > * { overflow: hidden; min-height: 0; }
 .res-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-soft); }
 .qty-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.qty-input { width: 110px; }
+.qty-input { width: 64px; }
 .qchip { padding: 7px 12px; font-size: 12.5px; border-radius: 999px; min-width: 0; }
 .qchip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 700; }
 .profit-row {
@@ -39,7 +39,8 @@
 .result .btn.wide-btn { margin-top: auto; }
 
 /* режим суммы: чистыми / платит покупатель, за сделку / за штуку */
-.mode-seg { flex-wrap: wrap; }
+.mode-seg { flex-wrap: wrap; gap: 4px; }
+.mode-seg .seg-btn { padding: 5px 9px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
 .mode-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
 .sell-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .sell-quick .chip-btn { padding: 5px 10px; font-size: 12px; border-radius: 999px; }

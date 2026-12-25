@@ -15,6 +15,7 @@ import Select from '@/shared/ui/Select';
 import StatCard from '@/shared/ui/StatCard';
 import PeriodFilter, { periodStart, type Period } from '@/shared/ui/PeriodFilter';
 import { Icon } from '@/shared/ui/Icon';
+import Tooltip from '@/shared/ui/Tooltip';
 import DealEditModal from '@/features/journal/ui/DealEditModal';
 import type { Deal } from '@/entities/deal/model/types';
 
@@ -284,11 +285,15 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
               valueClass="small"
               value={t.journal.opsCount(buys.length, sells.length)}
             />
-            <StatCard
-              label={t.journal.commissionTotal}
-              valueClass="small bad"
-              value={`−${moneyCur(commissionTotal, cur)}`}
-            />
+            <Tooltip title={t.journal.commissionTotal} text={t.journal.tipCommission}>
+              <div>
+                <StatCard
+                  label={t.journal.commissionTotal}
+                  valueClass="small bad"
+                  value={`−${moneyCur(commissionTotal, cur)}`}
+                />
+              </div>
+            </Tooltip>
           </div>
 
           {/* 3. кривая профита */}
@@ -488,24 +493,28 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                         </td>
                         <td>
                           <div className="deal-actions">
-                            <button
-                              className="icon-btn"
-                              title={t.journal.editDeal}
-                              onClick={() => setEditDeal(d)}
-                            >
-                              <Icon name="edit" size={14} />
-                            </button>
-                            {d.kind !== 'other' && (
+                            <Tooltip title={t.journal.editDeal} text={t.journal.tipEdit}>
                               <button
                                 className="icon-btn"
-                                title={t.journal.repeatDeal}
-                                onClick={() => {
-                                  dispatch({ type: 'repeatDeal', id: d.id });
-                                  toast(t.journal.repeated);
-                                }}
+                                title={t.journal.editDeal}
+                                onClick={() => setEditDeal(d)}
                               >
-                                <Icon name="swap" size={14} />
+                                <Icon name="edit" size={14} />
                               </button>
+                            </Tooltip>
+                            {d.kind !== 'other' && (
+                              <Tooltip title={t.journal.repeatDeal} text={t.journal.tipRepeat}>
+                                <button
+                                  className="icon-btn"
+                                  title={t.journal.repeatDeal}
+                                  onClick={() => {
+                                    dispatch({ type: 'repeatDeal', id: d.id });
+                                    toast(t.journal.repeated);
+                                  }}
+                                >
+                                  <Icon name="swap" size={14} />
+                                </button>
+                              </Tooltip>
                             )}
                             <button
                               className="icon-btn danger"

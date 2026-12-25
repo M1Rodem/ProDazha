@@ -9,6 +9,7 @@ import { useCountUp } from '@/shared/lib/useCountUp';
 import { Icon } from '@/shared/ui/Icon';
 import Select from '@/shared/ui/Select';
 import MoneyInput from '@/shared/ui/MoneyInput';
+import Tooltip from '@/shared/ui/Tooltip';
 import { SELL_CHANNEL_KEY } from '@/shared/lib/storage-keys';
 import { armUndo } from '@/shared/lib/undo';
 import type { NavFocus } from '@/shared/lib/nav';
@@ -34,6 +35,11 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   const sellable = useMemo(() => items.filter((it) => it.active), [items]);
   const sell = draft.sell;
   const item = sellable.find((i) => i.id === sell?.itemId) ?? null;
+  // ставка по умолчанию для новой сделки — комиссия прошлой продажи (или общий дефолт)
+  const defaultCommission = useMemo(() => {
+    const last = deals.find((d) => d.kind === 'sell');
+    return last?.commission ?? comm;
+  }, [deals, comm]);
 
   // черновик формы живёт в состоянии: позиция, кол-во, сумма, канал и комиссия не теряются
   useEffect(() => {
@@ -51,12 +57,12 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
         qty: 0,
         amount: 0,
         channel: saved === 'direct' ? 'direct' : 'auction',
-        commission: comm,
+        commission: defaultCommission,
         mode: 'net',
         basis: 'total',
       },
     });
-  }, [sell, sellable, dispatch, comm]);
+  }, [sell, sellable, dispatch, defaultCommission]);
 
   function patchSell(patch: Partial<SellDraft>): void {
     dispatch({
@@ -66,7 +72,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
         qty: 0,
         amount: 0,
         channel: 'auction',
-        commission: comm,
+        commission: defaultCommission,
         mode: 'net',
         basis: 'total',
         ...(sell ?? {}),
@@ -243,6 +249,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                 min={0}
                 max={999999}
                 placeholder="0"
+                compact
               />
               {QTY_PRESETS.map((q) => (
                 <button
@@ -272,43 +279,51 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
           <div className="fld">
             <span>{t.sell.amountLabel}</span>
             <div className="seg mode-seg">
-              <button
-                className={`btn seg-btn ${mode === 'net' ? 'active' : ''}`}
-                onClick={() => switchMode('net')}
-              >
-                {t.sell.modeNet}
-              </button>
-              <button
-                className={`btn seg-btn ${mode === 'gross' ? 'active' : ''}`}
-                onClick={() => switchMode('gross')}
-              >
-                {t.sell.modeGross}
-              </button>
+              <Tooltip title={t.sell.modeNet} text={t.sell.tipModeNet}>
+                <button
+                  className={`btn seg-btn ${mode === 'net' ? 'active' : ''}`}
+                  onClick={() => switchMode('net')}
+                >
+                  {t.sell.modeNet}
+                </button>
+              </Tooltip>
+              <Tooltip title={t.sell.modeGross} text={t.sell.tipModeGross}>
+                <button
+                  className={`btn seg-btn ${mode === 'gross' ? 'active' : ''}`}
+                  onClick={() => switchMode('gross')}
+                >
+                  {t.sell.modeGross}
+                </button>
+              </Tooltip>
               <span className="mode-sep" />
-              <button
-                className={`btn seg-btn ${basis === 'total' ? 'active' : ''}`}
-                onClick={() => {
-                  if (basis === 'total') return;
-                  patchSell({
-                    basis: 'total',
-                    amount: qty > 0 ? Math.round(amount * qty * 100) / 100 : amount,
-                  });
-                }}
-              >
-                {t.sell.basisTotal}
-              </button>
-              <button
-                className={`btn seg-btn ${basis === 'unit' ? 'active' : ''}`}
-                onClick={() => {
-                  if (basis === 'unit') return;
-                  patchSell({
-                    basis: 'unit',
-                    amount: qty > 0 ? Math.round((amount / qty) * 100) / 100 : amount,
-                  });
-                }}
-              >
-                {t.sell.basisUnit}
-              </button>
+              <Tooltip title={t.sell.basisTotal} text={t.sell.tipBasisTotal}>
+                <button
+                  className={`btn seg-btn ${basis === 'total' ? 'active' : ''}`}
+                  onClick={() => {
+                    if (basis === 'total') return;
+                    patchSell({
+                      basis: 'total',
+                      amount: qty > 0 ? Math.round(amount * qty * 100) / 100 : amount,
+                    });
+                  }}
+                >
+                  {t.sell.basisTotal}
+                </button>
+              </Tooltip>
+              <Tooltip title={t.sell.basisUnit} text={t.sell.tipBasisUnit}>
+                <button
+                  className={`btn seg-btn ${basis === 'unit' ? 'active' : ''}`}
+                  onClick={() => {
+                    if (basis === 'unit') return;
+                    patchSell({
+                      basis: 'unit',
+                      amount: qty > 0 ? Math.round((amount / qty) * 100) / 100 : amount,
+                    });
+                  }}
+                >
+                  {t.sell.basisUnit}
+                </button>
+              </Tooltip>
             </div>
             <MoneyInput
               value={amount}
@@ -320,24 +335,32 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               {t.sell.receivedPerUnit(`${money(unit)}${curSuffix(cur)}`, t.sell.pcs)}
             </em>
             {item && item.buy > 0 && qty > 0 && (
-              <em className="hint accent">
-                {t.sell.breakEvenHint(money(cost), money(costUnit))}
-              </em>
+              <Tooltip text={t.sell.tipBreakEven}>
+                <em className="hint accent">
+                  {t.sell.breakEvenHint(money(cost), money(costUnit))}
+                </em>
+              </Tooltip>
             )}
             <div className="sell-quick">
-              <button className="btn chip-btn" disabled={!lastSale} onClick={repeatLast}>
-                <Icon name="swap" size={12} /> {t.sell.repeatLast}
-              </button>
-              <button className="btn chip-btn" disabled={!item || qty <= 0} onClick={fillByPrice}>
-                {t.sell.fillByPrice}
-              </button>
+              <Tooltip title={t.sell.repeatLast} text={t.sell.tipRepeat}>
+                <button className="btn chip-btn" disabled={!lastSale} onClick={repeatLast}>
+                  <Icon name="swap" size={12} /> {t.sell.repeatLast}
+                </button>
+              </Tooltip>
+              <Tooltip title={t.sell.fillByPrice} text={t.sell.tipFillPrice}>
+                <button className="btn chip-btn" disabled={!item || qty <= 0} onClick={fillByPrice}>
+                  {t.sell.fillByPrice}
+                </button>
+              </Tooltip>
             </div>
           </div>
 
           {/* комиссия этой сделки — глобальная настройка остаётся значением по умолчанию */}
           {channel === 'auction' && (
             <div className="fld">
-              <span>{t.sell.commissionDeal}</span>
+              <Tooltip title={t.sell.commissionDeal} text={t.sell.tipCommission}>
+                <span>{t.sell.commissionDeal}</span>
+              </Tooltip>
               <MoneyInput
                 value={Math.round(rate * 1000) / 10}
                 onChange={(v) => patchSell({ commission: Math.min(0.5, Math.max(0, v / 100)) })}

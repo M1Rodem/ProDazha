@@ -9,8 +9,8 @@ import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import ClickNum from '@/shared/ui/ClickNum';
 import MoneyInput from '@/shared/ui/MoneyInput';
+import Tooltip from '@/shared/ui/Tooltip';
 import ItemInfoModal from '@/features/items-manager/ui/ItemInfoModal';
-import InlineAddItem from '@/features/items-manager/ui/InlineAddItem';
 import StockAdjustModal from '@/features/items-manager/ui/StockAdjustModal';
 import Select from '@/shared/ui/Select';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
@@ -43,7 +43,6 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   // массовые действия по выделенным позициям
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [bulkPrice, setBulkPrice] = useState(0);
 
   const rows = useMemo(() => {
     const list = items
@@ -89,17 +88,6 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
     });
   }
 
-  function applyBulkPrice(): void {
-    if (bulkPrice <= 0) return;
-    let n = 0;
-    for (const id of selected) {
-      if (!items.some((i) => i.id === id)) continue;
-      dispatch({ type: 'updateItem', id, patch: { sell: bulkPrice } });
-      n += 1;
-    }
-    if (n > 0) toast(t.stock.bulkApplied(n));
-  }
-
   function setBulkActive(active: boolean): void {
     let n = 0;
     for (const id of selected) {
@@ -119,7 +107,6 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
         <div className="card-head">
           <div className="card-title">{t.stock.title}</div>
           <div className="head-controls stock-controls">
-            <InlineAddItem placeholder={t.stock.addPlaceholder} />
             <input
               className="in stock-search"
               placeholder={t.stock.searchPh}
@@ -153,17 +140,6 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
         {selectMode && selected.size > 0 && (
           <div className="stock-bulk">
             <span className="hint">{t.stock.selectedN(selected.size)}</span>
-            <MoneyInput
-              value={bulkPrice}
-              onChange={setBulkPrice}
-              commitOn="live"
-              className="bulk-price-in"
-              placeholder={t.stock.bulkPricePh}
-              min={0}
-            />
-            <button className="btn btn-accent" disabled={bulkPrice <= 0} onClick={applyBulkPrice}>
-              {t.stock.bulkApplyPrice}
-            </button>
             <button className="btn" onClick={() => setBulkActive(false)}>
               {t.stock.bulkDisable}
             </button>
@@ -227,13 +203,15 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
               >
                 {r.it.name}
               </div>
-              <button
-                className="icon-btn stock-info-btn"
-                title={t.stock.addShortcut}
-                onClick={() => go('buy', { buyItem: r.it.id })}
-              >
-                <Icon name="cart" size={19} />
-              </button>
+              <Tooltip title={t.stock.addShortcut} text={t.stock.tipBuy}>
+                <button
+                  className="icon-btn stock-info-btn"
+                  title={t.stock.addShortcut}
+                  onClick={() => go('buy', { buyItem: r.it.id })}
+                >
+                  <Icon name="cart" size={19} />
+                </button>
+              </Tooltip>
               <button
                 className="icon-btn stock-info-btn"
                 title={t.itemInfo.openTitle}
@@ -251,27 +229,33 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 {t.stock.stockLabel}{' '}
                 <b className="mono stock-num">{r.stock}</b>{' '}
                 {t.stock.pcs}
-                <button
-                  className="icon-btn stock-adj"
-                  title={t.stock.adjustIn}
-                  onClick={() => setAdjust({ id: r.it.id, mode: 'in' })}
-                >
-                  <Icon name="plus" size={13} />
-                </button>
-                <button
-                  className="icon-btn stock-adj danger"
-                  title={t.stock.adjustOut}
-                  disabled={r.stock <= 0}
-                  onClick={() => setAdjust({ id: r.it.id, mode: 'out' })}
-                >
-                  <Icon name="trash" size={12} />
-                </button>
+                <Tooltip title={t.stock.adjustIn} text={t.stock.tipAdjust}>
+                  <button
+                    className="icon-btn stock-adj"
+                    title={t.stock.adjustIn}
+                    onClick={() => setAdjust({ id: r.it.id, mode: 'in' })}
+                  >
+                    <Icon name="plus" size={13} />
+                  </button>
+                </Tooltip>
+                <Tooltip title={t.stock.adjustOut} text={t.stock.tipAdjust}>
+                  <button
+                    className="icon-btn stock-adj danger"
+                    title={t.stock.adjustOut}
+                    disabled={r.stock <= 0}
+                    onClick={() => setAdjust({ id: r.it.id, mode: 'out' })}
+                  >
+                    <Icon name="trash" size={12} />
+                  </button>
+                </Tooltip>
               </span>
               <span className="stock-slash">/</span>
               <span className="stock-avg">{t.stock.avgPrice} <ClickNum raw={r.avg}>{money(r.avg)}</ClickNum></span>
             </div>
             {r.stock > 0 && r.days !== null && (
-              <div className="hint stock-days">{t.stock.inStockFor(r.days)}</div>
+              <Tooltip title={t.stock.inStockFor(r.days)} text={t.stock.tipDays}>
+                <div className="hint stock-days">{t.stock.inStockFor(r.days)}</div>
+              </Tooltip>
             )}
 
             <div className="pos-inputs">
@@ -295,7 +279,9 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
             </div>
 
             <div className="stock-profit">
-              <span>{t.stock.expectedProfitRow}</span>
+            <Tooltip title={t.stock.expectedProfitRow} text={t.stock.tipProfit}>
+              <span className="stock-profit-label">{t.stock.expectedProfitRow}</span>
+            </Tooltip>
               <ClickNum raw={r.profit}>
                 <b className="mono">
                   {r.profit >= 0 ? '+' : ''}
