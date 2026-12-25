@@ -27,6 +27,7 @@ export interface MoneyInputProps {
   dataRow?: number;
   disabled?: boolean;
   suffix?: string;
+  compact?: boolean;
 }
 
 /**
@@ -53,6 +54,7 @@ export default function MoneyInput({
   dataRow,
   disabled,
   suffix,
+  compact,
 }: MoneyInputProps): ReactElement {
   const [draft, setDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -131,7 +133,7 @@ export default function MoneyInput({
   }
 
   return (
-    <span className={`money-in ${suffix ? 'has-suffix' : ''}`}>
+    <span className={`money-in ${suffix ? 'has-suffix' : ''} ${compact ? 'compact' : ''}`}>
       <input
         ref={(el) => {
           boxRef.current = el;
