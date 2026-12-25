@@ -1,0 +1,33 @@
+.tip-wrap { display: inline-flex; align-items: center; }
+
+.tip {
+  position: fixed; z-index: 300;
+  max-width: 300px;
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 8px 11px;
+  background: var(--panel-solid);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  color: var(--text);
+  font-size: 12px; line-height: 1.45; font-weight: 400;
+  pointer-events: none;
+  animation: tipIn 0.12s ease;
+  text-align: left;
+  white-space: normal;
+}
+.tip.top { transform: translate(-50%, -100%); }
+.tip.bottom { transform: translate(-50%, 0); }
+.tip::after {
+  content: '';
+  position: absolute; left: 50%; width: 8px; height: 8px;
+  background: var(--panel-solid);
+  border: 1px solid var(--border);
+  transform: translateX(-50%) rotate(45deg);
+}
+.tip.top::after { bottom: -5px; border-top: none; border-left: none; }
+.tip.bottom::after { top: -5px; border-bottom: none; border-right: none; }
+.tip-title { color: var(--accent); font-size: 12px; font-weight: 700; }
+.tip-text { color: var(--muted); }
+.tip-text b { color: var(--text); font-weight: 600; }
+@keyframes tipIn { from { opacity: 0; } }
