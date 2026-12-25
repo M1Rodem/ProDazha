@@ -29,6 +29,7 @@ import {
   LuFolder,
   LuFolderOpen,
   LuPencil,
+  LuCheck,
 } from 'react-icons/lu';
 
 const ICONS = {
@@ -58,6 +59,7 @@ const ICONS = {
   folder: LuFolder,
   open: LuFolderOpen,
   edit: LuPencil,
+  check: LuCheck,
 } as const satisfies Record<string, IconType>;
 
 export type IconName = keyof typeof ICONS;

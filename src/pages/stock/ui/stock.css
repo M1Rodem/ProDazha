@@ -4,7 +4,7 @@
 .pos-head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
 .pos-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; }
 .stock-card .pos-name { font-weight: 600; font-size: 15px; }
-.pos-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-bottom: 12px; }
+.pos-inputs { display: grid; grid-template-columns: 1fr; gap: 8px 10px; margin-bottom: 12px; }
 .pos-fld { display: flex; flex-direction: column; gap: 4px; }
 .pos-fld > span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
 .pos-fld > span.pos-fld-label {
@@ -73,3 +73,17 @@
 @keyframes stockFlash {
   0% { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 24px var(--accent-soft); }
 }
+
+/* массовые операции и корректировка остатка */
+.stock-controls { flex-wrap: wrap; }
+.stock-bulk {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 12px; margin-bottom: 12px;
+  border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft);
+}
+.stock-bulk .bulk-price-in { width: 130px; }
+.stock-card.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
+.stock-num { font-size: 18px; font-weight: 800; color: var(--text); }
+.stock-adj { width: 22px; height: 22px; margin-left: 4px; vertical-align: middle; border-radius: 6px; }
+.stock-adj.danger:hover { color: var(--bad); }
+.stock-days { margin: -6px 0 10px; }
