@@ -20,7 +20,6 @@ import { Icon, type IconName } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import Select from '@/shared/ui/Select';
-import MoneyInput from '@/shared/ui/MoneyInput';
 import ItemPicker from '@/features/items-manager/ui/ItemPicker';
 import ItemsManagerModal from '@/features/items-manager/ui/ItemsManagerModal';
 import UpdaterCard from '@/features/updater/ui/UpdaterCard';
@@ -66,7 +65,7 @@ export default function SettingsPage(): ReactElement {
       id: 'items',
       title: t.settings.tabItems,
       icon: 'warehouse',
-      kw: 'предмет предметы каталог комиссия аукцион торговля item items catalog commission auction trade',
+      kw: 'предмет предметы каталог аукцион торговля item items catalog auction trade',
     },
     {
       id: 'look',
@@ -352,21 +351,6 @@ export default function SettingsPage(): ReactElement {
               </div>
             </div>
 
-            <div className="track-divider" />
-
-            <div className="fld row" style={{ marginTop: 12 }}>
-              <span>{t.settings.commission}</span>
-              <MoneyInput
-                value={Math.round(settings.commission * 1000) / 10}
-                onChange={(v) => upd({ commission: Math.min(0.5, Math.max(0, v / 100)) })}
-                integer={false}
-                min={0}
-                max={50}
-                suffix="%"
-              />
-            </div>
-            <em className="hint muted">{t.settings.commissionHint}</em>
-
             {idxMsg && <div className="hint" style={{ marginTop: 10 }}>{idxMsg}</div>}
           </div>
         )}
@@ -505,6 +489,7 @@ export default function SettingsPage(): ReactElement {
                 </button>
               </div>
               {lastBackup && <div className="hint muted">{t.settings.backupsLast(lastBackup.created)}</div>}
+            <div className="hint muted">{t.settings.backupsLimit}</div>
               {backups.length === 0 ? (
                 <div className="hint muted">{t.settings.backupsEmpty}</div>
               ) : (

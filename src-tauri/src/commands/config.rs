@@ -127,7 +127,7 @@ fn backup_info(path: &std::path::Path) -> Option<BackupInfo> {
     Some(BackupInfo { file: name, created, deals, items, bytes })
 }
 
-/// Оставляем только 10 самых свежих бэкапов
+/// Оставляем только 5 самых свежих бэкапов: новый вытесняет самый старый
 fn prune_backups(dir: &std::path::Path) -> Result<(), String> {
     let mut files: Vec<_> = std::fs::read_dir(dir)
         .map_err(|e| e.to_string())?
@@ -136,7 +136,7 @@ fn prune_backups(dir: &std::path::Path) -> Result<(), String> {
         .filter(|p| p.extension().map(|x| x == "json").unwrap_or(false))
         .collect();
     files.sort();
-    while files.len() > 10 {
+    while files.len() > 5 {
         let oldest = files.remove(0);
         let _ = std::fs::remove_file(oldest);
     }
