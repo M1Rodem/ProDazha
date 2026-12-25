@@ -251,6 +251,13 @@
   user-select: text;
 }
 .in:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.in.invalid { border-color: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent); }
+
+/* числовое поле: «12к», «12000*3», разряды вне фокуса */
+.money-in { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.money-in .in { width: 100%; min-width: 0; text-align: right; }
+.money-suffix { color: var(--muted); font-size: 12px; }
+.money-in.has-suffix .in { padding-right: 6px; }
 
 option { background: var(--panel); color: var(--text); }
 
