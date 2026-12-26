@@ -82,6 +82,10 @@ pub fn run() {
             // сохраняем хэндл для single-instance
             *handle_for_setup.lock().unwrap() = Some(app.handle().clone());
 
+            // TODO(v1.0.9): suspend/resume WebView2 при скрытии в трей — см. docs/BACKLOG.md
+            // (SetMemoryUsageTargetLevel(LOW) + TrySuspend после hide(), Resume перед show():
+            // в трее ~40 МБ вместо ~134)
+
             // иконка в трее: ЛКМ — показать/фокус, ПКМ — меню (Открыть / Выход)
             use tauri::{
                 menu::{Menu, MenuItem},
