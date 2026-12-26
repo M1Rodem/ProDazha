@@ -6,7 +6,7 @@ A trade terminal for gift resellers in STALZONE. Buying, stock, selling, journal
 everything in one window, everything on your PC. Your data never leaves the machine: this
 is a local desktop app, not a website with an account.
 
-Download the installer: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11
+Download the installer: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11 ![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total)
 
 [![CloudTips](https://img.shields.io/badge/CloudTips-Support-2e7df6?style=for-the-badge)](https://pay.cloudtips.ru/p/da619142)
 [![Boosty](https://img.shields.io/badge/Boosty-Support-f26522?style=for-the-badge)](https://boosty.to/mrtokotoko)
