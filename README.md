@@ -6,7 +6,7 @@
 объявления — всё в одном окне, всё на твоём компьютере. Данные никуда не уходят: это
 локальное приложение, а не сайт с аккаунтом.
 
-Скачать установщик: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11
+Скачать установщик: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11  ![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total)
 
 [![CloudTips](https://img.shields.io/badge/CloudTips-Поддержать-2e7df6?style=for-the-badge)](https://pay.cloudtips.ru/p/da619142)
 [![Boosty](https://img.shields.io/badge/Boosty-Поддержать-f26522?style=for-the-badge)](https://boosty.to/mrtokotoko)
