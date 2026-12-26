@@ -1,5 +1,7 @@
 # ProDazha
 
+**Язык:** [**Русский**](README.md) · [English](README_en.md)
+
 Торговый терминал для перекупа подарков в STALZONE. Закупка, склад, продажа, журнал и
 объявления — всё в одном окне, всё на твоём компьютере. Данные никуда не уходят: это
 локальное приложение, а не сайт с аккаунтом.
@@ -20,7 +22,7 @@
 | Скупка | Прайс закупки: цена и кол-во по позициям, итог «к оплате продавцу», запись в склад |
 | Склад | Остатки, средняя закупка, «дней в остатке», приход и списание операциями |
 | Продажа | Лотами или поштучно, «чистыми» или «платит покупатель», комиссия на сделку |
-| Аукцион | Заготовка под живые цены Stalzone (появится позже) |
+| Аукцион | Живые цены и подсказки по спросу — появятся позже, уже платной частью |
 | Журнал | Все операции, фильтры, кривая профита, правка и повтор сделки, экспорт CSV |
 | Объявления | Строка для чата `СКУПАЮ … 16.000|8.000|4.000` и шаблоны по предметам |
 | Настройки | Товары, вид, данные и «О приложении» — четыре вкладки с поиском |
@@ -30,7 +32,7 @@
 
 ---
 
-## Интерфейс на русском
+## Интерфейс
 
 ### Дашборд
 
@@ -79,7 +81,9 @@
 
 ### Аукцион
 
-Раздел в разработке: живые лоты и история цен появятся в следующих версиях.
+Раздел в разработке. Живые лоты, история цен и подсказки, что сейчас в цене, появятся
+позже — уже как платная часть приложения. На серверы, хранение истории лотов и расчёты
+нужны ресурсы, а бесплатное приложение их не окупает.
 
 ![Аукцион](docs/screenshots/Ru/7.auction.png)
 
@@ -153,55 +157,10 @@
 
 ---
 
-## Тот же интерфейс на английском
-
-Язык переключается одной кнопкой в сайдбаре и запоминается. Меняется всё: вкладки,
-подсказки, обучение и даже заголовок окна калькулятора.
-
-| Дашборд | Скупка |
-| --- | --- |
-| ![Dashboard EN](docs/screenshots/EU/1.Dash.png) | ![Buying EN](docs/screenshots/EU/3.skupka.png) |
-
-| Калькулятор | Склад |
-| --- | --- |
-| ![Calculator EN](docs/screenshots/EU/2.calculator.png) | ![Stock EN](docs/screenshots/EU/4.sklad.png) |
-
-| История предмета | Продажа |
-| --- | --- |
-| ![Item history EN](docs/screenshots/EU/5.history-items.png) | ![Selling EN](docs/screenshots/EU/6.prodazha.png) |
-
-| Аукцион | Журнал |
-| --- | --- |
-| ![Auction EN](docs/screenshots/EU/7.auction.png) | ![Journal EN](docs/screenshots/EU/8.journal.png) |
-
-| Объявления | Объявления по предметам |
-| --- | --- |
-| ![Ads EN](docs/screenshots/EU/9.ads.png) | ![Ads per item EN](docs/screenshots/EU/9.2.ads.png) |
-
-| Настройки: товары | Настройки: вид |
-| --- | --- |
-| ![Settings items EN](docs/screenshots/EU/10.settings.png) | ![Settings look EN](docs/screenshots/EU/10.2.settings.png) |
-
-| Настройки: данные | Настройки: о приложении |
-| --- | --- |
-| ![Settings data EN](docs/screenshots/EU/10.3.settings.png) | ![Settings about EN](docs/screenshots/EU/10.4.settings.png) |
-
-| Палитра команд | Обучение |
-| --- | --- |
-| ![Palette EN](docs/screenshots/EU/11.search.png) | ![Tutorial EN](docs/screenshots/EU/12.obuchenie.png) |
-
-Все предметы:
-
-![All items EN](docs/screenshots/EU/13.vse-predmeti.png)
-
----
-
 ## Темы и акценты
 
 Четыре темы — «Зона», «Выброс», «Снежная буря», «Светлая» — и пять акцентов: Янтарь,
 Радиация, Артефакт, Кровь, Изнанка. Комбинаций двадцать, интерфейс перекрашивается целиком.
-
-### Русский
 
 | Тёмная · Янтарь | Тёмная · Радиация |
 | --- | --- |
@@ -218,24 +177,6 @@
 | Снежная · Артефакт | Снежная · Изнанка |
 | --- | --- |
 | ![Снежная артефакт](docs/screenshots/Theams/Ru/Snow+art.png) | ![Снежная изнанка](docs/screenshots/Theams/Ru/Snow+iznanka.png) |
-
-### English
-
-| Dark · Amber | Dark · Radiation |
-| --- | --- |
-| ![Dark amber](docs/screenshots/Theams/Eu/dark+yantar.png) | ![Dark radiation](docs/screenshots/Theams/Eu/dark+rad.png) |
-
-| Emission · Blood | Emission · Radiation |
-| --- | --- |
-| ![Emission blood](docs/screenshots/Theams/Eu/vibros+blood.png) | ![Emission radiation](docs/screenshots/Theams/Eu/vibros+rad.png) |
-
-| Light · Blood | Light · Other Side |
-| --- | --- |
-| ![Light blood](docs/screenshots/Theams/Eu/svetlaya+blood.png) | ![Light other side](docs/screenshots/Theams/Eu/svetlaya+iznanka.png) |
-
-| Snow · Artifact | Snow · Other Side |
-| --- | --- |
-| ![Snow artifact](docs/screenshots/Theams/Eu/snow+art.png) | ![Snow other side](docs/screenshots/Theams/Eu/Snow+iznanka.png) |
 
 ---
 
@@ -255,14 +196,26 @@
 
 ## Поддержать разработчика
 
-ProDazha бесплатна и останется такой. Если приложение сэкономило тебе время — можно кинуть
-копейку, это правда помогает не бросать проект.
+ProDazha бесплатна, и весь функционал, который есть сейчас, — тоже бесплатный. Если
+приложение сэкономило тебе время, можно кинуть копейку: это правда помогает не бросать
+проект.
 
 [![CloudTips](https://img.shields.io/badge/CloudTips-для_России,_СБП_или_карта-2e7df6?style=for-the-badge)](https://pay.cloudtips.ru/p/da619142)
 [![Boosty](https://img.shields.io/badge/Boosty-разово_или_подписка-f26522?style=for-the-badge)](https://boosty.to/mrtokotoko)
+[![GitHub](https://img.shields.io/badge/GitHub-звёзды_и_отзывы-181717?style=for-the-badge&logo=github)](https://github.com/M1Rodem/ProDazha)
 
 Те же кнопки есть внутри приложения: розовая в сайдбаре и блок «Поддержать разработчика»
 в «Настройки → О приложении». Звезда на GitHub тоже считается поддержкой.
+
+Аукцион и связанные с ним функции будут платными: серверы, хранение истории лотов и
+расчёты требуют ресурсов, а бесплатное приложение их не окупает.
+
+---
+
+## Предложения и баги
+
+Если есть идеи по улучшению или нашёл баг —
+[GitHub Issues](https://github.com/M1Rodem/ProDazha/issues).
 
 ---
 
