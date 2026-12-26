@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { useI18n } from '@/shared/i18n';
+import { matchesSearch } from '@/shared/lib/search';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import './palette.css';
 
@@ -21,6 +22,8 @@ interface Cmd {
   icon: IconName;
   title: string;
   sub?: string;
+  /** дополнительные слова для поиска (синонимы/опечатки/англ.) */
+  kw?: string;
   run(): void;
 }
 
@@ -34,6 +37,7 @@ interface Props {
   onGoSellItem(id: string): void;
   onOpenCalculator(): void;
   onUndo(): void;
+  onSupport(): void;
 }
 
 /** Палитра команд (Ctrl+K): вкладки, предметы, быстрые действия */
@@ -47,6 +51,7 @@ export default function CommandPalette({
   onGoSellItem,
   onOpenCalculator,
   onUndo,
+  onSupport,
 }: Props): ReactElement {
   const { t } = useI18n();
   const [q, setQ] = useState('');
@@ -109,15 +114,27 @@ export default function CommandPalette({
         sub: 'Ctrl+Z',
         run: () => onUndo(),
       },
+      {
+        key: 'support',
+        group: t.palette.actions,
+        icon: 'heart',
+        title: t.app.supportDev,
+        sub: 'CloudTips · Boosty',
+        kw: 'поддержать разработчика поддержка поддержкать донат донаты помощь cloudtips boosty donate support developer funding',
+        run: () => onSupport(),
+      },
     );
     return out;
-  }, [tabs, items, t, onGoTab, onGoStockItem, onGoSellItem, onOpenCalculator, onUndo]);
+  }, [tabs, items, t, onGoTab, onGoStockItem, onGoSellItem, onOpenCalculator, onUndo, onSupport]);
 
   const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    if (!needle) return commands.filter((c) => c.group === t.palette.tabs || c.key === 'calc' || c.key === 'undo');
-    return commands.filter(
-      (c) => c.title.toLowerCase().includes(needle) || c.sub?.toLowerCase().includes(needle),
+    const needle = q.trim();
+    if (!needle)
+      return commands.filter(
+        (c) => c.group === t.palette.tabs || c.key === 'calc' || c.key === 'undo' || c.key === 'support',
+      );
+    return commands.filter((c) =>
+      matchesSearch(`${c.title} ${c.sub ?? ''} ${c.kw ?? ''} ${c.group}`, needle),
     );
   }, [commands, q, t]);
 

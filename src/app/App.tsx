@@ -476,6 +476,10 @@ function Shell(): ReactElement {
           const label = runUndo();
           toast(label ? t.toasts.undoDone(label) : t.toasts.undoNone);
         }}
+        onSupport={() => {
+          setActive('settings');
+          setSupportFocus(true);
+        }}
       />
       <OnboardingModal
         open={onboarding}

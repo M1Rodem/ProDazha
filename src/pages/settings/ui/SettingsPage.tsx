@@ -15,6 +15,7 @@ import { loadItemsIndex, updateItemsIndex } from '@/entities/item/api/itemsIndex
 import { makeItem } from '@/entities/item/model/makeItem';
 import type { Settings } from '@/entities/settings/model/types';
 import { SUPPORT_LINKS } from '@/shared/lib/support';
+import { matchesSearch } from '@/shared/lib/search';
 import { CloudTipsLogo, GitHubLogo } from '@/shared/ui/SupportIcons';
 import { appVersion } from '@/shared/lib/version';
 import { toast } from '@/shared/lib/toast';
@@ -99,16 +100,16 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
       id: 'about',
       title: t.settings.tabAbout,
       icon: 'book',
-      kw: 'о приложении версия обновления github about version updates',
+      kw: 'о приложении версия обновления github поддержать разработчика донат помощь поддержка cloudtips boosty about version updates support donate developer',
     },
   ];
 
-  const needle = search.trim().toLowerCase();
+  const needle = search.trim();
   // пустой поиск → активная вкладка; поиск → все разделы, где нашлось совпадение
   const show = (id: SettingsTab): boolean => {
     if (!needle) return tab === id;
     const def = tabs.find((x) => x.id === id);
-    return (def?.kw ?? '').includes(needle) || (def?.title ?? '').toLowerCase().includes(needle);
+    return matchesSearch(`${def?.title ?? ''} ${def?.kw ?? ''}`, needle);
   };
   const anyShown = tabs.some((x) => show(x.id));
 
