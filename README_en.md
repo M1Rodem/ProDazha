@@ -224,6 +224,8 @@ download, run, tick the boxes (desktop shortcut, Start menu, autostart) — done
 checks for updates itself: on a new version it offers to download the installer and restarts,
 your data is kept.
 
+![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total)
+
 Build from source (you need Node.js, Rust-msvc and WebView2):
 
 ```
