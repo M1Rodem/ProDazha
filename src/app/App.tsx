@@ -46,6 +46,7 @@ function Shell(): ReactElement {
   const goal = settings.targetDaily;
   const [active, setActive] = useState('dash');
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [supportFocus, setSupportFocus] = useState(false);
 
   // первый запуск после установки/обновления: если бэкапов ещё нет — создать
   // сразу, не дожидаясь первого автобэкапа через 10 минут (защита при миграции)
@@ -252,7 +253,7 @@ function Shell(): ReactElement {
       ),
     },
     { id: 'ads', title: t.nav.ads, sub: t.nav.adsSub, icon: 'ads', node: () => <AdsPage /> },
-    { id: 'settings', title: t.nav.settings, sub: t.nav.settingsSub, icon: 'gear', node: () => <SettingsPage /> },
+    { id: 'settings', title: t.nav.settings, sub: t.nav.settingsSub, icon: 'gear', node: () => <SettingsPage focusSupport={supportFocus} onFocused={() => setSupportFocus(false)} /> },
   ];
 
   const tab = TABS.find((x) => x.id === active) ?? TABS[0];
@@ -373,6 +374,18 @@ function Shell(): ReactElement {
             </button>
           ))}
         </nav>
+        <Tooltip title={t.app.supportDev} text={t.app.supportDevTip}>
+          <button
+            className="sidebar-support"
+            onClick={() => {
+              setActive('settings');
+              setSupportFocus(true);
+            }}
+          >
+            <Icon name="heart" size={15} />
+            <span>{t.app.supportDev}</span>
+          </button>
+        </Tooltip>
         <button
           className="sidebar-tut"
           title={t.palette.hint}

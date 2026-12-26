@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { SiBoosty } from 'react-icons/si';
 import { useApp, normalizeState } from '@/entities/app-state';
 import { useI18n, type Dictionary } from '@/shared/i18n';
 import { STATE_KEY } from '@/shared/lib/storage-keys';
@@ -46,11 +47,43 @@ interface TabDef {
   kw: string;
 }
 
-export default function SettingsPage(): ReactElement {
+interface SettingsProps {
+  /** переход из сайдбара «Поддержать разработчика»: открыть «О приложении» и проскроллить к блоку поддержки */
+  focusSupport?: boolean;
+  onFocused?(): void;
+}
+
+/** Иконка CloudTips: облако с плюсом/рублём (у бренда нет иконки в react-icons) */
+function CloudTipsIcon({ size = 24 }: { size?: number }): ReactElement {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 9.5 3.5 3.5 0 0 1 17.5 18Z" />
+      <path d="M12 11.5v5M9.8 13h4.4M10.3 16h3.4" />
+    </svg>
+  );
+}
+
+function SupportBrandIcon({ id }: { id: string }): ReactElement {
+  if (id === 'boosty') return <SiBoosty size={24} />;
+  return <CloudTipsIcon size={24} />;
+}
+
+export default function SettingsPage({ focusSupport, onFocused }: SettingsProps): ReactElement {
   const { state, dispatch, catalog, setCatalog } = useApp();
   const { t } = useI18n();
   const { settings, items, deals } = state;
   const [tab, setTab] = useState<SettingsTab>('items');
+  const supportRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState('');
   const [idxBusy, setIdxBusy] = useState(false);
   const [idxMsg, setIdxMsg] = useState('');
@@ -214,6 +247,21 @@ export default function SettingsPage(): ReactElement {
   }
 
   const taken = useMemo(() => new Set(items.map((i) => i.auctionId).filter(Boolean)), [items]);
+
+  // переход из сайдбара «Поддержать разработчика»: открыть «О приложении»
+  // и проскроллить к блоку поддержки с короткой подсветкой
+  useEffect(() => {
+    if (!focusSupport) return;
+    setTab('about');
+    setSearch('');
+    window.setTimeout(() => {
+      supportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      supportRef.current?.classList.add('flash');
+      window.setTimeout(() => supportRef.current?.classList.remove('flash'), 1800);
+    }, 140);
+    onFocused?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusSupport]);
 
   return (
     <div className="page">
@@ -446,30 +494,54 @@ export default function SettingsPage(): ReactElement {
               </div>
             </div>
 
-            {/* поддержать автора: сюда добавляются донат-ссылки */}
-            <div className="support-block">
-              <div className="support-title">♥ {t.settings.supportAuthor}</div>
-              <div className="hint muted" style={{ marginBottom: 8 }}>
-                {t.settings.supportText}
+            {/* поддержать разработчика: карточки сервисов */}
+            <div className="support-block" ref={supportRef}>
+              <div className="support-head">
+                <div className="support-heart">
+                  <Icon name="heart" size={18} />
+                </div>
+                <div>
+                  <div className="support-title">{t.settings.supportAuthor}</div>
+                  <div className="hint muted">{t.settings.supportText}</div>
+                </div>
               </div>
-              <div className="support-links">
-                {SUPPORT_LINKS.length === 0 && (
-                  <span className="hint muted">{t.settings.supportSoon}</span>
-                )}
+              <div className="support-cards">
                 {SUPPORT_LINKS.map((l) => (
                   <button
-                    key={l.url}
-                    className="btn support-link"
+                    key={l.id}
+                    className={`support-card sc-${l.id}`}
                     onClick={() => void openUrl(l.url)}
+                    title={t.settings.supportOpenIn}
                   >
-                    {l.label}
+                    <span className="support-card-icon">
+                      <SupportBrandIcon id={l.id} />
+                    </span>
+                    <span className="support-card-body">
+                      <b className="support-card-name">{l.label}</b>
+                      <span className="support-card-note">
+                        {l.id === 'boosty' ? t.settings.supportBoostyNote : t.settings.supportCloudtipsNote}
+                      </span>
+                    </span>
+                    <span className="support-card-go">
+                      <Icon name="external" size={14} />
+                    </span>
                   </button>
                 ))}
                 <button
-                  className="btn"
+                  className="support-card sc-github"
                   onClick={() => void openUrl('https://github.com/M1Rodem/ProDazha')}
+                  title={t.settings.supportOpenIn}
                 >
-                  <Icon name="book" size={14} /> {t.settings.supportLinkGitHub}
+                  <span className="support-card-icon">
+                    <Icon name="book" size={22} />
+                  </span>
+                  <span className="support-card-body">
+                    <b className="support-card-name">GitHub</b>
+                    <span className="support-card-note">{t.settings.supportLinkGitHub}</span>
+                  </span>
+                  <span className="support-card-go">
+                    <Icon name="external" size={14} />
+                  </span>
                 </button>
               </div>
             </div>
