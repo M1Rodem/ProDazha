@@ -245,6 +245,10 @@ commands → services → infra → domain.
 
 If the project helped you, a star makes it easier for other resellers to find.
 
-<a href="https://star-history.com/#M1Rodem/ProDazha&Date">
-  <img src="https://api.star-history.com/svg?repos=M1Rodem/ProDazha&type=Date" alt="ProDazha star history" width="480" />
+<a href="https://www.star-history.com/?type=date&repos=M1Rodem%2FProDazha">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=M1Rodem/ProDazha&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=M1Rodem/ProDazha&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=M1Rodem/ProDazha&type=date&legend=top-left" />
+ </picture>
 </a>
