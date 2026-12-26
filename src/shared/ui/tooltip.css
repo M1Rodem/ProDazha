@@ -20,7 +20,7 @@
 .tip.bottom { transform: translate(-50%, 0); }
 .tip::after {
   content: '';
-  position: absolute; left: 50%; width: 8px; height: 8px;
+  position: absolute; left: var(--tip-arrow-x, 50%); width: 8px; height: 8px;
   background: var(--panel-solid);
   border: 1px solid var(--border);
   transform: translateX(-50%) rotate(45deg);

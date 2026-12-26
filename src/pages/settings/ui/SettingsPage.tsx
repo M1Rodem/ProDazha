@@ -15,6 +15,7 @@ import { loadItemsIndex, updateItemsIndex } from '@/entities/item/api/itemsIndex
 import { makeItem } from '@/entities/item/model/makeItem';
 import type { Settings } from '@/entities/settings/model/types';
 import { SUPPORT_LINKS } from '@/shared/lib/support';
+import { CloudTipsLogo, GitHubLogo } from '@/shared/ui/SupportIcons';
 import { appVersion } from '@/shared/lib/version';
 import { toast } from '@/shared/lib/toast';
 import { invoke } from '@tauri-apps/api/core';
@@ -53,29 +54,9 @@ interface SettingsProps {
   onFocused?(): void;
 }
 
-/** Иконка CloudTips: облако с плюсом/рублём (у бренда нет иконки в react-icons) */
-function CloudTipsIcon({ size = 24 }: { size?: number }): ReactElement {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 9.5 3.5 3.5 0 0 1 17.5 18Z" />
-      <path d="M12 11.5v5M9.8 13h4.4M10.3 16h3.4" />
-    </svg>
-  );
-}
-
 function SupportBrandIcon({ id }: { id: string }): ReactElement {
-  if (id === 'boosty') return <SiBoosty size={24} />;
-  return <CloudTipsIcon size={24} />;
+  if (id === 'boosty') return <SiBoosty size={26} />;
+  return <CloudTipsLogo size={30} />;
 }
 
 export default function SettingsPage({ focusSupport, onFocused }: SettingsProps): ReactElement {
@@ -533,7 +514,7 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
                   title={t.settings.supportOpenIn}
                 >
                   <span className="support-card-icon">
-                    <Icon name="book" size={22} />
+                    <GitHubLogo size={26} />
                   </span>
                   <span className="support-card-body">
                     <b className="support-card-name">GitHub</b>
