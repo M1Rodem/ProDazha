@@ -50,6 +50,13 @@ export const ru = {
     openInStock: 'Открыть на Складе',
     openInJournal: 'Открыть в Журнале',
   },
+  calculator: {
+    title: 'Калькулятор — ProDazha',
+    history: 'История',
+    clear: 'Очистить',
+    empty: 'Пусто — считай, истории нужны деньги',
+    copyHint: 'Клик — скопировать результат',
+  },
   charts: {
     needTwoPoints: 'Нужно минимум две операции для графика',
     noData: 'Нет данных для графика',
@@ -605,6 +612,7 @@ export const ru = {
     undoCapital: 'Смена капитала',
     undoDone: (label: string) => `Отменено: ${label}`,
     undoNone: 'Нечего отменять',
+    calcOpenFail: 'Не удалось открыть калькулятор',
   },
   onboarding: {
     title: 'Добро пожаловать в ProDazha',

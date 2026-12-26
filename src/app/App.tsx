@@ -169,7 +169,7 @@ function Shell(): ReactElement {
     try {
       new WebviewWindow('calculator', {
         url: 'calculator.html',
-        title: 'Калькулятор — ProDazha',
+        title: t.calculator.title,
         width: 420,
         height: 560,
         minWidth: 340,
@@ -178,7 +178,7 @@ function Shell(): ReactElement {
         center: true,
       });
     } catch {
-      toast('Не удалось открыть калькулятор');
+      toast(t.toasts.calcOpenFail);
     }
   }
   const [onboarding, setOnboarding] = useState(() => {

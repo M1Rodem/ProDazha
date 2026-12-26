@@ -47,6 +47,13 @@ export const en: Dictionary = {
     openInStock: 'Open in Stock',
     openInJournal: 'Open in Journal',
   },
+  calculator: {
+    title: 'Calculator — ProDazha',
+    history: 'History',
+    clear: 'Clear',
+    empty: 'Empty — calculations feed the history',
+    copyHint: 'Click — copy the result',
+  },
   charts: {
     needTwoPoints: 'At least two operations are needed to draw the chart',
     noData: 'No data for the chart',
@@ -598,6 +605,7 @@ export const en: Dictionary = {
     undoCapital: 'Capital change',
     undoDone: (label: string) => `Undone: ${label}`,
     undoNone: 'Nothing to undo',
+    calcOpenFail: 'Failed to open the calculator',
   },
   onboarding: {
     title: 'Welcome to ProDazha',

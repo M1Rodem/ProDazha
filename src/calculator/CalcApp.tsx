@@ -1,9 +1,22 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { getCurrentWindow, LogicalSize } from '@tauri-apps/api/window';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { Icon } from '@/shared/ui/Icon';
-import { CALC_HISTORY_KEY, STATE_KEY } from '@/shared/lib/storage-keys';
+import { CALC_HISTORY_KEY, LANG_KEY, STATE_KEY } from '@/shared/lib/storage-keys';
+import { ru } from '@/shared/i18n/ru';
+import { en } from '@/shared/i18n/en';
 import './calc.css';
+
+type CalcLang = 'ru' | 'en';
+const DICTS = { ru, en };
+
+function readLang(): CalcLang {
+  try {
+    return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ru';
+  } catch {
+    return 'ru';
+  }
+}
 
 interface CalcEntry {
   ts: number;
@@ -71,22 +84,39 @@ const KEYS: string[][] = [
   ['±', '0', '.', '='],
 ];
 
-const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
-
 /** Отдельное окно: калькулятор в стиле iPhone (клавиатура, функции) + выдвижная история */
 export default function CalcApp(): ReactElement {
   const [expr, setExpr] = useState('');
   const [history, setHistory] = useState<CalcEntry[]>(loadHistory);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [lang, setLang] = useState<CalcLang>(readLang);
+  const t = DICTS[lang];
+  // формат чисел зависит от языка: ru-RU → «1 234,56», en → «1,234.56»
+  const nf = useMemo(
+    () => new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ru-RU', { maximumFractionDigits: 2 }),
+    [lang],
+  );
 
   useEffect(() => {
     applyTheme();
     const onStorage = (e: StorageEvent): void => {
       if (e.key === STATE_KEY) applyTheme();
+      if (e.key === LANG_KEY) setLang(readLang());
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
+
+  // заголовок окна и lang документа — по выбранному языку
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.calculator.title;
+    void getCurrentWindow()
+      .setTitle(t.calculator.title)
+      .catch(() => {
+        // окно могло быть уже закрыто
+      });
+  }, [lang, t]);
 
   // клавиатура: цифры, операторы, Enter = «=», Backspace, Escape — AC
   useEffect(() => {
@@ -179,26 +209,28 @@ export default function CalcApp(): ReactElement {
           className={`btn calc-history-toggle ${historyOpen ? 'active' : ''}`}
           onClick={toggleHistory}
         >
-          <Icon name="book" size={16} /> История
+          <Icon name="book" size={16} /> {t.calculator.history}
         </button>
       </div>
 
       {historyOpen && (
         <div className="calc-side">
           <div className="calc-side-head">
-            <span>История</span>
+            <span>{t.calculator.history}</span>
             {history.length > 0 && (
               <button className="calc-clear" onClick={clearHistory}>
-                Очистить
+                {t.calculator.clear}
               </button>
             )}
           </div>
-          {history.length === 0 && <div className="calc-history-empty">Пусто — считай, истории нужны деньги</div>}
+          {history.length === 0 && (
+            <div className="calc-history-empty">{t.calculator.empty}</div>
+          )}
           {history.map((h) => (
             <div
               key={h.ts}
               className="calc-history-row"
-              title="Клик — скопировать результат"
+              title={t.calculator.copyHint}
               onClick={() => void writeText(h.result)}
             >
               <span className="mono">{h.expr}</span>
