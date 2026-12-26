@@ -3,7 +3,7 @@ import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { appVersion } from '@/shared/lib/version';
 import { invoke } from '@tauri-apps/api/core';
-import { backupNow } from '@/shared/lib/backups';
+import { backupNow, ensureInitialBackup } from '@/shared/lib/backups';
 import { StateProvider, useApp } from '@/entities/app-state';
 import { I18nProvider, useI18n } from '@/shared/i18n';
 import { moneyCur } from '@/shared/lib/format';
@@ -46,6 +46,14 @@ function Shell(): ReactElement {
   const goal = settings.targetDaily;
   const [active, setActive] = useState('dash');
   const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // первый запуск после установки/обновления: если бэкапов ещё нет — создать
+  // сразу, не дожидаясь первого автобэкапа через 10 минут (защита при миграции)
+  useEffect(() => {
+    void ensureInitialBackup(state);
+    // только один раз при монтировании — состояние на этот момент уже загружено
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // автобэкап: раз в 10 минут простоя (таймер сбрасывается при каждом изменении данных)
   useEffect(() => {
