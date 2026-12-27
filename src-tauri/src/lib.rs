@@ -49,11 +49,14 @@ mod webview_memory {
     };
     use windows_core::Interface as _;
 
-    /// Усыпить renderer: цель по памяти = LOW + TrySuspend. Окно должно быть скрыто.
+    /// Усыпить renderer: COM-невидимость + цель по памяти = LOW + TrySuspend.
+    /// TrySuspend возвращает ошибку, если контроллер IsVisible=TRUE — поэтому
+    /// сначала явно гасим видимость контроллера (hide() прячет лишь нативное окно).
     pub fn suspend(app: &AppHandle) {
         let _ = app.get_webview_window("main").map(|w| {
             w.with_webview(move |webview| unsafe {
                 let controller = webview.controller();
+                let _ = controller.SetIsVisible(false);
                 if let Ok(w19) = controller.cast::<ICoreWebView2_19>() {
                     let _ =
                         w19.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL(1));
@@ -65,7 +68,7 @@ mod webview_memory {
         });
     }
 
-    /// Разбудить renderer перед показом окна: Resume + цель по памяти = Normal.
+    /// Разбудить renderer перед показом окна: Resume + COM-видимость + Normal.
     pub fn resume(app: &AppHandle) {
         let _ = app.get_webview_window("main").map(|w| {
             w.with_webview(move |webview| unsafe {
@@ -77,6 +80,7 @@ mod webview_memory {
                     let _ =
                         w19.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL(0));
                 }
+                let _ = controller.SetIsVisible(true);
             })
         });
     }
