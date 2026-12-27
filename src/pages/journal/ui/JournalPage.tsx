@@ -483,6 +483,10 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                           : d.kind === 'inventory'
                             ? t.journal.inventoryName
                             : d.itemName;
+                      const moneyTitle =
+                        d.kind === 'sell'
+                          ? t.journal.moneyTip(moneyCur(d.paid, cur), fee > 0 ? moneyCur(fee, cur) : '')
+                          : undefined;
                       return (
                         <tr key={d.id} data-deal-id={d.id}>
                           <td className="muted j-date">{dt(d.ts)}</td>
@@ -518,23 +522,13 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                           </td>
                           <td className="mono num">{d.qty !== 0 ? d.qty : '—'}</td>
                           <td className="mono num">{d.price > 0 ? moneyCur(d.price, cur) : '—'}</td>
-                          <td className="mono j-money">
-                            {d.kind === 'sell' && (
-                              <>
-                                <div className="j-money-main accent">+{moneyCur(d.got, cur)}</div>
-                                <div className="j-money-sub muted">
-                                  {t.journal.thPaidShort}: {moneyCur(d.paid, cur)}
-                                  {fee > 0 ? ` · ${t.journal.thCommissionShort}: −${moneyCur(fee, cur)}` : ''}
-                                </div>
-                              </>
-                            )}
-                            {d.kind === 'buy' && (
-                              <div className="j-money-main bad">−{moneyCur(d.paid, cur)}</div>
-                            )}
+                          <td className="mono j-money" title={moneyTitle}>
+                            {d.kind === 'sell' && <span className="accent">+{moneyCur(d.got, cur)}</span>}
+                            {d.kind === 'buy' && <span className="bad">−{moneyCur(d.paid, cur)}</span>}
                             {d.kind === 'other' && (
-                              <div className={`j-money-main ${d.got > 0 ? 'accent' : 'bad'}`}>
+                              <span className={d.got > 0 ? 'accent' : 'bad'}>
                                 {d.got > 0 ? `+${moneyCur(d.got, cur)}` : `−${moneyCur(d.paid, cur)}`}
-                              </div>
+                              </span>
                             )}
                             {d.kind === 'inventory' && <span className="muted">—</span>}
                           </td>

@@ -210,7 +210,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
   return (
     <div className="page buy-page">
       <div className="card">
-        <div className="card-head end">
+        <div className="card-head">
           <div className="head-controls buy-controls">
             <input
               className="in buy-search"
@@ -341,7 +341,6 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                       onClick={() => go('settings', { addItem: true })}
                     >
                       <Icon name="plus" size={15} /> {t.buy.addItem}
-                      <span className="muted">· {t.buy.addItemHint}</span>
                     </button>
                   </td>
                 </tr>

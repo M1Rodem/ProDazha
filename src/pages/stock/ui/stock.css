@@ -66,7 +66,9 @@
 .price-grid .stock-card:nth-child(8) { animation-delay: 0.21s; }
 
 /* поиск и сортировка */
-.head-controls .in.stock-search { width: 200px; padding: 6px 10px; }
+.head-controls .in.stock-search { flex: 1 1 220px; width: auto; min-width: 180px; padding: 6px 10px; }
+.stock-controls { width: 100%; flex-wrap: wrap; }
+.stock-controls .sel-wrap { flex: 0 0 auto; }
 
 /* подсветка карточки предмета при переходе с Дашборда */
 .stock-card.flash { animation: stockFlash 1.6s ease; }
@@ -98,12 +100,33 @@
 .stock-hidden-row {
   display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted);
 }
-/* карточка «добавить предмет» в конце списка склада */
+/* карточка «Добавить предмет» в конце списка склада:
+   такая же карточка, но с размытой «заглушкой» содержимого и кнопкой по центру */
 .stock-add-card {
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 24px 16px; border: 2px dashed var(--border); border-radius: 14px;
-  color: var(--muted); cursor: pointer; text-align: center; background: var(--panel-2);
-  transition: border-color 0.15s, color 0.15s;
+  position: relative;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px 18px;
 }
-.stock-add-card:hover { border-color: var(--accent); color: var(--accent); }
-.stock-add-plus svg, .stock-add-plus path { color: inherit; }
+.stock-add-card .stock-add-ghost {
+  position: absolute; inset: 0; padding: 16px 18px;
+  display: flex; flex-direction: column; justify-content: center;
+  filter: blur(4px); opacity: 0.55;
+  pointer-events: none; user-select: none;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+.stock-add-card:hover .stock-add-ghost { opacity: 0.38; filter: blur(5px); }
+.stock-add-card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(70% 80% at 50% 50%, color-mix(in srgb, var(--panel) 72%, transparent), transparent 78%);
+}
+.sag-head { display: flex; align-items: center; gap: 8px; }
+.sag-img { width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0; background: color-mix(in srgb, var(--muted) 22%, transparent); }
+.sag-name { flex: 1; height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--muted) 26%, transparent); }
+.sag-act { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; background: color-mix(in srgb, var(--muted) 16%, transparent); }
+.sag-sub { width: 46%; height: 14px; border-radius: 7px; margin-top: 14px; background: color-mix(in srgb, var(--muted) 18%, transparent); }
+.sag-input { margin-top: 14px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.sag-econ { display: flex; gap: 10px; margin-top: 12px; }
+.sag-econ span { flex: 1; height: 54px; border-radius: 10px; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.sag-profit { margin-top: 12px; height: 38px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.stock-add-btn { position: relative; z-index: 1; padding: 11px 22px; box-shadow: 0 10px 26px -14px var(--accent); }

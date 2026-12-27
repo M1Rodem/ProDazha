@@ -67,7 +67,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
   const { settings, items, deals } = state;
   const [tab, setTab] = useState<SettingsTab>('items');
   const supportRef = useRef<HTMLDivElement>(null);
-  const addZoneRef = useRef<HTMLDivElement>(null);
+  const itemsCardRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState('');
   const [idxBusy, setIdxBusy] = useState(false);
   const [idxMsg, setIdxMsg] = useState('');
@@ -258,17 +258,17 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSupport]);
 
-  /** перейти к блоку добавления предмета: вкладка «Товары», подсветка, фокус в поиск каталога */
+  /** перейти к блоку добавления предмета: вкладка «Товары», подсветка всего блока, фокус в поиск каталога */
   function focusAddZone(): void {
     setTab('items');
     setSearch('');
     window.setTimeout(() => {
-      const el = addZoneRef.current;
+      const el = itemsCardRef.current;
       if (!el) return;
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el.classList.add('flash');
       window.setTimeout(() => el.classList.remove('flash'), 1800);
-      el.querySelector<HTMLInputElement>('.picker-input')?.focus();
+      el.querySelector<HTMLInputElement>('.picker-input')?.focus({ preventScroll: true });
     }, 160);
   }
 
@@ -332,7 +332,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
 
       <div className="settings-grid">
         {show('items') && (
-          <div className="card wide" data-kw="items">
+          <div ref={itemsCardRef} className="card wide items-card" data-kw="items">
             <div className="card-head">
               <div className="card-title">
                 {t.settings.trackingTitle}{' '}
@@ -355,80 +355,85 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                     <Icon name="warehouse" size={15} /> {t.settings.allItems(items.length)}
                   </button>
                 </Tooltip>
-                <button className="btn btn-accent" onClick={focusAddZone}>
-                  <Icon name="plus" size={15} /> {t.settings.addItem}
-                </button>
               </div>
             </div>
 
-            <div className="track-sections" ref={addZoneRef}>
-              <div className="track-sec">
-                <div className="track-sec-title">
-                  <Icon name="search" size={14} /> {t.settings.catalogSection}
+            <div className="add-panel">
+              <div className="add-panel-head">
+                <div className="add-panel-title">
+                  <Icon name="plus" size={15} /> {t.settings.addPanelTitle}
                 </div>
-                <ItemPicker
-                  taken={taken}
-                  onPick={(entry) => {
-                    if (taken.has(entry.i)) return;
-                    dispatch({
-                      type: 'addItemWith',
-                      item: makeItem(
-                        { name: entry.n, category: entry.c, auctionId: entry.i },
-                        1,
-                      ),
-                    });
-                    toast(t.settings.addedToast(entry.n));
-                  }}
-                />
-                <em className="hint">{t.settings.catalogHint}</em>
+                <div className="hint muted">{t.settings.addPanelSub}</div>
               </div>
-
-              <div className="track-divider" />
-
-              <div className="track-sec">
-                <div className="track-sec-title">
-                  <Icon name="plus" size={14} /> {t.settings.manualSection}
-                </div>
-                <div className="manual-col">
-                  <input
-                    className="in"
-                    placeholder={t.settings.itemNamePh}
-                    value={manualName}
-                    onChange={(e) => setManualName(e.target.value)}
-                  />
-                  <input
-                    className="in mono"
-                    placeholder={t.settings.itemIdPh}
-                    value={manualId}
-                    onChange={(e) => setManualId(e.target.value.trim())}
-                  />
-                  <button
-                    className="btn btn-accent"
-                    disabled={!manualName && !manualId}
-                    onClick={() => {
-                      let name = manualName.trim();
-                      let category = '';
-                      if (manualId && catalog) {
-                        const found = catalog.items.find((x) => x.i === manualId);
-                        if (found) {
-                          if (!name) name = found.n;
-                          category = found.c;
-                        }
-                      }
-                      if (!name) name = manualId;
+              <div className="add-panel-grid">
+                <div className="add-option">
+                  <div className="add-option-title">
+                    <Icon name="search" size={14} /> {t.settings.addCatalogTitle}
+                  </div>
+                  <ItemPicker
+                    taken={taken}
+                    onPick={(entry) => {
+                      if (taken.has(entry.i)) return;
                       dispatch({
                         type: 'addItemWith',
-                        item: makeItem({ name, category, auctionId: manualId }, 1),
+                        item: makeItem(
+                          { name: entry.n, category: entry.c, auctionId: entry.i },
+                          1,
+                        ),
                       });
-                      setManualId('');
-                      setManualName('');
-                      toast(t.settings.manualAddedToast);
+                      toast(t.settings.addedToast(entry.n));
                     }}
-                  >
-                    <Icon name="plus" size={15} /> {t.settings.addItem}
-                  </button>
+                  />
+                  <em className="hint">{t.settings.catalogHint}</em>
                 </div>
-                <em className="hint">{t.settings.manualHint}</em>
+
+                <div className="add-divider" />
+
+                <div className="add-option">
+                  <div className="add-option-title">
+                    <Icon name="edit" size={14} /> {t.settings.addManualTitle}
+                  </div>
+                  <div className="manual-col">
+                    <input
+                      className="in"
+                      placeholder={t.settings.itemNamePh}
+                      value={manualName}
+                      onChange={(e) => setManualName(e.target.value)}
+                    />
+                    <input
+                      className="in mono"
+                      placeholder={t.settings.itemIdPh}
+                      value={manualId}
+                      onChange={(e) => setManualId(e.target.value.trim())}
+                    />
+                    <button
+                      className="btn btn-accent"
+                      disabled={!manualName && !manualId}
+                      onClick={() => {
+                        let name = manualName.trim();
+                        let category = '';
+                        if (manualId && catalog) {
+                          const found = catalog.items.find((x) => x.i === manualId);
+                          if (found) {
+                            if (!name) name = found.n;
+                            category = found.c;
+                          }
+                        }
+                        if (!name) name = manualId;
+                        dispatch({
+                          type: 'addItemWith',
+                          item: makeItem({ name, category, auctionId: manualId }, 1),
+                        });
+                        setManualId('');
+                        setManualName('');
+                        toast(t.settings.manualAddedToast);
+                      }}
+                    >
+                      <Icon name="plus" size={15} /> {t.settings.addItem}
+                    </button>
+                  </div>
+                  <em className="hint">{t.settings.manualHint}</em>
+                </div>
               </div>
             </div>
 

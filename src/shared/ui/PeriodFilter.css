@@ -1,0 +1,9 @@
+.period-filter { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.period-chip {
+  padding: 5px 12px; border-radius: 999px;
+  background: var(--panel-2); border: 1px solid var(--border-soft);
+  color: var(--muted); cursor: pointer; font-size: 12px;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.period-chip:hover { color: var(--text); }
+.period-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }

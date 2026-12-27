@@ -57,27 +57,45 @@ html[data-theme='light'] .sw-cyan, html[data-theme='snow'] .sw-cyan { background
 html[data-theme='light'] .sw-red, html[data-theme='snow'] .sw-red { background: #b4241c; }
 html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background: #a826a4; }
 
-/* ── отслеживание: две секции ── */
-.track-sections { display: grid; grid-template-columns: 1.15fr auto 1fr; gap: 16px; align-items: stretch; }
-.track-divider { width: 1px; background: var(--border-soft); }
-.track-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.track-sec-title {
+/* ── товары: блок добавления предмета ── */
+.items-card.flash {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 36px var(--accent-soft);
+}
+.add-panel {
+  padding: 14px;
+  background: var(--panel-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+}
+.add-panel-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; margin-bottom: 12px;
+}
+.add-panel-title {
   display: flex; align-items: center; gap: 7px;
-  color: var(--muted); font-size: 12px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.05em;
-  margin-bottom: 4px;
+  font-weight: 700; font-size: 14px; color: var(--text);
 }
-.track-sec .hint { margin-top: auto; }
-.track-sections { border-radius: 12px; transition: box-shadow 0.25s ease; }
-.track-sections.flash {
-  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 28px var(--accent-soft);
+.add-panel-title .icon-wrap { color: var(--accent); }
+.add-panel-grid {
+  display: grid; grid-template-columns: 1.15fr auto 1fr; gap: 16px; align-items: stretch;
 }
+.add-divider { width: 1px; background: var(--border-soft); }
+.add-option { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.add-option-title {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--accent);
+}
+.add-option .hint { margin-top: auto; }
+.add-option .picker { margin-bottom: 0; }
 .manual-col { display: flex; flex-direction: column; gap: 8px; }
 .manual-col .in { width: 100%; }
+.manual-col .btn { justify-content: center; }
 
 @media (max-width: 920px) {
-  .track-sections { grid-template-columns: 1fr; }
-  .track-divider { width: 100%; height: 1px; }
+  .add-panel-grid { grid-template-columns: 1fr; }
+  .add-divider { width: 100%; height: 1px; }
 }
 
 /* ── о приложении ── */

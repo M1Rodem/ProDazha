@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import './stock.css';
 import { useApp } from '@/entities/app-state';
 import { avgBuyPrice, lastStockInTs, stockEconomics } from '@/shared/lib/calc';
@@ -46,6 +46,9 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   // массовые действия по выделенным позициям
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // карточка «Добавить предмет» должна быть ровно такого же размера, как обычные карточки
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [addCardH, setAddCardH] = useState(0);
 
   const rows = useMemo(() => {
     const list = items
@@ -74,6 +77,19 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
   const stockedCount = items.filter((i) => i.active && i.stock > 0).length;
+
+  // высота первой карточки → высота карточки «Добавить предмет» (1:1 с остальными)
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || rows.length === 0) return;
+    const first = grid.querySelector<HTMLElement>('.stock-card:not(.stock-add-card)');
+    if (!first) return;
+    const apply = (): void => setAddCardH(first.offsetHeight);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(first);
+    return () => ro.disconnect();
+  }, [rows]);
 
   // переход с другой вкладки: скролл к карточке предмета и подсветка.
   // keep: класс не снимаем — снятие вернуло бы cardIn-анимацию и карточка мигнула бы заново
@@ -114,7 +130,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   return (
     <div className="page">
       <div className="card">
-        <div className="card-head end">
+        <div className="card-head">
           <div className="head-controls stock-controls">
             <input
               className="in stock-search"
@@ -191,7 +207,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
         </div>
       </div>
 
-      <div className="price-grid big-cards">
+      <div className="price-grid big-cards" ref={gridRef}>
         {rows.map((r) => (
           <div
             className={`card stock-card ${selected.has(r.it.id) ? 'selected' : ''} ${r.it.active ? '' : 'inactive'}`}
@@ -334,13 +350,30 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
         ))}
 
         {rows.length > 0 && (
-          <button className="card stock-add-card" type="button" onClick={addItem}>
-            <span className="stock-add-plus">
-              <Icon name="plus" size={22} />
-            </span>
-            <b>{t.stock.addItem}</b>
-            <span className="hint">{t.stock.addItemHint}</span>
-          </button>
+          <div
+            className="card stock-card stock-add-card"
+            style={addCardH ? { minHeight: addCardH } : undefined}
+          >
+            <div className="stock-add-ghost" aria-hidden="true">
+              <div className="sag-head">
+                <span className="sag-img" />
+                <span className="sag-name" />
+                <span className="sag-act" />
+                <span className="sag-act" />
+                <span className="sag-act" />
+              </div>
+              <div className="sag-sub" />
+              <div className="sag-input" />
+              <div className="sag-econ">
+                <span />
+                <span />
+              </div>
+              <div className="sag-profit" />
+            </div>
+            <button type="button" className="btn btn-accent stock-add-btn" onClick={addItem}>
+              <Icon name="plus" size={16} /> {t.stock.addItem}
+            </button>
+          </div>
         )}
       </div>
 

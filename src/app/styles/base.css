@@ -544,10 +544,62 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .mbar-fill { transition: width 0.3s ease; }
 .empty-state svg { filter: drop-shadow(0 0 12px var(--accent-soft)); }
 
-/* модалки: scale+fade и блюр фона */
-.modal-overlay { backdrop-filter: blur(6px); }
-.modal { animation: modalIn 0.18s ease; }
+/* модалки: базовые стили (общие для всех модальных окон — в главном бандле) */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0, 0, 0, 0.6);
+  display: grid; place-items: center;
+  padding: 24px;
+  animation: overlayIn 0.15s ease;
+  backdrop-filter: blur(6px);
+}
+@keyframes overlayIn { from { opacity: 0; } }
+.modal {
+  width: min(680px, 100%);
+  max-width: 100%;
+  max-height: 100%;
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  background: var(--panel-solid);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: modalIn 0.18s ease;
+}
 @keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(6px); } }
+.modal-wide { width: min(840px, 100%); }
+/* кнопки прилипают снизу при скролле содержимого */
+.modal .btn-row {
+  position: sticky; bottom: -18px; margin: auto -18px -18px;
+  padding: 12px 18px 18px;
+  background: var(--panel-solid);
+}
+/* содержимое модалок: «луч за мышкой» на плитках и панели + фокус полей */
+.modal .ii-avg, .modal .ii-stats { position: relative; transition: box-shadow 0.18s ease; }
+.modal .ii-avg::before, .modal .ii-stats::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background:
+    radial-gradient(140px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent) 95%, transparent), transparent 82%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--accent) 34%, transparent),
+      color-mix(in srgb, var(--accent) 16%, transparent) 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 0.25s ease;
+}
+.modal .ii-avg:hover::before, .modal .ii-stats:hover::before { opacity: 1; }
+.modal .ii-avg:hover, .modal .ii-stats:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+.modal .res-row { transition: background 0.15s ease; }
+.modal .res-row:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.modal .btn { transition: filter 0.15s ease; }
+.modal .btn:hover { filter: brightness(1.08); }
+.modal .btn:active { filter: brightness(0.94); }
+.modal .icon-btn { transition: color 0.15s ease, border-color 0.15s ease; }
+.modal .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
+.modal .in:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
 
 /* каскадное появление карточек вкладки */
 .page > .card { animation: cardIn 0.3s ease backwards; }
@@ -601,10 +653,10 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 }
 
 /* ── плавные закрытия ── */
-.modal-overlay.closing { animation: fadeOut 0.19s ease forwards; }
-.modal.closing { animation: modalOut 0.19s ease forwards; }
-@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
-@keyframes modalOut { from { opacity: 1; transform: scale(1) translateY(0); } to { opacity: 0; transform: scale(0.96) translateY(6px); } }
+.modal-overlay.closing { animation: overlayOut 0.18s ease forwards; pointer-events: none; backdrop-filter: none; }
+.modal.closing { animation: modalScaleOut 0.18s ease-in forwards; }
+@keyframes overlayOut { to { opacity: 0; } }
+@keyframes modalScaleOut { to { opacity: 0; transform: scale(0.94) translateY(10px); } }
 .toast.closing { animation: toastOut 0.17s ease forwards; }
 @keyframes toastOut { to { opacity: 0; transform: translateX(14px); } }
 .lang-menu.closing { animation: menuOut 0.15s ease forwards; }

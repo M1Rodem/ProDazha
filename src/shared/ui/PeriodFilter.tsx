@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { useI18n } from '@/shared/i18n';
+import './PeriodFilter.css';
 
 export type Period = 'all' | 'today' | '7d' | '30d';
 

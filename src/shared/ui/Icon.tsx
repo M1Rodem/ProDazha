@@ -34,6 +34,7 @@ import {
   LuBanknote,
   LuHeart,
   LuExternalLink,
+  LuDelete,
 } from 'react-icons/lu';
 
 const ICONS = {
@@ -68,6 +69,7 @@ const ICONS = {
   money: LuBanknote,
   heart: LuHeart,
   external: LuExternalLink,
+  backspace: LuDelete,
 } as const satisfies Record<string, IconType>;
 
 export type IconName = keyof typeof ICONS;

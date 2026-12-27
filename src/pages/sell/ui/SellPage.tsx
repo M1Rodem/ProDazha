@@ -363,26 +363,42 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             </div>
           </div>
 
-          {/* комиссия этой сделки — глобальная настройка остаётся значением по умолчанию */}
-          {channel === 'auction' && (
-            <div className="fld">
-              <Tooltip title={t.sell.commissionDeal} text={t.sell.tipCommission}>
-                <span>{t.sell.commissionDeal}</span>
-              </Tooltip>
-              <MoneyInput
-                value={Math.round(rate * 1000) / 10}
-                onChange={(v) => patchSell({ commission: Math.min(0.5, Math.max(0, v / 100)) })}
-                integer={false}
-                min={0}
-                max={50}
-                suffix="%"
-              />
-              <em className="hint muted">
-                {t.sell.commissionDealHint(Math.round(defaultCommission * 1000) / 10)}
-              </em>
+          {/* комиссия этой сделки: плавное появление/скрытие при смене канала */}
+          <div className="sell-extra">
+            <div
+              className={`sell-extra-item ${channel === 'auction' ? 'open' : ''}`}
+              aria-hidden={channel !== 'auction'}
+              inert={channel !== 'auction'}
+            >
+              <div className="sell-extra-clip">
+                <div className="fld sell-comm-fld">
+                  <Tooltip title={t.sell.commissionDeal} text={t.sell.tipCommission}>
+                    <span>{t.sell.commissionDeal}</span>
+                  </Tooltip>
+                  <MoneyInput
+                    value={Math.round(rate * 1000) / 10}
+                    onChange={(v) => patchSell({ commission: Math.min(0.5, Math.max(0, v / 100)) })}
+                    integer={false}
+                    min={0}
+                    max={50}
+                    suffix="%"
+                  />
+                  <em className="hint muted">
+                    {t.sell.commissionDealHint(Math.round(defaultCommission * 1000) / 10)}
+                  </em>
+                </div>
+              </div>
             </div>
-          )}
-          {channel === 'direct' && <em className="hint muted">{t.sell.directHint}</em>}
+            <div
+              className={`sell-extra-item ${channel === 'direct' ? 'open' : ''}`}
+              aria-hidden={channel !== 'direct'}
+              inert={channel !== 'direct'}
+            >
+              <div className="sell-extra-clip">
+                <em className="hint muted sell-direct-hint">{t.sell.directHint}</em>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="card result">
@@ -391,10 +407,15 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             <span>{t.sell.buyerPays}</span>
             <b className="mono">{moneyCur(gross, cur)}</b>
           </div>
-          <div className={`collapse res-collapse ${channel === 'auction' ? 'open' : ''}`}>
-            <div className="res-row">
-              <span>{t.sell.commission(Math.round(rate * 100))}</span>
-              <b className="bad mono">−{moneyCur(commissionValue, cur)}</b>
+          <div
+            className={`res-comm ${channel === 'auction' ? 'open' : ''}`}
+            aria-hidden={channel !== 'auction'}
+          >
+            <div className="res-comm-clip">
+              <div className="res-row">
+                <span>{t.sell.commission(Math.round(rate * 100))}</span>
+                <b className="bad mono">−{moneyCur(commissionValue, cur)}</b>
+              </div>
             </div>
           </div>
           <div className="res-row">

@@ -16,10 +16,28 @@
 }
 .collapse.open { grid-template-rows: 1fr; opacity: 1; }
 .collapse > * { overflow: hidden; min-height: 0; }
-/* строка комиссии в «Итого»: grid 0fr — плавное появление/скрытие */
-.res-collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s ease, opacity 0.25s ease; }
-.res-collapse.open { grid-template-rows: 1fr; opacity: 1; }
-.res-collapse > * { overflow: hidden; min-height: 0; }
+/* блок комиссии/подсказки прямой сделки: плавно раскрывается и сворачивается */
+.sell-extra { display: flex; flex-direction: column; }
+.sell-extra-item {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.sell-extra-item.open { grid-template-rows: 1fr; opacity: 1; }
+.sell-extra-clip { overflow: hidden; min-height: 0; }
+.sell-comm-fld { border-top: 1px solid var(--border-soft); }
+.sell-form .sell-extra .sell-comm-fld { padding-top: 14px; }
+.sell-direct-hint {
+  display: block; border-top: 1px solid var(--border-soft);
+  padding-top: 14px; margin: 0;
+}
+/* строка комиссии в «Итоге»: плавное появление/исчезновение без рывка */
+.res-comm {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transform: translateY(-4px);
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.res-comm.open { grid-template-rows: 1fr; opacity: 1; transform: translateY(0); }
+.res-comm-clip { overflow: hidden; min-height: 0; }
 .res-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-soft); }
 .qty-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .qty-input { width: 64px; }

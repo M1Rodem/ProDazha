@@ -221,9 +221,10 @@ export default function CalcApp(): ReactElement {
             <button
               key={`${k}-${i}`}
               className={`calc-key ${'÷×−+'.includes(k) ? 'op' : ''} ${'⌫AC%±'.includes(k) ? 'fn' : ''} ${k === '=' ? 'eq' : ''}`}
+              aria-label={k === '⌫' ? t.calculator.clear : k}
               onClick={() => press(k)}
             >
-              {k}
+              {k === '⌫' ? <Icon name="backspace" size={20} /> : k}
             </button>
           ))}
         </div>
