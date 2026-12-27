@@ -58,8 +58,18 @@ mod webview_memory {
         let _ = app.get_webview_window("main").map(|w| {
             w.with_webview(move |webview| unsafe {
                 let controller = webview.controller();
-                let r_vis = controller.SetIsVisible(false);
-                let r_low = controller
+                let _ = controller.SetIsVisible(false);
+                let core = match controller.CoreWebView2() {
+                    Ok(c) => c,
+                    Err(e) => {
+                        let _ = std::fs::write(
+                            std::env::temp_dir().join("prodazha_suspend_debug.txt"),
+                            format!("CORE GETTER FAIL: {e:?}"),
+                        );
+                        return;
+                    }
+                };
+                let r_low = core
                     .cast::<ICoreWebView2_19>()
                     .and_then(|w19| {
                         w19.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL(1))
@@ -73,20 +83,17 @@ mod webview_memory {
                         Ok(())
                     },
                 ));
-                let r_susp = controller
+                let r_susp = core
                     .cast::<ICoreWebView2_3>()
                     .and_then(|w3| w3.TrySuspend(&handler));
-                let r_susp2 = controller.cast::<ICoreWebView2_3>().and_then(|w3| {
+                let r_susp2 = core.cast::<ICoreWebView2_3>().and_then(|w3| {
                     let mut flag = windows_core::BOOL::default();
                     let r = w3.IsSuspended(&mut flag);
                     r.map(|_| flag.0 != 0)
                 });
                 let _ = std::fs::write(
                     std::env::temp_dir().join("prodazha_suspend_debug.txt"),
-                    format!(
-                        "vis={r_vis:?}\nlow={r_low:?}\nsuspend={r_susp:?}\nis_suspended={:?}",
-                        r_susp2
-                    ),
+                    format!("low={r_low:?}\nsuspend={r_susp:?}\nis_suspended={r_susp2:?}"),
                 );
             })
         });
@@ -97,10 +104,14 @@ mod webview_memory {
         let _ = app.get_webview_window("main").map(|w| {
             w.with_webview(move |webview| unsafe {
                 let controller = webview.controller();
-                if let Ok(w3) = controller.cast::<ICoreWebView2_3>() {
+                let core = match controller.CoreWebView2() {
+                    Ok(c) => c,
+                    Err(_) => return,
+                };
+                if let Ok(w3) = core.cast::<ICoreWebView2_3>() {
                     let _ = w3.Resume();
                 }
-                if let Ok(w19) = controller.cast::<ICoreWebView2_19>() {
+                if let Ok(w19) = core.cast::<ICoreWebView2_19>() {
                     let _ =
                         w19.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL(0));
                 }
