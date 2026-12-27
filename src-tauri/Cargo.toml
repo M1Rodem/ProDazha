@@ -28,6 +28,8 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "nat
 thiserror = "2"
 futures = "0.3"
 tauri-plugin-single-instance = "2"
+webview2-com = "0.39"
+windows-core = "0.62"
 rfd = "0.15"
 chrono = "0.4"
 sysinfo = "0.33"

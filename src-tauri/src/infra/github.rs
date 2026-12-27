@@ -20,7 +20,10 @@ pub async fn fetch_latest_release(token: Option<&str>) -> Result<Value, UpdaterE
         req = req.header("Authorization", format!("Bearer {t}"));
     }
 
-    let resp = req.send().await.map_err(|e| UpdaterError::Network(err_chain(&e)))?;
+    let resp = req
+        .send()
+        .await
+        .map_err(|e| UpdaterError::Network(err_chain(&e)))?;
 
     let status = resp.status();
     if !status.is_success() {
@@ -30,7 +33,9 @@ pub async fn fetch_latest_release(token: Option<&str>) -> Result<Value, UpdaterE
         return Err(UpdaterError::Status(status.to_string()));
     }
 
-    resp.json().await.map_err(|e| UpdaterError::Json(e.to_string()))
+    resp.json()
+        .await
+        .map_err(|e| UpdaterError::Json(e.to_string()))
 }
 
 pub async fn download(url: &str, token: Option<&str>) -> Result<Vec<u8>, UpdaterError> {
@@ -44,7 +49,10 @@ pub async fn download(url: &str, token: Option<&str>) -> Result<Vec<u8>, Updater
         req = req.header("Authorization", format!("Bearer {t}"));
     }
 
-    let resp = req.send().await.map_err(|e| UpdaterError::Download(err_chain(&e)))?;
+    let resp = req
+        .send()
+        .await
+        .map_err(|e| UpdaterError::Download(err_chain(&e)))?;
 
     let status = resp.status();
     if !status.is_success() {

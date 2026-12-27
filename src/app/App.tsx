@@ -131,18 +131,25 @@ function Shell(): ReactElement {
 
   // X сворачивает в трей (как Discord), если включено в настройках; полный выход — меню трея
   // (предупреждаем, если в Скупке/Продаже остались незаписанные строки)
+  // перед скрытием: автобэкап (после suspend JS-таймеры рендера замрут) + suspend движка
   useEffect(() => {
     const un = getCurrentWindow().onCloseRequested((e) => {
       if (settings.trayOnClose !== false) {
         e.preventDefault();
         if (dirty > 0) toast(t.app.trayPending, 6000);
-        void getCurrentWindow().hide();
+        void (async () => {
+          await backupNow(state);
+          await getCurrentWindow().hide();
+          await invoke('tray_suspend');
+        })();
+      } else {
+        void backupNow(state);
       }
     });
     return () => {
       void un.then((f) => f());
     };
-  }, [settings.trayOnClose, dirty, t]);
+  }, [settings.trayOnClose, dirty, t, state]);
 
   // «луч за мышкой» на карточках: координаты курсора — в CSS-переменные (--mx/--my), без ре-рендеров
   useEffect(() => {

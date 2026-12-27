@@ -118,13 +118,25 @@ fn backup_info(path: &std::path::Path) -> Option<BackupInfo> {
     let content = std::fs::read_to_string(path).ok()?;
     let (deals, items) = match serde_json::from_str::<Value>(&content) {
         Ok(v) => (
-            v.get("deals").and_then(|x| x.as_array()).map(|a| a.len()).unwrap_or(0),
-            v.get("items").and_then(|x| x.as_array()).map(|a| a.len()).unwrap_or(0),
+            v.get("deals")
+                .and_then(|x| x.as_array())
+                .map(|a| a.len())
+                .unwrap_or(0),
+            v.get("items")
+                .and_then(|x| x.as_array())
+                .map(|a| a.len())
+                .unwrap_or(0),
         ),
         Err(_) => (0, 0),
     };
     let bytes = std::fs::metadata(path).ok()?.len();
-    Some(BackupInfo { file: name, created, deals, items, bytes })
+    Some(BackupInfo {
+        file: name,
+        created,
+        deals,
+        items,
+        bytes,
+    })
 }
 
 /// Оставляем только 5 самых свежих бэкапов: новый вытесняет самый старый

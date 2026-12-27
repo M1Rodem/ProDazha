@@ -1,6 +1,6 @@
 //! Сервис обновлений: проверка релизов GitHub + тихая установка с автозапуском.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::time::Duration;
 
 use crate::domain::error::UpdaterError;
@@ -30,10 +30,7 @@ pub fn version_gt(a: &str, b: &str) -> bool {
 }
 
 /// Проверка последнего релиза: возвращает структуру для фронтенда
-pub async fn check(
-    current_version: &str,
-    token: Option<&str>,
-) -> Result<Value, UpdaterError> {
+pub async fn check(current_version: &str, token: Option<&str>) -> Result<Value, UpdaterError> {
     let release = fetch_latest_release(token).await?;
     let tag = release["tag_name"]
         .as_str()
@@ -42,20 +39,18 @@ pub async fn check(
         .to_string();
     let name = release["name"].as_str().unwrap_or("").to_string();
     let notes = release["body"].as_str().unwrap_or("").to_string();
-    let download_url = release["assets"]
-        .as_array()
-        .and_then(|assets| {
-            assets
-                .iter()
-                .find(|a| {
-                    a["name"]
-                        .as_str()
-                        .map(|n| n.ends_with("x64-setup.exe"))
-                        .unwrap_or(false)
-                })
-                .and_then(|a| a["browser_download_url"].as_str())
-                .map(|s| s.to_string())
-        });
+    let download_url = release["assets"].as_array().and_then(|assets| {
+        assets
+            .iter()
+            .find(|a| {
+                a["name"]
+                    .as_str()
+                    .map(|n| n.ends_with("x64-setup.exe"))
+                    .unwrap_or(false)
+            })
+            .and_then(|a| a["browser_download_url"].as_str())
+            .map(|s| s.to_string())
+    });
 
     let update_available = version_gt(&tag, current_version);
 
@@ -72,7 +67,11 @@ pub async fn check(
 
 /// Скачать установщик релиза и запустить тихую установку; приложение закроется,
 /// установщик сам перезапустит приложение (флаг /R).
-pub async fn install(app: &tauri::AppHandle, url: &str, token: Option<&str>) -> Result<(), UpdaterError> {
+pub async fn install(
+    app: &tauri::AppHandle,
+    url: &str,
+    token: Option<&str>,
+) -> Result<(), UpdaterError> {
     let bytes = download(url, token).await?;
 
     if bytes.len() < 100_000 {

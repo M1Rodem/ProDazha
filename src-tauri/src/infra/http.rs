@@ -37,13 +37,12 @@ pub async fn resolve_host(host: &str) -> Result<Vec<SocketAddr>, String> {
 
     let host_owned = host.to_string();
     let host_for_thread = host_owned.clone();
-    let addrs: Vec<SocketAddr> = tokio::task::spawn_blocking(move || {
-        (host_for_thread.as_str(), 443u16).to_socket_addrs()
-    })
-    .await
-    .map_err(|e| format!("join: {e}"))?
-    .map_err(|e| format!("DNS не смог разрешить «{host}»: {e}"))?
-    .collect();
+    let addrs: Vec<SocketAddr> =
+        tokio::task::spawn_blocking(move || (host_for_thread.as_str(), 443u16).to_socket_addrs())
+            .await
+            .map_err(|e| format!("join: {e}"))?
+            .map_err(|e| format!("DNS не смог разрешить «{host}»: {e}"))?
+            .collect();
 
     if addrs.is_empty() {
         return Err(format!("DNS не вернул адресов для «{host}»"));

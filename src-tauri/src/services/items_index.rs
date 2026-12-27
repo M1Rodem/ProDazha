@@ -109,16 +109,31 @@ pub async fn update(app: &tauri::AppHandle) -> Result<Value, String> {
     for chunk in missing.chunks(24) {
         let mut tasks = Vec::new();
         for p in chunk {
-            let id = p.rsplit('/').next().unwrap_or("").trim_end_matches(".json").to_string();
+            let id = p
+                .rsplit('/')
+                .next()
+                .unwrap_or("")
+                .trim_end_matches(".json")
+                .to_string();
             let url = format!("{GITHUB_RAW}/{p}");
             let client = client.clone();
             let path = p.clone();
             tasks.push(tauri::async_runtime::spawn(async move {
-                let Ok(resp) = client.get(&url).send().await else { return None };
-                let Ok(text) = resp.text().await else { return None };
-                let Ok(v) = serde_json::from_str::<Value>(&text) else { return None };
+                let Ok(resp) = client.get(&url).send().await else {
+                    return None;
+                };
+                let Ok(text) = resp.text().await else {
+                    return None;
+                };
+                let Ok(v) = serde_json::from_str::<Value>(&text) else {
+                    return None;
+                };
                 let name = &v["name"];
-                let ru = name["lines"]["ru"].as_str().unwrap_or("").trim().to_string();
+                let ru = name["lines"]["ru"]
+                    .as_str()
+                    .unwrap_or("")
+                    .trim()
+                    .to_string();
                 if ru.is_empty() {
                     return None;
                 }
