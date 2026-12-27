@@ -8,7 +8,7 @@ const LANGS: Array<{ id: Lang; label: string }> = [
 
 /** Переключатель языка интерфейса (футер сайдбара) */
 export default function LangSwitch(): ReactElement {
-  const { lang, setLang } = useI18n();
+  const { t, lang, setLang } = useI18n();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const closeTimer = useRef<number | null>(null);
@@ -40,7 +40,12 @@ export default function LangSwitch(): ReactElement {
 
   return (
     <div className="lang-switch" ref={boxRef}>
-      <button className="lang-btn" title="Язык интерфейса" onClick={() => (open ? closeMenu() : openMenu())}>
+      <button
+        className="lang-btn"
+        title={t.common.language}
+        aria-label={t.common.language}
+        onClick={() => (open ? closeMenu() : openMenu())}
+      >
         {lang.toUpperCase()} <span className="lang-caret">▾</span>
       </button>
       {(open || closing) && (

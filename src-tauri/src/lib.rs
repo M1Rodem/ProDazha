@@ -45,56 +45,24 @@ mod webview_memory {
     use tauri::{AppHandle, Manager};
     use webview2_com::Microsoft::Web::WebView2::Win32::{
         COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL, ICoreWebView2_3, ICoreWebView2_19,
-        ICoreWebView2TrySuspendCompletedHandler,
     };
     use webview2_com::TrySuspendCompletedHandler;
     use windows_core::Interface as _;
 
-    /// Усыпить renderer: COM-невидимость + цель по памяти = LOW + TrySuspend.
-    /// TrySuspend возвращает ошибку, если контроллер IsVisible=TRUE — поэтому
-    /// сначала явно гасим видимость контроллера (hide() прячет лишь нативное окно).
-    /// Диагностика пишется в %TEMP%\prodazha_suspend_debug.txt (временно, до приёмки).
+    /// Усыпить renderer: цель по памяти = LOW + TrySuspend.
+    /// TrySuspend требует контроллер IsVisible=FALSE — сначала гасим видимость.
     pub fn suspend(app: &AppHandle) {
         let _ = app.get_webview_window("main").map(|w| {
             w.with_webview(move |webview| unsafe {
                 let controller = webview.controller();
                 let _ = controller.SetIsVisible(false);
-                let core = match controller.CoreWebView2() {
-                    Ok(c) => c,
-                    Err(e) => {
-                        let _ = std::fs::write(
-                            std::env::temp_dir().join("prodazha_suspend_debug.txt"),
-                            format!("CORE GETTER FAIL: {e:?}"),
-                        );
-                        return;
-                    }
-                };
-                let r_low = core
-                    .cast::<ICoreWebView2_19>()
-                    .and_then(|w19| {
+                if let Ok(core) = controller.CoreWebView2() {
+                    let _ = core.cast::<ICoreWebView2_19>().and_then(|w19| {
                         w19.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL(1))
                     });
-                let handler = TrySuspendCompletedHandler::create(Box::new(
-                    move |error_code, ok| {
-                        let _ = std::fs::write(
-                            std::env::temp_dir().join("prodazha_suspend_debug.txt"),
-                            format!("COMPLETE: hr={error_code:?} ok={ok:?}"),
-                        );
-                        Ok(())
-                    },
-                ));
-                let r_susp = core
-                    .cast::<ICoreWebView2_3>()
-                    .and_then(|w3| w3.TrySuspend(&handler));
-                let r_susp2 = core.cast::<ICoreWebView2_3>().and_then(|w3| {
-                    let mut flag = windows_core::BOOL::default();
-                    let r = w3.IsSuspended(&mut flag);
-                    r.map(|_| flag.0 != 0)
-                });
-                let _ = std::fs::write(
-                    std::env::temp_dir().join("prodazha_suspend_debug.txt"),
-                    format!("low={r_low:?}\nsuspend={r_susp:?}\nis_suspended={r_susp2:?}"),
-                );
+                    let handler = TrySuspendCompletedHandler::create(Box::new(|_error_code, _ok| Ok(())));
+                    let _ = core.cast::<ICoreWebView2_3>().and_then(|w3| w3.TrySuspend(&handler));
+                }
             })
         });
     }
@@ -112,8 +80,7 @@ mod webview_memory {
                     let _ = w3.Resume();
                 }
                 if let Ok(w19) = core.cast::<ICoreWebView2_19>() {
-                    let _ =
-                        w19.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL(0));
+                    let _ = w19.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL(0));
                 }
                 let _ = controller.SetIsVisible(true);
             })
@@ -194,10 +161,6 @@ pub fn run() {
         .setup(move |app| {
             // сохраняем хэндл для single-instance
             *handle_for_setup.lock().unwrap() = Some(app.handle().clone());
-
-            // TODO(v1.0.9): suspend/resume WebView2 при скрытии в трей — см. docs/BACKLOG.md
-            // (SetMemoryUsageTargetLevel(LOW) + TrySuspend после hide(), Resume перед show():
-            // в трее ~40 МБ вместо ~134)
 
             // иконка в трее: ЛКМ — показать/фокус, ПКМ — меню (Открыть / Выход)
             use tauri::{

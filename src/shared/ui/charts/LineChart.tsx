@@ -212,8 +212,8 @@ export default function LineChart({
             {money(baseline.value)}
           </span>
         )}
-        <span>мин {money(data.min)}</span>
-        <span>макс {money(data.max)}</span>
+        <span>{t.charts.min} {money(data.min)}</span>
+        <span>{t.charts.max} {money(data.max)}</span>
       </div>
     </div>
   );

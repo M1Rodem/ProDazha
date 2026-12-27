@@ -1,4 +1,5 @@
 .tip-wrap { display: inline-flex; align-items: center; }
+.tip-wrap.tip-block { display: block; width: 100%; }
 
 .tip {
   position: fixed; z-index: 300;

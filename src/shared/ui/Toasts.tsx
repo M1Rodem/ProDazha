@@ -8,7 +8,7 @@ export default function Toasts(): ReactElement {
   useEffect(() => subscribe(setItems), []);
 
   return (
-    <div className="toast-stack">
+    <div className="toast-stack" role="status" aria-live="polite">
       {items.map((t) => (
         <div key={t.id} className={`toast ${t.closing ? 'closing' : ''}`} onClick={() => dismiss(t.id)}>
           <span className="toast-text">{t.text}</span>

@@ -102,6 +102,9 @@ export function normalizeState(p: Partial<AppState> & { tracked?: TrackedItem[] 
   if (!Array.isArray(p.items) || !Array.isArray(p.deals) || !p.settings) return null;
   const items: Item[] = p.items.map((i) => makeItem(i, 100));
   mergeTracked(items, Array.isArray(p.tracked) ? p.tracked : []);
+  const settings = { ...DEFAULT_SETTINGS, ...p.settings };
+  // старый вариант валюты «k» убран из списка — переносим в тенге
+  if (settings.currency === 'k') settings.currency = '₸';
   return {
     items,
     deals: p.deals.map((d) => ({
@@ -115,7 +118,7 @@ export function normalizeState(p: Partial<AppState> & { tracked?: TrackedItem[] 
       profit: num(d.profit),
       ts: num(d.ts, Date.now()),
     })),
-    settings: { ...DEFAULT_SETTINGS, ...p.settings },
+    settings,
     draft: normalizeDraft((p as Partial<AppState>).draft),
   };
 }

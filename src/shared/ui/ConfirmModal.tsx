@@ -1,5 +1,6 @@
-import type { ReactElement } from 'react';
+import { useRef, type ReactElement } from 'react';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
+import { useDialog } from '@/shared/lib/useDialog';
 import './confirm-modal.css';
 
 interface Props {
@@ -22,13 +23,19 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }: Props): ReactElement {
-  const { visible, closing } = useModalLifecycle(open, onCancel);
+  const { visible, closing } = useModalLifecycle(open);
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, visible, onCancel);
   if (!visible) return <></>;
 
   return (
     <div className={`modal-overlay ${closing ? 'closing' : ''}`} onClick={onCancel}>
       <div
+        ref={ref}
         className={`modal confirm-modal ${closing ? 'closing' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="confirm-title">{title}</div>

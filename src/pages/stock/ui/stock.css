@@ -6,7 +6,7 @@
 .stock-card .pos-name { font-weight: 600; font-size: 15px; }
 .pos-inputs { display: grid; grid-template-columns: 1fr; gap: 8px 10px; margin-bottom: 12px; }
 .pos-fld { display: flex; flex-direction: column; gap: 4px; }
-.pos-fld > span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.pos-fld > span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
 .pos-fld > span.pos-fld-label {
   color: var(--text); font-size: 15px; font-weight: 400; letter-spacing: 0.06em;
   white-space: nowrap; flex-shrink: 0;
@@ -25,7 +25,7 @@
 .pos-name.clickable { cursor: pointer; transition: color 0.15s ease; }
 .pos-name.clickable:hover { color: var(--accent); }
 .stock-slash { color: var(--muted); margin: 0 3px 0 1px; font-size: 15px; }
-.stock-avg { font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
+.stock-avg { font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
 .stock-avg .click-copy { border-bottom: none; }
 .stock-econ {
   display: flex;
@@ -43,7 +43,7 @@
   padding: 2px 12px;
 }
 .stock-econ .econ-col + .econ-col { border-left: 1px solid var(--border); }
-.stock-econ .econ-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.stock-econ .econ-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
 .stock-econ b { font-size: 14px; font-weight: 700; }
 .stock-profit {
   display: flex; justify-content: space-between; align-items: center;
@@ -84,6 +84,26 @@
 .stock-bulk .bulk-price-in { width: 130px; }
 .stock-card.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
 .stock-num { font-size: 18px; font-weight: 800; color: var(--text); }
-.stock-adj { width: 22px; height: 22px; margin-left: 4px; vertical-align: middle; border-radius: 6px; }
+.stock-adj { width: 28px; height: 28px; margin-left: 6px; vertical-align: middle; border-radius: 6px; }
 .stock-adj.danger:hover { color: var(--bad); }
 .stock-days { margin: -6px 0 10px; }
+/* раскраска профита */
+.stock-profit b.bad { color: var(--bad); }
+.stock-profit.neg {
+  border-color: color-mix(in srgb, var(--bad) 35%, transparent);
+  background: color-mix(in srgb, var(--bad) 6%, transparent);
+}
+/* скрытые предметы в общем списке */
+.stock-card.inactive { opacity: 0.82; border-style: dashed; border-color: color-mix(in srgb, var(--border-soft) 60%, var(--border)); }
+.stock-hidden-row {
+  display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted);
+}
+/* карточка «добавить предмет» в конце списка склада */
+.stock-add-card {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 24px 16px; border: 2px dashed var(--border); border-radius: 14px;
+  color: var(--muted); cursor: pointer; text-align: center; background: var(--panel-2);
+  transition: border-color 0.15s, color 0.15s;
+}
+.stock-add-card:hover { border-color: var(--accent); color: var(--accent); }
+.stock-add-plus svg, .stock-add-plus path { color: inherit; }

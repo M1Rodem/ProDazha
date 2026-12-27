@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import './ads.css';
 import { useApp } from '@/entities/app-state';
+import { RU_ADS_HEADER, RU_ADS_TEMPLATE } from '@/entities/app-state/model/state';
 import { useI18n } from '@/shared/i18n';
 import { netPerUnit } from '@/shared/lib/calc';
 import { dot, money, roundForAds, curSuffix } from '@/shared/lib/format';
@@ -17,6 +18,9 @@ export default function Ads(): ReactElement {
   const comm = settings.commission;
   const [copied, setCopied] = useState('');
   const [mode, setMode] = useState<'line' | 'perItem'>('line');
+  // дефолтные тексты — на языке интерфейса (пользовательские правки не трогаем)
+  const header = settings.adsHeader === RU_ADS_HEADER ? t.ads.defaultHeader : settings.adsHeader;
+  const template = settings.adTemplate === RU_ADS_TEMPLATE ? t.ads.defaultTemplate : settings.adTemplate;
 
   async function copy(text: string, key: string): Promise<void> {
     try {
@@ -45,8 +49,8 @@ export default function Ads(): ReactElement {
       });
     const line = prices.join('|');
     const rep = Math.max(1, Math.min(10, settings.adsRepeats));
-    return `${settings.adsHeader}   ${Array(rep).fill(line).join('   ')}`;
-  }, [items, settings.adsHeader, settings.adsRepeats, settings.adsSource, settings.adsRound, comm]);
+    return `${header}   ${Array(rep).fill(line).join('   ')}`;
+  }, [items, header, settings.adsRepeats, settings.adsSource, settings.adsRound, comm]);
 
   // ── по-предметный режим ──
   const rendered = useMemo(
@@ -56,7 +60,7 @@ export default function Ads(): ReactElement {
         .map((i) => ({
         id: i.id,
         name: i.name,
-        text: settings.adTemplate
+        text: template
           .replaceAll('{name}', i.name)
           .replaceAll('{buy}', money(i.buy))
           .replaceAll('{sell}', money(i.sell))
@@ -64,7 +68,7 @@ export default function Ads(): ReactElement {
           .replaceAll('{net}', money(netPerUnit(i.sell, comm)))
           .replaceAll('{cur}', curSuffix(cur).trim()),
       })),
-    [items, settings.adTemplate, comm, cur],
+    [items, template, comm, cur],
   );
 
   return (
@@ -108,7 +112,7 @@ export default function Ads(): ReactElement {
               <span>{t.ads.header}</span>
               <input
                 className="in"
-                value={settings.adsHeader}
+                value={header}
                 onChange={(e) => dispatch({ type: 'updateSettings', patch: { adsHeader: e.target.value } })}
               />
             </label>
@@ -170,7 +174,7 @@ export default function Ads(): ReactElement {
               <textarea
                 className="in ta"
                 rows={3}
-                value={settings.adTemplate}
+                value={template}
                 onChange={(e) =>
                   dispatch({ type: 'updateSettings', patch: { adTemplate: e.target.value } })
                 }

@@ -1,9 +1,10 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useMemo, useRef, useState, type ReactElement } from 'react';
 import type { Item } from '@/entities/item/model/types';
 import type { Deal } from '@/entities/deal/model/types';
 import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
+import { useDialog } from '@/shared/lib/useDialog';
 import { avgBuyPrice, itemCostBasis } from '@/shared/lib/calc';
 import { moneyCur } from '@/shared/lib/format';
 import PeriodFilter, { periodStart, type Period } from '@/shared/ui/PeriodFilter';
@@ -28,7 +29,9 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
   const { t } = useI18n();
   const { state } = useApp();
   const cur = state.settings.currency;
-  const { visible, closing } = useModalLifecycle(open, onClose);
+  const { visible, closing } = useModalLifecycle(open);
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, visible, onClose);
   // период кривых
   const [period, setPeriod] = useState<Period>('all');
 
@@ -80,7 +83,11 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
   return (
     <div className={`modal-overlay ${closing ? 'closing' : ''}`} onClick={onClose}>
       <div
+        ref={ref}
         className={`modal modal-wide item-info ${closing ? 'closing' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={item.name}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="card-head">
@@ -94,7 +101,7 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
             />
             <div className="card-title">{item.name}</div>
           </div>
-          <button className="icon-btn" title={t.common.close} onClick={onClose}>
+          <button className="icon-btn" title={t.common.close} aria-label={t.common.close} onClick={onClose}>
             <Icon name="close" size={14} />
           </button>
         </div>

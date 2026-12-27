@@ -34,7 +34,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const units = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
 
   const [editCap, setEditCap] = useState(false);
-  const capModal = useModalLifecycle(editCap, () => setEditCap(false));
+  const capModal = useModalLifecycle(editCap);
   const [capInput, setCapInput] = useState(0);
   const [capConfirm, setCapConfirm] = useState(false);
   // поправка капитала «за другое»: дельта между введённым и текущим
@@ -146,6 +146,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                   <button
                     className="icon-btn cap-edit"
                     title={t.dashboard.editCapital}
+                    aria-label={t.dashboard.editCapital}
                     onClick={(e) => {
                       e.stopPropagation();
                       setCapInput(settings.startCapital);
@@ -186,7 +187,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                   <Icon name="trend" size={13} /> {t.dashboard.stockProfit}
                 </>
               }
-              value={<span className="accent">{moneyCur(econ.profit, cur)}</span>}
+              value={<span className={econ.profit >= 0 ? 'accent' : 'bad'}>{moneyCur(econ.profit, cur)}</span>}
               sub={t.dashboard.expectedSub}
             />
           </div>
@@ -308,7 +309,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                     <span className="muted">
                       {' '}
                       {moneyCur(i.sell, cur)} · {profitPerUnit(i.buy, i.sell, comm) >= 0 ? '+' : ''}
-                      {moneyCur(profitPerUnit(i.buy, i.sell, comm), cur)}/{t.dashboard.pcs} · {pct(m)} · {t.dashboard.lot} {i.lotSize}
+                      {moneyCur(profitPerUnit(i.buy, i.sell, comm), cur)}/{t.dashboard.pcs} · {pct(m)}
                     </span>
                   </div>
                   <div className="mbar">

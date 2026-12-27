@@ -23,13 +23,16 @@ interface Props {
   onFocused?(): void;
 }
 
+type StockFilter = 'all' | 'stocked' | 'hidden';
+
 export default function StockPage({ go, focusItem, onFocused }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items, deals, settings } = state;
   const cur = settings.currency;
   const comm = settings.commission;
-  const [onlyStocked, setOnlyStocked] = useState(false);
+  // фильтр остатков: все предметы (включая скрытые) / только на складе / скрытые с остатком
+  const [stockF, setStockF] = useState<StockFilter>('all');
   // поиск и сортировка (Склад — основной рабочий экран)
   const [nameF, setNameF] = useState('');
   const [sortF, setSortF] = useState<'default' | 'profit' | 'stock'>('default');
@@ -46,7 +49,11 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
 
   const rows = useMemo(() => {
     const list = items
-      .filter((it) => it.active)
+      .filter((it) => {
+        if (stockF === 'stocked') return it.active && Math.max(0, it.stock) > 0;
+        if (stockF === 'hidden') return !it.active && Math.max(0, it.stock) > 0;
+        return true;
+      })
       .filter((it) => !nameF || it.name.toLowerCase().includes(nameF.trim().toLowerCase()))
       .map((it) => {
         const stock = Math.max(0, it.stock);
@@ -58,12 +65,11 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
         const lastIn = lastStockInTs(deals, it.id);
         const days = lastIn !== null ? Math.floor((Date.now() - lastIn) / 86_400_000) : null;
         return { it, avg, stock, invested, netAll, profit, margin, days };
-      })
-      .filter((r) => (onlyStocked ? r.stock > 0 : true));
+      });
     if (sortF === 'profit') return [...list].sort((a, b) => b.profit - a.profit);
     if (sortF === 'stock') return [...list].sort((a, b) => b.stock - a.stock);
     return list;
-  }, [items, onlyStocked, nameF, sortF, deals, comm]);
+  }, [items, stockF, nameF, sortF, deals, comm]);
 
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
@@ -101,11 +107,14 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
     }
   }
 
+  function addItem(): void {
+    go('settings', { addItem: true });
+  }
+
   return (
     <div className="page">
       <div className="card">
-        <div className="card-head">
-          <div className="card-title">{t.stock.title}</div>
+        <div className="card-head end">
           <div className="head-controls stock-controls">
             <input
               className="in stock-search"
@@ -122,9 +131,15 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
               ]}
               onChange={(v) => setSortF(v as typeof sortF)}
             />
-            <button className="btn" onClick={() => setOnlyStocked((v) => !v)}>
-              {onlyStocked ? t.stock.showAll : t.stock.onlyStocked}
-            </button>
+            <Select
+              value={stockF}
+              options={[
+                { value: 'all', label: t.stock.filterAll },
+                { value: 'stocked', label: t.stock.filterStocked },
+                { value: 'hidden', label: t.stock.filterHidden },
+              ]}
+              onChange={(v) => setStockF(v as StockFilter)}
+            />
             <button
               className={`btn ${selectMode ? 'active' : ''}`}
               onClick={() => {
@@ -140,6 +155,9 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
         {selectMode && selected.size > 0 && (
           <div className="stock-bulk">
             <span className="hint">{t.stock.selectedN(selected.size)}</span>
+            <button className="btn" onClick={() => setBulkActive(true)}>
+              {t.stock.bulkEnable}
+            </button>
             <button className="btn" onClick={() => setBulkActive(false)}>
               {t.stock.bulkDisable}
             </button>
@@ -166,7 +184,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
           </div>
           <div className="stat mini">
             <div className="stat-label">{t.stock.expectedProfit}</div>
-            <div className="stat-value small accent">
+            <div className={`stat-value small ${econ.profit >= 0 ? 'accent' : 'bad'}`}>
               {moneyCur(econ.profit, cur)}
             </div>
           </div>
@@ -176,7 +194,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
       <div className="price-grid big-cards">
         {rows.map((r) => (
           <div
-            className={`card stock-card ${selected.has(r.it.id) ? 'selected' : ''}`}
+            className={`card stock-card ${selected.has(r.it.id) ? 'selected' : ''} ${r.it.active ? '' : 'inactive'}`}
             key={r.it.id}
             data-id={r.it.id}
           >
@@ -201,6 +219,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 <button
                   className="icon-btn stock-info-btn"
                   title={t.stock.openInSell}
+                  aria-label={t.stock.openInSell}
                   onClick={() => go('sell', { sellItem: r.it.id })}
                 >
                   <Icon name="money" size={19} />
@@ -210,6 +229,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 <button
                   className="icon-btn stock-info-btn"
                   title={t.stock.addShortcut}
+                  aria-label={t.stock.addShortcut}
                   onClick={() => go('buy', { buyItem: r.it.id })}
                 >
                   <Icon name="cart" size={19} />
@@ -219,6 +239,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 <button
                   className="icon-btn stock-info-btn"
                   title={t.itemInfo.openTitle}
+                  aria-label={t.itemInfo.openTitle}
                   onClick={() => {
                     setInfoId(r.it.id);
                     setInfoOpen(true);
@@ -229,6 +250,18 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
               </Tooltip>
             </div>
 
+            {!r.it.active && (
+              <div className="stock-hidden-row">
+                <span className="chip tone-warn">{t.stock.hiddenBadge}</span>
+                <button
+                  className="linkbtn"
+                  onClick={() => dispatch({ type: 'updateItem', id: r.it.id, patch: { active: true } })}
+                >
+                  {t.stock.restore}
+                </button>
+              </div>
+            )}
+
             <div className="stock-count-row">
               <span className="stock-count">
                 {t.stock.stockLabel}{' '}
@@ -238,19 +271,21 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                   <button
                     className="icon-btn stock-adj"
                     title={t.stock.adjustIn}
+                    aria-label={t.stock.adjustIn}
                     onClick={() => setAdjust({ id: r.it.id, mode: 'in' })}
                   >
-                    <Icon name="plus" size={13} />
+                    <Icon name="plus" size={14} />
                   </button>
                 </Tooltip>
                 <Tooltip title={t.stock.adjustOut} text={t.stock.tipAdjust}>
                   <button
                     className="icon-btn stock-adj danger"
                     title={t.stock.adjustOut}
+                    aria-label={t.stock.adjustOut}
                     disabled={r.stock <= 0}
                     onClick={() => setAdjust({ id: r.it.id, mode: 'out' })}
                   >
-                    <Icon name="trash" size={12} />
+                    <Icon name="minus" size={14} />
                   </button>
                 </Tooltip>
               </span>
@@ -283,12 +318,12 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
               </div>
             </div>
 
-            <div className="stock-profit">
+            <div className={`stock-profit ${r.profit < 0 ? 'neg' : ''}`}>
             <Tooltip title={t.stock.expectedProfitRow} text={t.stock.tipProfit}>
               <span className="stock-profit-label">{t.stock.expectedProfitRow}</span>
             </Tooltip>
               <ClickNum raw={r.profit}>
-                <b className="mono">
+                <b className={`mono ${r.profit < 0 ? 'bad' : ''}`}>
                   {r.profit >= 0 ? '+' : ''}
                   {money(r.profit)}
                   {cur !== '—' ? ` ${cur}` : ''}
@@ -297,10 +332,33 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
             </div>
           </div>
         ))}
+
+        {rows.length > 0 && (
+          <button className="card stock-add-card" type="button" onClick={addItem}>
+            <span className="stock-add-plus">
+              <Icon name="plus" size={22} />
+            </span>
+            <b>{t.stock.addItem}</b>
+            <span className="hint">{t.stock.addItemHint}</span>
+          </button>
+        )}
       </div>
 
-      {rows.length === 0 && (
-        <div className="card empty">{t.stock.empty}</div>
+      {items.length === 0 && (
+        <div className="card">
+          <div className="empty-state">
+            <Icon name="warehouse" size={36} />
+            <div className="empty-state-title">{t.stock.emptyTitle}</div>
+            <div className="muted">{t.stock.emptyText}</div>
+            <button className="btn btn-accent" onClick={addItem}>
+              <Icon name="plus" size={15} /> {t.stock.addItem}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {items.length > 0 && rows.length === 0 && (
+        <div className="card empty">{t.stock.noMatch}</div>
       )}
 
       {infoItem && (

@@ -1,6 +1,7 @@
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
+import { useDialog } from '@/shared/lib/useDialog';
 import MoneyInput from '@/shared/ui/MoneyInput';
 import { moneyCur } from '@/shared/lib/format';
 import { armUndo } from '@/shared/lib/undo';
@@ -21,6 +22,8 @@ export default function DealEditModal({ deal, onClose }: Props): ReactElement {
   const [price, setPrice] = useState(deal.price);
   const [got, setGot] = useState(deal.got);
   const [note, setNote] = useState(deal.note ?? '');
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, true, onClose);
 
   const isSell = deal.kind === 'sell';
   const unitCost = deal.qty > 0 ? deal.paid / deal.qty : price;
@@ -42,7 +45,15 @@ export default function DealEditModal({ deal, onClose }: Props): ReactElement {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" style={{ width: 'min(480px, calc(100vw - 48px))' }} onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={ref}
+        className="modal"
+        style={{ width: 'min(480px, calc(100vw - 48px))' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.journal.editDeal}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="card-title">{t.journal.editDeal}</div>
         <div className="hint muted" style={{ marginBottom: 12 }}>
           {deal.kind === 'inventory' ? t.journal.inventoryName : deal.itemName}

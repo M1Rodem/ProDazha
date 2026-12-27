@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
+import { useDialog } from '@/shared/lib/useDialog';
 import { fileToIconData } from '../lib/file-to-icon';
 import { useDragReorder } from '../lib/useDragReorder';
 import { toast } from '@/shared/lib/toast';
@@ -14,15 +15,19 @@ import './items-manager.css';
 interface Props {
   open: boolean;
   onClose(): void;
+  /** «Добавить предмет»: закрыть список и перейти к добавлению в Настройках → Товары */
+  onAddItem?(): void;
 }
 
 /** Модалка «Все предметы»: переименование, ID, чекбокс активности, своя иконка,
  *  перетаскивание: карточка-призрак летит за курсором, ряды затемняются, живой reorder */
-export default function ItemsManagerModal({ open, onClose }: Props): ReactElement {
+export default function ItemsManagerModal({ open, onClose, onAddItem }: Props): ReactElement {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const { items } = state;
-  const { visible, closing } = useModalLifecycle(open, onClose);
+  const { visible, closing } = useModalLifecycle(open);
+  const modalRef = useRef<HTMLDivElement>(null);
+  useDialog(modalRef, visible, onClose);
 
   const listRef = useRef<HTMLDivElement>(null);
   const drag = useDragReorder({ listRef, onMove: (from, to) => dispatch({ type: 'moveItem', from, to }) });
@@ -46,7 +51,12 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
     e.target.value = '';
     if (!file || !id) return;
     try {
-      const data = await fileToIconData(file);
+      const data = await fileToIconData(file, {
+        notImage: t.itemsManager.iconNotImage,
+        readFail: t.itemsManager.iconReadFail,
+        openFail: t.itemsManager.iconOpenFail,
+        canvasFail: t.itemsManager.iconCanvasFail,
+      });
       dispatch({ type: 'updateItem', id, patch: { iconData: data } });
       toast(t.itemsManager.iconUpdatedToast);
     } catch (err) {
@@ -81,7 +91,11 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
   return (
     <div className={`modal-overlay ${closing ? 'closing' : ''}`} onClick={onClose}>
       <div
+        ref={modalRef}
         className={`modal modal-wide ${closing ? 'closing' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.itemsManager.title}
         onClick={(e) => e.stopPropagation()}
       >
         <input
@@ -99,7 +113,7 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
               {t.itemsManager.withId(items.filter((i) => i.auctionId).length)}
             </span>
           </div>
-          <button className="icon-btn" title={t.itemsManager.close} onClick={onClose}>
+          <button className="icon-btn" title={t.itemsManager.close} aria-label={t.itemsManager.close} onClick={onClose}>
             <Icon name="close" size={14} />
           </button>
         </div>
@@ -137,10 +151,29 @@ export default function ItemsManagerModal({ open, onClose }: Props): ReactElemen
           ))}
           {items.length === 0 && <div className="empty">{t.itemsManager.none}</div>}
         </div>
-        <div className="btn-row" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
-          <button className="btn btn-accent" onClick={onClose}>
-            {t.common.done}
-          </button>
+        <div className="im-foot">
+          {onAddItem && (
+            <div className="im-add-hint">
+              <Icon name="warn" size={14} />
+              <span>{t.itemsManager.addItemWarn}</span>
+            </div>
+          )}
+          <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
+            {onAddItem && (
+              <button
+                className="btn btn-accent"
+                onClick={() => {
+                  onClose();
+                  onAddItem();
+                }}
+              >
+                <Icon name="plus" size={15} /> {t.itemsManager.addItemBtn}
+              </button>
+            )}
+            <button className="btn" onClick={onClose}>
+              {t.common.done}
+            </button>
+          </div>
         </div>
       </div>
 

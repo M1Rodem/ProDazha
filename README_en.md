@@ -2,9 +2,9 @@
 
 **Language:** [Русский](README.md) · [**English**](README_en.md)
 
-A trade terminal for gift resellers in STALZONE. Buying, stock, selling, journal and ads —
-everything in one window, everything on your PC. Your data never leaves the machine: this
-is a local desktop app, not a website with an account.
+A trade terminal for reselling in STALZONE — works for any items, not just gifts. Buying,
+stock, selling, journal and ads — everything in one window, everything on your PC. Your
+data never leaves the machine: this is a local desktop app, not a website with an account.
 
 Download the installer: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11 ![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total)
 
@@ -21,7 +21,7 @@ Download the installer: [Releases](https://github.com/M1Rodem/ProDazha/releases)
 | Dashboard | Capital, investments, expected profit, today's profit and the capital curve |
 | Buying | Buy price list: price and qty per item, total to pay the seller, record to stock |
 | Stock | Quantities, average buy price, days in stock, intake and write-off operations |
-| Selling | By lot or per unit, "net received" or "buyer pays", commission per deal |
+| Selling | Auction or direct deal, "net received" or "buyer pays", commission per deal |
 | Auction | Live prices and demand hints — coming later as a paid part |
 | Journal | All operations, filters, profit curve, edit and repeat a deal, CSV export |
 | Ads | Chat line `BUYING … 16.000|8.000|4.000` and templates per item |

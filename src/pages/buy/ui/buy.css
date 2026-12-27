@@ -8,6 +8,7 @@
 
 /* таблица */
 .buy-tbl { min-width: 560px; }
+.buy-tbl tr.buy-add-row td, .buy-tbl tr.buy-empty-row td { min-width: 0; max-width: none; text-align: left; }
 .buy-tbl td { vertical-align: middle; }
 .buy-tbl tbody tr:hover { background: var(--accent-soft); }
 .buy-tbl .cell-in { width: 135px; box-sizing: border-box; padding: 8px 10px; font-size: 14px; }
@@ -47,6 +48,27 @@
 }
 .total-num { font-size: 30px; font-weight: 800; color: var(--accent); }
 .total-cur { color: var(--text); font-size: 15px; font-weight: 600; opacity: 0.85; }
+.buy-tbl-wrap { max-height: max(200px, calc(100vh - 430px)); overflow-y: auto; }
+.buy-tbl thead th { position: sticky; top: 0; z-index: 2; }
+.buy-add-row td { padding: 8px 12px; background: color-mix(in srgb, var(--panel-2) 40%, transparent); }
+.buy-add-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 9px 12px;
+  background: none; border: 1px dashed var(--border); border-radius: 10px;
+  color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.buy-add-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.buy-add-btn .muted { font-weight: 400; font-size: 12px; }
+.buy-empty-row td { padding: 0; white-space: normal; }
+.buy-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 34px 20px; margin: 0 auto; max-width: 520px; text-align: center; color: var(--muted);
+}
+.buy-empty .hint { max-width: 440px; }
+.buy-empty-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.buy-empty .btn { margin-top: 4px; }
+.buy-page .card > .tip-block .wide-btn { width: 100%; }
 .wide-btn { width: 100%; justify-content: center; padding: 11px; }
 .item-cell { display: flex; align-items: center; gap: 10px; min-width: 180px; }
 .buy-cell-text { min-width: 0; }

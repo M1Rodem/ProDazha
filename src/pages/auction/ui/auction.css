@@ -1,3 +1,21 @@
 .tracked-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .auction-stats { margin-top: 4px; }
 .auction-stats .stat { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 12px; }
+/* заглушка раздела в релизной сборке: что появится и что будет платным */
+.auction-soon { gap: 10px; padding: 40px 24px; }
+.auction-features {
+  list-style: none; margin: 14px 0 4px; padding: 0;
+  display: flex; flex-direction: column; gap: 8px;
+  text-align: left; max-width: 560px; width: 100%;
+}
+.auction-features li {
+  position: relative; padding: 10px 14px 10px 34px;
+  background: var(--panel); border: 1px solid var(--border-soft); border-radius: 10px;
+  color: var(--text); font-size: 13px;
+}
+.auction-features li::before {
+  content: ''; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 8px var(--accent-soft);
+}
+.auction-note { max-width: 560px; width: 100%; text-align: left; margin: 12px 0 0; }

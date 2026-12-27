@@ -68,6 +68,10 @@ html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background
   margin-bottom: 4px;
 }
 .track-sec .hint { margin-top: auto; }
+.track-sections { border-radius: 12px; transition: box-shadow 0.25s ease; }
+.track-sections.flash {
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 28px var(--accent-soft);
+}
 .manual-col { display: flex; flex-direction: column; gap: 8px; }
 .manual-col .in { width: 100%; }
 
@@ -139,7 +143,7 @@ html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background
 }
 .bk-meta { display: flex; flex-direction: column; gap: 2px; }
 .bk-meta b { font-size: 13px; }
-.bk-meta .muted { font-size: 11.5px; }
+.bk-meta .muted { font-size: 12px; }
 .bk-actions { display: flex; align-items: center; gap: 6px; }
 
 /* навигация по настройкам: подвкладки + поиск */
@@ -197,6 +201,7 @@ html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background
 }
 .support-card-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .support-card-name { font-size: 14px; font-weight: 700; }
-.support-card-note { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.support-card-note { font-size: 12px; color: var(--muted); line-height: 1.35; }
 .support-card-go { color: var(--muted); flex-shrink: 0; transition: color 0.18s ease, transform 0.18s ease; }
 .support-card:hover .support-card-go { color: var(--card-accent, var(--accent)); transform: translate(1px, -1px); }
+.support-hide-row { margin-top: 12px; padding: 8px 0 0; }

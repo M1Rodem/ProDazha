@@ -74,13 +74,14 @@ export default function ItemRow({
             </span>
           ) : (
             <>
-              <button className="icon-btn" title={t.itemsManager.uploadIcon} onClick={onPickIcon}>
+              <button className="icon-btn" title={t.itemsManager.uploadIcon} aria-label={t.itemsManager.uploadIcon} onClick={onPickIcon}>
                 <Icon name="image" size={14} />
               </button>
               {item.iconData && (
                 <button
                   className="icon-btn"
                   title={t.itemsManager.removeIcon}
+                  aria-label={t.itemsManager.removeIcon}
                   onClick={onRemoveIcon}
                 >
                   <Icon name="imageOff" size={14} />
@@ -121,7 +122,7 @@ export default function ItemRow({
           <Icon name="trash" size={16} />
         </span>
       ) : (
-        <button className="icon-btn" title={t.itemsManager.deleteItem} onClick={onDelete}>
+        <button className="icon-btn" title={t.itemsManager.deleteItem} aria-label={t.itemsManager.deleteItem} onClick={onDelete}>
           <Icon name="trash" size={16} />
         </button>
       )}

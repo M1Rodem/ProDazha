@@ -1,13 +1,7 @@
 import type { ReactElement } from 'react';
+import { useI18n } from '@/shared/i18n';
 
 export type Period = 'all' | 'today' | '7d' | '30d';
-
-const OPTIONS: Array<{ id: Period; label: string }> = [
-  { id: 'all', label: 'Всё время' },
-  { id: 'today', label: 'Сегодня' },
-  { id: '7d', label: '7 дней' },
-  { id: '30d', label: '30 дней' },
-];
 
 /** ts начала периода; null — без ограничения */
 export function periodStart(p: Period): number | null {
@@ -26,9 +20,16 @@ interface Props {
 
 /** Переключатель периода для графиков: Всё время / Сегодня / 7 дней / 30 дней */
 export default function PeriodFilter({ value, onChange }: Props): ReactElement {
+  const { t } = useI18n();
+  const options: Array<{ id: Period; label: string }> = [
+    { id: 'all', label: t.period.all },
+    { id: 'today', label: t.period.today },
+    { id: '7d', label: t.period.d7 },
+    { id: '30d', label: t.period.d30 },
+  ];
   return (
     <div className="period-filter">
-      {OPTIONS.map((o) => (
+      {options.map((o) => (
         <button
           key={o.id}
           className={`period-chip ${value === o.id ? 'active' : ''}`}

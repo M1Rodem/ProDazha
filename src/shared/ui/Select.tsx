@@ -58,8 +58,24 @@ export default function Select({ value, options, onChange, searchable = false, s
     close();
   }
 
+  function onBoxKey(e: React.KeyboardEvent): void {
+    if (open) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIdx((i) => Math.min(filtered.length - 1, i + 1)); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setActiveIdx((i) => Math.max(0, i - 1)); return; }
+      if (e.key === 'Enter') { e.preventDefault(); choose(filtered[activeIdx]?.value ?? value); return; }
+      if (e.key === ' ') { e.preventDefault(); choose(filtered[activeIdx]?.value ?? value); return; }
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openMenu();
+    }
+  }
+
   function onMenuKey(e: React.KeyboardEvent): void {
     if (filtered.length === 0) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActiveIdx((i) => Math.min(filtered.length - 1, i + 1));
@@ -85,12 +101,24 @@ export default function Select({ value, options, onChange, searchable = false, s
 
   return (
     <div className="sel-wrap" ref={boxRef}>
-      <div className={`sel-box ${open ? 'open' : ''}`} onClick={() => (open ? close() : openMenu())}>
+      <div
+        className={`sel-box ${open ? 'open' : ''}`}
+        role="combobox"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        tabIndex={0}
+        onClick={() => (open ? close() : openMenu())}
+        onKeyDown={onBoxKey}
+      >
         <span className="sel-value">{current?.label ?? ''}</span>
         <Icon name="down" size={14} />
       </div>
       {(open || closing) && (
-        <div className={`sel-menu ${closing ? 'closing' : ''}`} onKeyDown={searchable ? onMenuKey : undefined}>
+        <div
+          className={`sel-menu ${closing ? 'closing' : ''}`}
+          role="listbox"
+          onKeyDown={searchable ? onMenuKey : undefined}
+        >
           {searchable && (
             <input
               className="in sel-search"
@@ -103,15 +131,22 @@ export default function Select({ value, options, onChange, searchable = false, s
               }}
             />
           )}
-          {filtered.map((o, i) => (
-            <button
-              key={o.value}
-              className={`sel-item ${o.value === value ? 'active' : ''} ${searchable && i === activeIdx ? 'hl' : ''}`}
-              onClick={() => choose(o.value)}
-            >
-              {o.label}
-            </button>
-          ))}
+          {filtered.map((o, i) => {
+            const isActive = o.value === value;
+            return (
+              <button
+                key={o.value}
+                className={`sel-item ${isActive ? 'active' : ''} ${searchable && i === activeIdx ? 'hl' : ''} ${!searchable && i === activeIdx ? 'hl' : ''}`}
+                role="option"
+                aria-selected={isActive}
+                tabIndex={-1}
+                onMouseEnter={() => setActiveIdx(i)}
+                onClick={() => choose(o.value)}
+              >
+                {o.label}
+              </button>
+            );
+          })}
           {filtered.length === 0 && <div className="sel-empty">{searchPlaceholder}</div>}
         </div>
       )}

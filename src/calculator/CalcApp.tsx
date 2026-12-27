@@ -3,12 +3,10 @@ import { getCurrentWindow, LogicalSize } from '@tauri-apps/api/window';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { Icon } from '@/shared/ui/Icon';
 import { CALC_HISTORY_KEY, LANG_KEY, STATE_KEY } from '@/shared/lib/storage-keys';
-import { ru } from '@/shared/i18n/ru';
-import { en } from '@/shared/i18n/en';
+import { ru, type Dictionary } from '@/shared/i18n/ru';
 import './calc.css';
 
 type CalcLang = 'ru' | 'en';
-const DICTS = { ru, en };
 
 function readLang(): CalcLang {
   try {
@@ -90,7 +88,32 @@ export default function CalcApp(): ReactElement {
   const [history, setHistory] = useState<CalcEntry[]>(loadHistory);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [lang, setLang] = useState<CalcLang>(readLang);
-  const t = DICTS[lang];
+  const [enDict, setEnDict] = useState<Dictionary | null>(null);
+  const t = lang === 'en' && enDict ? enDict : ru;
+
+  // английский словарь грузится отдельным чанком только при EN-интерфейсе
+  useEffect(() => {
+    if (lang !== 'en' || enDict) return;
+    let cancelled = false;
+    void import('@/shared/i18n/en').then((m) => {
+      if (!cancelled) setEnDict(m.en);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang, enDict]);
+
+  // окно закрывается само, когда пользователь вернулся в приложение (renderer не висит в памяти)
+  useEffect(() => {
+    let focusedOnce = false;
+    const un = getCurrentWindow().onFocusChanged(({ payload: focused }) => {
+      if (focused) focusedOnce = true;
+      else if (focusedOnce) void getCurrentWindow().close();
+    });
+    return () => {
+      void un.then((f) => f());
+    };
+  }, []);
   // формат чисел зависит от языка: ru-RU → «1 234,56», en → «1,234.56»
   const nf = useMemo(
     () => new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ru-RU', { maximumFractionDigits: 2 }),

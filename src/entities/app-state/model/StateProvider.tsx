@@ -91,7 +91,13 @@ function reducer(state: AppState, action: Action): AppState {
     case 'updateItem':
       return {
         ...state,
-        items: state.items.map((g) => (g.id === action.id ? { ...g, ...action.patch } : g)),
+        items: state.items.map((g) => {
+          if (g.id !== action.id) return g;
+          const patch = { ...action.patch };
+          // остаток на складе не может быть отрицательным
+          if (patch.stock !== undefined) patch.stock = Math.max(0, Math.floor(patch.stock));
+          return { ...g, ...patch };
+        }),
       };
     case 'addItem':
       return {

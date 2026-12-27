@@ -89,10 +89,19 @@ export default function AuctionPage({ go }: { go: (tab: string) => void }): Reac
     return (
       <div className="page">
         <div className="card">
-          <div className="empty-state">
+          <div className="empty-state auction-soon">
             <Icon name="globe" size={40} />
             <div className="empty-state-title">{t.auction.soon}</div>
             <div className="muted">{t.auction.soonText}</div>
+            <ul className="auction-features">
+              {t.auction.soonFeatures.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+            <div className="note warn-note auction-note">
+              <Icon name="warn" size={16} />
+              <span>{t.auction.soonNote}</span>
+            </div>
           </div>
         </div>
       </div>

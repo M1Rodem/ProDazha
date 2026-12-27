@@ -1,4 +1,13 @@
-import { useState, useEffect, useMemo, type ReactNode, type ReactElement } from 'react';
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  lazy,
+  Suspense,
+  type ReactNode,
+  type ReactElement,
+} from 'react';
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { appVersion } from '@/shared/lib/version';
@@ -20,15 +29,17 @@ import PromptModal from '@/shared/ui/PromptModal';
 import LangSwitch from '@/shared/ui/LangSwitch';
 import OnboardingModal from '@/features/onboarding/ui/OnboardingModal';
 import { hasSeenOnboarding, markOnboardingSeen } from '@/features/onboarding/lib/flag';
-import DashboardPage from '@/pages/dashboard/ui/DashboardPage';
-import BuyPage from '@/pages/buy/ui/BuyPage';
-import StockPage from '@/pages/stock/ui/StockPage';
-import SellPage from '@/pages/sell/ui/SellPage';
-import AuctionPage from '@/pages/auction/ui/AuctionPage';
-import JournalPage from '@/pages/journal/ui/JournalPage';
-import AdsPage from '@/pages/ads/ui/AdsPage';
-import SettingsPage from '@/pages/settings/ui/SettingsPage';
 import type { NavFocus } from '@/shared/lib/nav';
+
+// страницы грузятся по требованию — быстрее старт и меньше памяти
+const DashboardPage = lazy(() => import('@/pages/dashboard/ui/DashboardPage'));
+const BuyPage = lazy(() => import('@/pages/buy/ui/BuyPage'));
+const StockPage = lazy(() => import('@/pages/stock/ui/StockPage'));
+const SellPage = lazy(() => import('@/pages/sell/ui/SellPage'));
+const AuctionPage = lazy(() => import('@/pages/auction/ui/AuctionPage'));
+const JournalPage = lazy(() => import('@/pages/journal/ui/JournalPage'));
+const AdsPage = lazy(() => import('@/pages/ads/ui/AdsPage'));
+const SettingsPage = lazy(() => import('@/pages/settings/ui/SettingsPage'));
 
 interface Tab {
   id: string;
@@ -48,22 +59,27 @@ function Shell(): ReactElement {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [supportFocus, setSupportFocus] = useState(false);
 
+  // актуальное состояние для таймеров/обработчиков без переподписки
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const tRef = useRef(t);
+  tRef.current = t;
+
   // первый запуск после установки/обновления: если бэкапов ещё нет — создать
   // сразу, не дожидаясь первого автобэкапа через 10 минут (защита при миграции)
   useEffect(() => {
-    void ensureInitialBackup(state);
+    void ensureInitialBackup(stateRef.current);
     // только один раз при монтировании — состояние на этот момент уже загружено
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // автобэкап: раз в 10 минут простоя (таймер сбрасывается при каждом изменении данных)
+  // автобэкап: раз в 10 минут, независимо от правок (интервал ставится один раз)
   useEffect(() => {
-    const id = window.setInterval(() => void backupNow(state), 10 * 60 * 1000);
+    const id = window.setInterval(() => void backupNow(stateRef.current), 10 * 60 * 1000);
     return () => window.clearInterval(id);
-  }, [state]);
+  }, []);
   // цель на день — блок справа в шапке (только на Дашборде)
   const [editGoal, setEditGoal] = useState(false);
-  const goalModal = useModalLifecycle(editGoal, () => setEditGoal(false));
+  const goalModal = useModalLifecycle(editGoal);
   const [goalInput, setGoalInput] = useState(0);
   const dayStart = new Date();
   dayStart.setHours(0, 0, 0, 0);
@@ -132,38 +148,68 @@ function Shell(): ReactElement {
   // X сворачивает в трей (как Discord), если включено в настройках; полный выход — меню трея
   // (предупреждаем, если в Скупке/Продаже остались незаписанные строки)
   // перед скрытием: автобэкап (после suspend JS-таймеры рендера замрут) + suspend движка
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
   useEffect(() => {
     const un = getCurrentWindow().onCloseRequested((e) => {
       if (settings.trayOnClose !== false) {
         e.preventDefault();
-        if (dirty > 0) toast(t.app.trayPending, 6000);
+        if (dirtyRef.current > 0) toast(tRef.current.app.trayPending, 6000);
         void (async () => {
-          await backupNow(state);
+          await backupNow(stateRef.current);
           await getCurrentWindow().hide();
           await invoke('tray_suspend');
         })();
       } else {
-        void backupNow(state);
+        void backupNow(stateRef.current);
       }
     });
     return () => {
       void un.then((f) => f());
     };
-  }, [settings.trayOnClose, dirty, t, state]);
+  }, [settings.trayOnClose]);
 
-  // «луч за мышкой» на карточках: координаты курсора — в CSS-переменные (--mx/--my), без ре-рендеров
+  // «луч за мышкой» на карточках: координаты курсора — в CSS-переменные (--mx/--my), без ре-рендеров.
+  // rAF-троттлинг + кэш getBoundingClientRect на элемент (сброс при скролле/ресайзе)
   useEffect(() => {
-    const onMove = (e: PointerEvent): void => {
+    let raf = 0;
+    let lastEvent: PointerEvent | null = null;
+    let cache = new WeakMap<Element, { r: DOMRect; ts: number }>();
+    const clear = (): void => {
+      cache = new WeakMap();
+    };
+    const apply = (): void => {
+      raf = 0;
+      const e = lastEvent;
+      lastEvent = null;
+      if (!e) return;
       const el = (e.target as HTMLElement | null)?.closest?.(
         '.card, .stat, .topbar-goal, .ii-avg, .ii-stats',
       ) as HTMLElement | null;
       if (!el) return;
-      const r = el.getBoundingClientRect();
+      const hit = cache.get(el);
+      let r: DOMRect;
+      if (hit && Date.now() - hit.ts < 1000) r = hit.r;
+      else {
+        r = el.getBoundingClientRect();
+        cache.set(el, { r, ts: Date.now() });
+      }
       el.style.setProperty('--mx', `${e.clientX - r.left}px`);
       el.style.setProperty('--my', `${e.clientY - r.top}px`);
     };
-    document.addEventListener('pointermove', onMove);
-    return () => document.removeEventListener('pointermove', onMove);
+    const onMove = (e: PointerEvent): void => {
+      lastEvent = e;
+      if (!raf) raf = window.requestAnimationFrame(apply);
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('scroll', clear, true);
+    window.addEventListener('resize', clear);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      document.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', clear, true);
+      window.removeEventListener('resize', clear);
+    };
   }, []);
 
   // калькулятор — отдельное окно (второй вызов = фокус существующего)
@@ -260,10 +306,33 @@ function Shell(): ReactElement {
       ),
     },
     { id: 'ads', title: t.nav.ads, sub: t.nav.adsSub, icon: 'ads', node: () => <AdsPage /> },
-    { id: 'settings', title: t.nav.settings, sub: t.nav.settingsSub, icon: 'gear', node: () => <SettingsPage focusSupport={supportFocus} onFocused={() => setSupportFocus(false)} /> },
+    {
+      id: 'settings',
+      title: t.nav.settings,
+      sub: t.nav.settingsSub,
+      icon: 'gear',
+      node: () => (
+        <SettingsPage
+          focusSupport={supportFocus}
+          focusAddItem={focus.addItem}
+          onFocused={() => {
+            setSupportFocus(false);
+            setFocus((f) => ({ ...f, addItem: undefined }));
+          }}
+        />
+      ),
+    },
   ];
 
   const tab = TABS.find((x) => x.id === active) ?? TABS[0];
+
+  // актуальные значения для глобальных хоткеев (подписка на keydown — один раз)
+  const tabsRef = useRef(TABS);
+  tabsRef.current = TABS;
+  const paletteRef = useRef(paletteOpen);
+  paletteRef.current = paletteOpen;
+  const openCalcRef = useRef<() => void>(() => {});
+  openCalcRef.current = () => void openCalculator();
 
   // глобальные горячие клавиши: палитра, вкладки, запись формы, отмена, калькулятор
   useEffect(() => {
@@ -280,7 +349,7 @@ function Shell(): ReactElement {
       }
       if (mod && e.shiftKey && (e.code === 'KeyC' || e.key.toLowerCase() === 'c')) {
         e.preventDefault();
-        void openCalculator();
+        openCalcRef.current();
         return;
       }
       if (mod && e.key === 'Enter') {
@@ -291,23 +360,23 @@ function Shell(): ReactElement {
       if (mod && !e.shiftKey && (e.code === 'KeyZ' || e.key.toLowerCase() === 'z') && !typing) {
         e.preventDefault();
         const label = runUndo();
-        toast(label ? t.toasts.undoDone(label) : t.toasts.undoNone);
+        toast(label ? tRef.current.toasts.undoDone(label) : tRef.current.toasts.undoNone);
         return;
       }
       if (e.altKey && /^[1-7]$/.test(e.key)) {
         e.preventDefault();
-        const target = TABS[Number(e.key) - 1];
+        const target = tabsRef.current[Number(e.key) - 1];
         if (target) {
           setActive(target.id);
           setFocus({});
         }
         return;
       }
-      if (e.key === 'Escape' && paletteOpen) setPaletteOpen(false);
+      if (e.key === 'Escape' && paletteRef.current) setPaletteOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, []);
 
   // колесо мыши не должно менять число в number-инпутах
   useEffect(() => {
@@ -381,36 +450,43 @@ function Shell(): ReactElement {
             </button>
           ))}
         </nav>
-        <Tooltip title={t.app.supportDev} text={t.app.supportDevTip}>
+        <div className="sidebar-tail">
+          {!settings.hideSupportSidebar && (
+            <Tooltip title={t.app.supportDev} text={t.app.supportDevTip}>
+              <button
+                className="sidebar-support"
+                onClick={() => {
+                  setActive('settings');
+                  setSupportFocus(true);
+                }}
+                title={t.app.supportDev}
+              >
+                <Icon name="heart" size={15} />
+                <span>{t.app.supportDev}</span>
+              </button>
+            </Tooltip>
+          )}
           <button
-            className="sidebar-support"
-            onClick={() => {
-              setActive('settings');
-              setSupportFocus(true);
-            }}
+            className="sidebar-tut"
+            title={t.palette.hint}
+            aria-label={`${t.app.paletteHint} — ${t.palette.hint}`}
+            onClick={() => setPaletteOpen(true)}
           >
-            <Icon name="heart" size={15} />
-            <span>{t.app.supportDev}</span>
+            <Icon name="search" size={14} />
+            <span>{t.app.paletteHint}</span>
           </button>
-        </Tooltip>
-        <button
-          className="sidebar-tut"
-          title={t.palette.hint}
-          onClick={() => setPaletteOpen(true)}
-        >
-          <Icon name="search" size={14} />
-          <span>{t.app.paletteHint}</span>
-        </button>
-        <button
-          className="sidebar-tut"
-          title={t.onboarding.reopen}
-          onClick={() => window.dispatchEvent(new Event('open-onboarding'))}
-        >
-          <Icon name="book" size={14} />
-          <span>{t.onboarding.reopen}</span>
-        </button>
-        <div className="sidebar-foot mono">
-          v{ver || '-'} <Tooltip title={t.common.language} text={t.app.tipLang}><span><LangSwitch /></span></Tooltip>
+          <button
+            className="sidebar-tut"
+            title={t.onboarding.reopen}
+            aria-label={t.onboarding.reopen}
+            onClick={() => window.dispatchEvent(new Event('open-onboarding'))}
+          >
+            <Icon name="book" size={14} />
+            <span>{t.onboarding.reopen}</span>
+          </button>
+          <div className="sidebar-foot mono">
+            v{ver || '-'} <Tooltip title={t.common.language} text={t.app.tipLang}><span><LangSwitch /></span></Tooltip>
+          </div>
         </div>
       </aside>
       <main className="main">
@@ -427,6 +503,7 @@ function Shell(): ReactElement {
                   <button
                     className="icon-btn topbar-goal-edit"
                     title={t.dashboard.editGoal}
+                    aria-label={t.dashboard.editGoal}
                     onClick={() => {
                       setGoalInput(goal > 0 ? goal : 0);
                       setEditGoal(true);
@@ -456,6 +533,7 @@ function Shell(): ReactElement {
               <button
                 className="icon-btn topbar-calc"
                 title={t.common.calculator}
+                aria-label={t.common.calculator}
                 onClick={() => void openCalculator()}
               >
                 <Icon name="calc" size={22} />
@@ -464,7 +542,9 @@ function Shell(): ReactElement {
           </div>
         </header>
         <div className="content" key={tab.id}>
-          {tab.node(go)}
+          <Suspense fallback={<div className="loading">{t.common.loading}</div>}>
+            {tab.node(go)}
+          </Suspense>
         </div>
       </main>
       <CommandPalette
@@ -487,6 +567,10 @@ function Shell(): ReactElement {
           setActive('settings');
           setSupportFocus(true);
         }}
+        onAddItem={() => {
+          setActive('settings');
+          setFocus({ addItem: true });
+        }}
       />
       <OnboardingModal
         open={onboarding}
@@ -494,9 +578,9 @@ function Shell(): ReactElement {
           markOnboardingSeen();
           setOnboarding(false);
         }}
-        onGo={(id) => {
+        onGo={(tab, focus) => {
           setOnboarding(false);
-          go(id);
+          go(tab, focus);
         }}
       />
       {goalModal.visible && (

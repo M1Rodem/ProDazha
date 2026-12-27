@@ -36,7 +36,7 @@
 .profit-row b { color: var(--accent); }
 .result { display: flex; flex-direction: column; }
 .result .card-title { margin-bottom: 6px; }
-.result .btn.wide-btn { margin-top: auto; }
+.result .btn.wide-btn { margin-top: 12px; }
 
 /* режим суммы: чистыми / платит покупатель, за сделку / за штуку */
 .mode-seg { flex-wrap: wrap; gap: 4px; }

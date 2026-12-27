@@ -197,19 +197,20 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
   }
 
   // Ctrl+Enter — записать закупку, не уходя с экрана
+  const submitRef = useRef<() => void>(() => {});
+  submitRef.current = () => {
+    if (filledRows.length > 0) recordBatch();
+  };
   useEffect(() => {
-    const onSubmit = (): void => {
-      if (filledRows.length > 0) recordBatch();
-    };
+    const onSubmit = (): void => submitRef.current();
     window.addEventListener('app-submit', onSubmit);
     return () => window.removeEventListener('app-submit', onSubmit);
-  });
+  }, []);
 
   return (
     <div className="page buy-page">
       <div className="card">
-        <div className="card-head">
-          <div className="card-title">{t.buy.title}</div>
+        <div className="card-head end">
           <div className="head-controls buy-controls">
             <input
               className="in buy-search"
@@ -238,7 +239,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
           <span className="hint muted">{t.buy.pasteHint}</span>
         </div>
 
-        <div className="tbl-wrap">
+        <div className="tbl-wrap buy-tbl-wrap">
           <table className="tbl zebra buy-tbl">
             <thead>
               <tr>
@@ -254,7 +255,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
               </tr>
             </thead>
             <tbody>
-              {rowsData.map(({ it, r, sum, unitProfit, margin }, row) => (
+              {rowsData.map(({ it, r, sum, margin }, row) => (
                 <tr key={it.id} data-item-id={it.id}>
                   <td>
                     <div className="item-cell">
@@ -275,9 +276,6 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                           }}
                         >
                           {it.name}
-                        </div>
-                        <div className="hint mono">
-                          {t.buy.hint(money(it.sell), '·', unitProfit === null ? '—' : `${unitProfit >= 0 ? '+' : ''}${money(unitProfit)}`)}
                         </div>
                       </div>
                     </div>
@@ -334,12 +332,48 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                   </td>
                 </tr>
               ))}
+              {rowsData.length > 0 && (
+                <tr className="buy-add-row">
+                  <td colSpan={5}>
+                    <button
+                      type="button"
+                      className="buy-add-btn"
+                      onClick={() => go('settings', { addItem: true })}
+                    >
+                      <Icon name="plus" size={15} /> {t.buy.addItem}
+                      <span className="muted">· {t.buy.addItemHint}</span>
+                    </button>
+                  </td>
+                </tr>
+              )}
+              {rowsAll.length === 0 && (
+                <tr className="buy-empty-row">
+                  <td colSpan={5}>
+                    <div className="buy-empty">
+                      <Icon name="cart" size={30} />
+                      <div className="buy-empty-title">{t.buy.empty}</div>
+                      <div className="hint">{t.buy.emptyHint}</div>
+                      <button
+                        type="button"
+                        className="btn btn-accent"
+                        onClick={() => go('settings', { addItem: true })}
+                      >
+                        <Icon name="plus" size={15} /> {t.buy.addItem}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              )}
+              {rowsAll.length > 0 && rowsData.length === 0 && (
+                <tr>
+                  <td colSpan={5}>
+                    <div className="empty">{t.buy.noMatch}</div>
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
-        {rowsData.length === 0 && (
-          <div className="empty">{q ? t.buy.noMatch : t.buy.empty}</div>
-        )}
 
         <div className="total-hero">
           <Tooltip title={t.buy.payTo} text={t.buy.tipTotal}>
@@ -357,7 +391,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
       </div>
 
       <div className="card">
-        <Tooltip title={t.buy.record(filled)} text={t.buy.tipRecord}>
+        <Tooltip title={t.buy.record(filled)} text={t.buy.tipRecord} block>
           <button
             className="btn btn-accent wide-btn"
             disabled={filled === 0}
@@ -402,7 +436,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
         </div>
         <div className="stat mini">
           <div className="stat-label">{t.buy.stockProfit}</div>
-          <div className="stat-value small accent">
+          <div className={`stat-value small ${econ.profit >= 0 ? 'accent' : 'bad'}`}>
             {moneyCur(useCountUp(econ.profit), cur)}
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react';
+import { useI18n } from '@/shared/i18n';
 import './item-img.css';
 
 
@@ -28,6 +29,7 @@ interface Props {
 
 /** Иконка предмета: своя → база stalzone → встроенная → заглушка (первая буква) */
 export default function ItemImg({ auctionId, category, name, size = 22, iconData }: Props): ReactElement {
+  const { t } = useI18n();
   const remote = iconUrlFor(auctionId, category);
   const local = DEFAULT_ICONS[name] ?? null;
   const [remoteFailed, setRemoteFailed] = useState(false);
@@ -39,7 +41,7 @@ export default function ItemImg({ auctionId, category, name, size = 22, iconData
       <span
         className="item-ph"
         style={{ width: size, height: size, fontSize: size * 0.45 }}
-        title="Иконка недоступна"
+        title={t.common.imageUnavailable}
       >
         {name.charAt(0).toUpperCase()}
       </span>

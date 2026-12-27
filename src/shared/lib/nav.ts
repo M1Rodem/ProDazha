@@ -8,4 +8,6 @@ export interface NavFocus {
   sellItem?: string;
   /** ряд закупки в Скупке */
   buyItem?: string;
+  /** открыть Настройки → Товары и подсветить добавление предмета */
+  addItem?: boolean;
 }

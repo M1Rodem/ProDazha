@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, type ReactElement } from 'react';
 import './sell.css';
 import { useApp } from '@/entities/app-state';
 import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
@@ -35,9 +35,11 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   const sellable = useMemo(() => items.filter((it) => it.active), [items]);
   const sell = draft.sell;
   const item = sellable.find((i) => i.id === sell?.itemId) ?? null;
-  // ставка по умолчанию для новой сделки — комиссия прошлой продажи (или общий дефолт)
+  // ставка по умолчанию для новой сделки — комиссия прошлой продажи НА АУКЦИОНЕ (прямая = 0%)
   const defaultCommission = useMemo(() => {
-    const last = deals.find((d) => d.kind === 'sell');
+    const last = deals.find(
+      (d) => d.kind === 'sell' && (d.channel ?? 'auction') === 'auction',
+    );
     return last?.commission ?? comm;
   }, [deals, comm]);
 
@@ -188,16 +190,18 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   }
 
   // Ctrl+Enter — записать продажу текущей позиции
+  const disabled = !item || qty <= 0 || net <= 0;
+  const submitRef = useRef<() => void>(() => {});
+  submitRef.current = () => {
+    if (!disabled) doSell();
+  };
   useEffect(() => {
-    const onSubmit = (): void => {
-      if (!disabled) doSell();
-    };
+    const onSubmit = (): void => submitRef.current();
     window.addEventListener('app-submit', onSubmit);
     return () => window.removeEventListener('app-submit', onSubmit);
-  });
+  }, []);
 
   const sales = deals.filter((d) => d.kind === 'sell').slice(0, 6);
-  const disabled = !item || qty <= 0 || net <= 0;
 
   return (
     <div className="page">
@@ -373,14 +377,12 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                 max={50}
                 suffix="%"
               />
-              <em className="hint muted">{t.sell.commissionDealHint(Math.round(comm * 1000) / 10)}</em>
+              <em className="hint muted">
+                {t.sell.commissionDealHint(Math.round(defaultCommission * 1000) / 10)}
+              </em>
             </div>
           )}
           {channel === 'direct' && <em className="hint muted">{t.sell.directHint}</em>}
-
-          <button className="btn btn-accent wide-btn" disabled={disabled} onClick={doSell}>
-            <Icon name="tag" size={15} /> {t.sell.record}
-          </button>
         </div>
 
         <div className="card result">
@@ -414,6 +416,9 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               {moneyCur(useCountUp(profit), cur)}
             </b>
           </div>
+          <button className="btn btn-accent wide-btn" disabled={disabled} onClick={doSell}>
+            <Icon name="tag" size={15} /> {t.sell.record}
+          </button>
         </div>
       </div>
 

@@ -1,4 +1,5 @@
-import type { ReactElement } from 'react';
+import { useRef, type ReactElement } from 'react';
+import { useDialog } from '@/shared/lib/useDialog';
 import MoneyInput from './MoneyInput';
 
 interface Props {
@@ -36,11 +37,17 @@ export default function PromptModal({
   cancelLabel,
   hint,
 }: Props): ReactElement {
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, true, onCancel);
   return (
     <div className={`modal-overlay ${closing ? 'closing' : ''}`} onClick={onCancel}>
       <div
+        ref={ref}
         className={`modal ${closing ? 'closing' : ''}`}
         style={{ width: 'min(480px, calc(100vw - 48px))' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="card-title">{title}</div>

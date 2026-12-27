@@ -8,14 +8,28 @@ import {
   type ReactElement,
 } from 'react';
 import { ru, type Dictionary } from './ru';
-import { en } from './en';
 import { LANG_KEY } from '@/shared/lib/storage-keys';
 
 export type { Dictionary };
 
-const DICTS: Record<Lang, Dictionary> = { ru, en };
-
 export type Lang = 'ru' | 'en';
+
+/** Загруженные словари: ru — сразу, en — отдельным чанком по требованию */
+const loaded: Partial<Record<Lang, Dictionary>> = { ru };
+
+function loadDict(lang: Lang): Promise<Dictionary> {
+  const ready = loaded[lang];
+  if (ready) return Promise.resolve(ready);
+  if (lang === 'en') {
+    return import('./en')
+      .then((m) => {
+        loaded.en = m.en;
+        return m.en;
+      })
+      .catch(() => ru);
+  }
+  return Promise.resolve(ru);
+}
 
 function initialLang(): Lang {
   try {
@@ -46,7 +60,7 @@ export function getLang(): Lang {
 
 /** Словарь без подписки — для кода вне React */
 export function getDict(): Dictionary {
-  return DICTS[current];
+  return loaded[current] ?? ru;
 }
 
 interface I18nCtx {
@@ -60,6 +74,8 @@ const I18nCtx = createContext<I18nCtx | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }): ReactElement {
   const [lang, setLangState] = useState<Lang>(current);
+  // для ru словарь доступен сразу; для en — после загрузки чанка (до этого детей не рендерим)
+  const [dict, setDict] = useState<Dictionary | null>(() => loaded[current] ?? null);
 
   useEffect(() => {
     const onChange = (): void => setLangState(current);
@@ -69,12 +85,26 @@ export function I18nProvider({ children }: { children: ReactNode }): ReactElemen
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    void loadDict(lang).then((d) => {
+      if (!cancelled) setDict(d);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]);
+
   const value = useMemo<I18nCtx>(
-    () => ({ lang, setLang, t: DICTS[lang] }),
-    [lang],
+    () => ({ lang, setLang, t: dict ?? ru }),
+    [lang, dict],
   );
 
-  return <I18nCtx.Provider value={value}>{children}</I18nCtx.Provider>;
+  return (
+    <I18nCtx.Provider value={value}>
+      {dict ? children : null}
+    </I18nCtx.Provider>
+  );
 }
 
 export function useI18n(): I18nCtx {

@@ -77,7 +77,12 @@ export default function ItemPicker({ onPick, taken }: Props): ReactElement {
           onKeyDown={onKeyDown}
         />
         {query && (
-          <button className="icon-btn" title="Очистить" onClick={() => setQuery('')}>
+          <button
+            className="icon-btn"
+            title={t.common.clear}
+            aria-label={t.common.clear}
+            onClick={() => setQuery('')}
+          >
             <Icon name="close" size={14} />
           </button>
         )}

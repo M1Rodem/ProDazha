@@ -8,6 +8,7 @@
 .ob-dot.done { background: color-mix(in srgb, var(--accent) 55%, transparent); }
 .ob-dot.on { background: var(--accent); width: 30px; }
 .ob-progress .muted { margin-left: auto; font-size: 11.5px; }
+.ob-skip { font-size: 12px; }
 
 .ob-text { font-size: 13.5px; line-height: 1.55; color: var(--text); margin-top: 6px; }
 .ob-keys {

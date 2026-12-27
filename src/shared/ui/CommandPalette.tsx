@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { matchesSearch } from '@/shared/lib/search';
+import { useDialog } from '@/shared/lib/useDialog';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import './palette.css';
 
@@ -38,6 +39,8 @@ interface Props {
   onOpenCalculator(): void;
   onUndo(): void;
   onSupport(): void;
+  /** «Добавить предмет» — Настройки → Товары */
+  onAddItem(): void;
 }
 
 /** Палитра команд (Ctrl+K): вкладки, предметы, быстрые действия */
@@ -52,12 +55,15 @@ export default function CommandPalette({
   onOpenCalculator,
   onUndo,
   onSupport,
+  onAddItem,
 }: Props): ReactElement {
   const { t } = useI18n();
   const [q, setQ] = useState('');
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialog(panelRef, open, onClose);
 
   useEffect(() => {
     if (open) {
@@ -99,6 +105,15 @@ export default function CommandPalette({
     }
     out.push(
       {
+        key: 'add-item',
+        group: t.palette.actions,
+        icon: 'plus',
+        title: t.palette.addItem,
+        sub: t.palette.addItemSub,
+        kw: 'добавить предмет новый товар создать add item new create',
+        run: () => onAddItem(),
+      },
+      {
         key: 'calc',
         group: t.palette.actions,
         icon: 'calc',
@@ -125,13 +140,18 @@ export default function CommandPalette({
       },
     );
     return out;
-  }, [tabs, items, t, onGoTab, onGoStockItem, onGoSellItem, onOpenCalculator, onUndo, onSupport]);
+  }, [tabs, items, t, onGoTab, onGoStockItem, onGoSellItem, onOpenCalculator, onUndo, onSupport, onAddItem]);
 
   const filtered = useMemo(() => {
     const needle = q.trim();
     if (!needle)
       return commands.filter(
-        (c) => c.group === t.palette.tabs || c.key === 'calc' || c.key === 'undo' || c.key === 'support',
+        (c) =>
+          c.group === t.palette.tabs ||
+          c.key === 'add-item' ||
+          c.key === 'calc' ||
+          c.key === 'undo' ||
+          c.key === 'support',
       );
     return commands.filter((c) =>
       matchesSearch(`${c.title} ${c.sub ?? ''} ${c.kw ?? ''} ${c.group}`, needle),
@@ -173,7 +193,14 @@ export default function CommandPalette({
 
   return (
     <div className="palette-overlay" onClick={onClose}>
-      <div className="palette" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={panelRef}
+        className="palette"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.palette.hint}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="palette-input-row">
           <Icon name="search" size={16} />
           <input

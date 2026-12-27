@@ -1,15 +1,22 @@
 /** Файл → data URL иконки 128×128 (PNG, прозрачный фон, вписывание с сохранением пропорций) */
-export function fileToIconData(file: File): Promise<string> {
+export interface IconErrors {
+  notImage: string;
+  readFail: string;
+  openFail: string;
+  canvasFail: string;
+}
+
+export function fileToIconData(file: File, errors: IconErrors): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith('image/')) {
-      reject(new Error('Это не картинка'));
+      reject(new Error(errors.notImage));
       return;
     }
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
+    reader.onerror = () => reject(new Error(errors.readFail));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('Не удалось открыть картинку'));
+      img.onerror = () => reject(new Error(errors.openFail));
       img.onload = () => {
         const size = 128;
         const canvas = document.createElement('canvas');
@@ -17,7 +24,7 @@ export function fileToIconData(file: File): Promise<string> {
         canvas.height = size;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          reject(new Error('Canvas недоступен'));
+          reject(new Error(errors.canvasFail));
           return;
         }
         // вписываем с сохранением пропорций, центрируем

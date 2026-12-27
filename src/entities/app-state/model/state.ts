@@ -63,6 +63,11 @@ export type Action =
   | { type: 'reset' }
   | { type: 'moveItem'; from: number; to: number };
 
+/** Дефолтные тексты объявлений (русские): в EN-интерфейсе заменяются на английские из словаря */
+export const RU_ADS_HEADER = 'СКУПАЮ [Вступайте в мой отряд]';
+export const RU_ADS_TEMPLATE =
+  'СКУПАЮ {name} ПО {buy} — дорого, сразу, много!\nПРОДАЮ {name} ОПТОМ {lot} ШТ ЗА {sell}/ШТ — выгодно, пишите!';
+
 export const DEFAULT_SETTINGS: Settings = {
   commission: 0.05,
   currency: '₽',
@@ -71,12 +76,12 @@ export const DEFAULT_SETTINGS: Settings = {
   startCapital: 0,
   region: 'RU',
   autoRefreshSec: 60,
-  adsHeader: 'СКУПАЮ [Вступайте в мой отряд]',
+  adsHeader: RU_ADS_HEADER,
   adsRepeats: 3,
   adsSource: 'buy',
   adsRound: 'thousand',
   targetDaily: 0,
   trayOnClose: true,
-  adTemplate:
-    'СКУПАЮ {name} ПО {buy} — дорого, сразу, много!\nПРОДАЮ {name} ОПТОМ {lot} ШТ ЗА {sell}/ШТ — выгодно, пишите!',
+  hideSupportSidebar: false,
+  adTemplate: RU_ADS_TEMPLATE,
 };

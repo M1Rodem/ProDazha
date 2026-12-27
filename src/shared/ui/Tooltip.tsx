@@ -10,6 +10,8 @@ interface Props {
   children: ReactElement;
   /** принудительная сторона; по умолчанию выбирается по месту на экране */
   side?: 'top' | 'bottom';
+  /** занять всю ширину родителя (для кнопок на всю ширину) */
+  block?: boolean;
 }
 
 interface Pos {
@@ -23,7 +25,7 @@ interface Pos {
 /** Всплывающая карточка-подсказка в стиле тултипа точек графика.
  *  Появляется по наведению и по фокусу (клавиатура), не обрезается контейнерами.
  *  После рендера сдвигается, чтобы целиком оставаться в окне. */
-export default function Tooltip({ title, text, children, side }: Props): ReactElement {
+export default function Tooltip({ title, text, children, side, block }: Props): ReactElement {
   const ref = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLSpanElement>(null);
   const [pos, setPos] = useState<Pos | null>(null);
@@ -74,7 +76,7 @@ export default function Tooltip({ title, text, children, side }: Props): ReactEl
 
   return (
     <span
-      className="tip-wrap"
+      className={`tip-wrap ${block ? 'tip-block' : ''}`}
       ref={ref}
       onMouseEnter={show}
       onMouseLeave={hide}

@@ -1,9 +1,10 @@
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
 import { toast } from '@/shared/lib/toast';
 import { uid } from '@/shared/lib/format';
 import { armUndo } from '@/shared/lib/undo';
+import { useDialog } from '@/shared/lib/useDialog';
 import MoneyInput from '@/shared/ui/MoneyInput';
 import { Icon } from '@/shared/ui/Icon';
 import type { Deal } from '@/entities/deal/model/types';
@@ -30,6 +31,8 @@ export default function StockAdjustModal({
   const { t } = useI18n();
   const [qty, setQty] = useState(0);
   const [note, setNote] = useState('');
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, true, onClose);
 
   function apply(): void {
     if (qty <= 0) return;
@@ -66,7 +69,15 @@ export default function StockAdjustModal({
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" style={{ width: 'min(460px, calc(100vw - 48px))' }} onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={ref}
+        className="modal"
+        style={{ width: 'min(460px, calc(100vw - 48px))' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${mode === 'in' ? t.stock.adjustIn : t.stock.adjustOut} · ${itemName}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="card-title">
           {mode === 'in' ? t.stock.adjustIn : t.stock.adjustOut} · {itemName}
         </div>
@@ -96,7 +107,7 @@ export default function StockAdjustModal({
             {t.common.cancel}
           </button>
           <button className="btn btn-accent" disabled={qty <= 0} onClick={apply}>
-            <Icon name={mode === 'in' ? 'plus' : 'trash'} size={14} />
+            <Icon name={mode === 'in' ? 'plus' : 'minus'} size={14} />
             {t.stock.adjustApply}
           </button>
         </div>

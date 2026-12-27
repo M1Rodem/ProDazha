@@ -24,4 +24,6 @@ export interface Settings {
   targetDaily: number;
   /** Сворачивать в трей при закрытии (как Discord) */
   trayOnClose: boolean;
+  /** Скрыть кнопку «Поддержать разработчика» в сайдбаре */
+  hideSupportSidebar: boolean;
 }

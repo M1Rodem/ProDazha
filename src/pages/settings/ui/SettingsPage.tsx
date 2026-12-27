@@ -51,6 +51,8 @@ interface TabDef {
 interface SettingsProps {
   /** переход из сайдбара «Поддержать разработчика»: открыть «О приложении» и проскроллить к блоку поддержки */
   focusSupport?: boolean;
+  /** переход «Добавить предмет»: открыть «Товары» и подсветить блок добавления */
+  focusAddItem?: boolean;
   onFocused?(): void;
 }
 
@@ -59,12 +61,13 @@ function SupportBrandIcon({ id }: { id: string }): ReactElement {
   return <CloudTipsLogo size={30} />;
 }
 
-export default function SettingsPage({ focusSupport, onFocused }: SettingsProps): ReactElement {
+export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: SettingsProps): ReactElement {
   const { state, dispatch, catalog, setCatalog } = useApp();
   const { t } = useI18n();
   const { settings, items, deals } = state;
   const [tab, setTab] = useState<SettingsTab>('items');
   const supportRef = useRef<HTMLDivElement>(null);
+  const addZoneRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState('');
   const [idxBusy, setIdxBusy] = useState(false);
   const [idxMsg, setIdxMsg] = useState('');
@@ -143,7 +146,7 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
       // и восстановление «не работало».
       const parsed = normalizeState(JSON.parse(json));
       if (!parsed) {
-        toast(`${t.settings.restoreFail('невалидный формат бэкапа')}`);
+        toast(`${t.settings.restoreFail(t.settings.restoreBadFormat)}`);
         return;
       }
       dispatch({ type: 'import', state: parsed });
@@ -230,7 +233,7 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
       if (!raw) return;
       // полная нормализация — как при загрузке состояния
       const parsed = normalizeState(JSON.parse(raw));
-      if (!parsed) throw new Error('битый формат');
+      if (!parsed) throw new Error(t.settings.configBadFormat);
       dispatch({ type: 'import', state: parsed });
       toast(t.settings.configLoaded);
     } catch (e) {
@@ -255,6 +258,28 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSupport]);
 
+  /** перейти к блоку добавления предмета: вкладка «Товары», подсветка, фокус в поиск каталога */
+  function focusAddZone(): void {
+    setTab('items');
+    setSearch('');
+    window.setTimeout(() => {
+      const el = addZoneRef.current;
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('flash');
+      window.setTimeout(() => el.classList.remove('flash'), 1800);
+      el.querySelector<HTMLInputElement>('.picker-input')?.focus();
+    }, 160);
+  }
+
+  // переход «Добавить предмет» с других экранов (Склад, Скупка, онбординг, палитра)
+  useEffect(() => {
+    if (!focusAddItem) return;
+    focusAddZone();
+    onFocused?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusAddItem]);
+
   return (
     <div className="page">
       <ConfirmModal
@@ -271,7 +296,14 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
         onCancel={() => setResetOpen(false)}
       />
 
-      <ItemsManagerModal open={positionsOpen} onClose={() => setPositionsOpen(false)} />
+      <ItemsManagerModal
+        open={positionsOpen}
+        onClose={() => setPositionsOpen(false)}
+        onAddItem={() => {
+          setPositionsOpen(false);
+          window.setTimeout(focusAddZone, 220);
+        }}
+      />
 
       <div className="card settings-nav">
         <div className="seg settings-tabs">
@@ -308,7 +340,7 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
                   {t.settings.withId(
                     items.filter((i) => i.auctionId).length,
                     items.length,
-                    catalog ? ` · ${t.nav.auction}: ${catalog.items.length}` : '',
+                    catalog ? ` · ${t.settings.catalogCount}: ${catalog.items.length}` : '',
                   )}
                 </span>
               </div>
@@ -323,10 +355,13 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
                     <Icon name="warehouse" size={15} /> {t.settings.allItems(items.length)}
                   </button>
                 </Tooltip>
+                <button className="btn btn-accent" onClick={focusAddZone}>
+                  <Icon name="plus" size={15} /> {t.settings.addItem}
+                </button>
               </div>
             </div>
 
-            <div className="track-sections">
+            <div className="track-sections" ref={addZoneRef}>
               <div className="track-sec">
                 <div className="track-sec-title">
                   <Icon name="search" size={14} /> {t.settings.catalogSection}
@@ -408,7 +443,7 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
               <span>{t.settings.currency}</span>
               <Select
                 value={settings.currency}
-                options={['₽', 'k', '$', '€', '₴', '₸', '—'].map((c) => ({
+                options={['₽', '$', '€', '₴', '₸', '—'].map((c) => ({
                   value: c,
                   label: c === '—' ? t.settings.noSign : c,
                 }))}
@@ -536,6 +571,23 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
                   </span>
                 </button>
               </div>
+
+              <div className="tray-row support-hide-row">
+                <span className="muted">{t.settings.hideSupportSidebar}</span>
+                <label className="switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.hideSupportSidebar}
+                    onChange={(e) =>
+                      dispatch({ type: 'updateSettings', patch: { hideSupportSidebar: e.target.checked } })
+                    }
+                  />
+                  <span className="switch-slider" />
+                </label>
+              </div>
+              <div className="hint muted" style={{ marginTop: 8 }}>
+                {t.settings.hideSupportSidebarHint}
+              </div>
             </div>
 
             <UpdaterCard />
@@ -607,7 +659,7 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
                       <div className="bk-meta">
                         <b className="mono">{b.created}</b>
                         <span className="muted">
-                          {b.deals} / {b.items} · {Math.max(1, Math.round(b.bytes / 1024))} KB
+                          {t.settings.backupsMeta(b.deals, b.items, Math.max(1, Math.round(b.bytes / 1024)))}
                         </span>
                       </div>
                       <div className="bk-actions">
@@ -617,6 +669,7 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
                         <button
                           className="icon-btn danger"
                           title={t.settings.backupsDeleteBtn}
+                          aria-label={t.settings.backupsDeleteBtn}
                           onClick={() => void deleteBackup(b.file)}
                         >
                           <Icon name="trash" size={14} />

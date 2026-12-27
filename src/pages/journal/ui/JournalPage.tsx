@@ -198,7 +198,19 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
     try {
       const path = await invoke<string | null>('export_csv_dialog');
       if (!path) return;
-      const head = ['Дата', 'Тип', 'Канал', 'Предмет', 'Кол-во', 'Цена/шт', 'Отдал/Себест.', 'Получил', 'Комиссия', 'Профит', 'Примечание'];
+      const head = [
+        t.journal.csvDate,
+        t.journal.csvType,
+        t.journal.csvChannel,
+        t.journal.csvItem,
+        t.journal.csvQty,
+        t.journal.csvPrice,
+        t.journal.csvPaid,
+        t.journal.csvGot,
+        t.journal.csvCommission,
+        t.journal.csvProfit,
+        t.journal.csvNote,
+      ];
       const rows = filtered.map((d) => [
         dt(d.ts),
         d.kind === 'buy'
@@ -239,6 +251,8 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
     });
     armUndo(t.toasts.undoDelete, undo);
   }
+
+  const isDefaultFilters = typeF === 'all' && channelF === 'all' && !itemF && !dayF;
 
   return (
     <div className="page">
@@ -315,100 +329,121 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
 
           {/* 4. фильтры */}
           <div className="card journal-filters">
-            <div className="seg">
-              <button
-                className={`btn seg-btn ${typeF === 'all' ? 'active' : ''}`}
-                onClick={() => patchF({ typeF: 'all' })}
-              >
-                {t.journal.fAll}
-              </button>
-              <button
-                className={`btn seg-btn ${typeF === 'buy' ? 'active' : ''}`}
-                onClick={() => patchF({ typeF: 'buy' })}
-              >
-                {t.journal.fBuy}
-              </button>
-              <button
-                className={`btn seg-btn ${typeF === 'sell' ? 'active' : ''}`}
-                onClick={() => patchF({ typeF: 'sell' })}
-              >
-                {t.journal.fSell}
-              </button>
-              <button
-                className={`btn seg-btn ${typeF === 'other' ? 'active' : ''}`}
-                onClick={() => patchF({ typeF: 'other' })}
-              >
-                {t.journal.fOther}
-              </button>
-              <button
-                className={`btn seg-btn ${typeF === 'inventory' ? 'active' : ''}`}
-                onClick={() => patchF({ typeF: 'inventory' })}
-              >
-                {t.journal.fInventory}
-              </button>
+            <div className="jf-group">
+              <span className="jf-label">{t.journal.fType}</span>
+              <div className="seg">
+                <button
+                  className={`btn seg-btn ${typeF === 'all' ? 'active' : ''}`}
+                  onClick={() => patchF({ typeF: 'all' })}
+                >
+                  {t.journal.fAll}
+                </button>
+                <button
+                  className={`btn seg-btn ${typeF === 'buy' ? 'active' : ''}`}
+                  onClick={() => patchF({ typeF: 'buy' })}
+                >
+                  {t.journal.fBuy}
+                </button>
+                <button
+                  className={`btn seg-btn ${typeF === 'sell' ? 'active' : ''}`}
+                  onClick={() => patchF({ typeF: 'sell' })}
+                >
+                  {t.journal.fSell}
+                </button>
+                <button
+                  className={`btn seg-btn ${typeF === 'other' ? 'active' : ''}`}
+                  onClick={() => patchF({ typeF: 'other' })}
+                >
+                  {t.journal.fOther}
+                </button>
+                <button
+                  className={`btn seg-btn ${typeF === 'inventory' ? 'active' : ''}`}
+                  onClick={() => patchF({ typeF: 'inventory' })}
+                >
+                  {t.journal.fInventory}
+                </button>
+              </div>
             </div>
-            <div className="seg">
-              <button
-                className={`btn seg-btn ${channelF === 'all' ? 'active' : ''}`}
-                onClick={() => patchF({ channelF: 'all' })}
-              >
-                {t.journal.cAll}
-              </button>
-              <button
-                className={`btn seg-btn ${channelF === 'auction' ? 'active' : ''}`}
-                onClick={() => patchF({ channelF: 'auction' })}
-              >
-                {t.journal.cAuction}
-              </button>
-              <button
-                className={`btn seg-btn ${channelF === 'direct' ? 'active' : ''}`}
-                onClick={() => patchF({ channelF: 'direct' })}
-              >
-                {t.journal.cDirect}
-              </button>
+            <div className="jf-group">
+              <span className="jf-label">{t.journal.fChannel}</span>
+              <div className="seg">
+                <button
+                  className={`btn seg-btn ${channelF === 'all' ? 'active' : ''}`}
+                  onClick={() => patchF({ channelF: 'all' })}
+                >
+                  {t.journal.cAll}
+                </button>
+                <button
+                  className={`btn seg-btn ${channelF === 'auction' ? 'active' : ''}`}
+                  onClick={() => patchF({ channelF: 'auction' })}
+                >
+                  {t.journal.cAuction}
+                </button>
+                <button
+                  className={`btn seg-btn ${channelF === 'direct' ? 'active' : ''}`}
+                  onClick={() => patchF({ channelF: 'direct' })}
+                >
+                  {t.journal.cDirect}
+                </button>
+              </div>
             </div>
-            <Select
-              value={itemF}
-              options={[
-                { value: '', label: t.journal.allItems },
-                ...itemNames.map((n) => ({ value: n, label: n })),
-              ]}
-              onChange={(v) => patchF({ itemF: v })}
-            />
-            <Select
-              value={dayF}
-              options={[{ value: '', label: t.journal.allDays }, ...days.map((d) => ({ value: d, label: d }))]}
-              onChange={(v) => patchF({ dayF: v })}
-            />
-            <div className="seg day-quick">
-              <button
-                className={`btn seg-btn ${dayF === todayKey ? 'active' : ''}`}
-                onClick={() => patchF({ dayF: dayF === todayKey ? '' : todayKey })}
-              >
-                {t.journal.dayToday}
-              </button>
-              <button
-                className={`btn seg-btn ${dayF === yesterdayKey ? 'active' : ''}`}
-                onClick={() => patchF({ dayF: dayF === yesterdayKey ? '' : yesterdayKey })}
-              >
-                {t.journal.dayYesterday}
-              </button>
+            <div className="jf-group">
+              <span className="jf-label">{t.journal.fItem}</span>
+              <Select
+                value={itemF}
+                options={[
+                  { value: '', label: t.journal.allItems },
+                  ...itemNames.map((n) => ({ value: n, label: n })),
+                ]}
+                onChange={(v) => patchF({ itemF: v })}
+              />
             </div>
+            <div className="jf-group">
+              <span className="jf-label">{t.journal.fDay}</span>
+              <div className="jf-day">
+                <Select
+                  value={dayF}
+                  options={[{ value: '', label: t.journal.allDays }, ...days.map((d) => ({ value: d, label: d }))]}
+                  onChange={(v) => patchF({ dayF: v })}
+                />
+                <div className="seg day-quick">
+                  <button
+                    className={`btn seg-btn ${dayF === todayKey ? 'active' : ''}`}
+                    onClick={() => patchF({ dayF: dayF === todayKey ? '' : todayKey })}
+                  >
+                    {t.journal.dayToday}
+                  </button>
+                  <button
+                    className={`btn seg-btn ${dayF === yesterdayKey ? 'active' : ''}`}
+                    onClick={() => patchF({ dayF: dayF === yesterdayKey ? '' : yesterdayKey })}
+                  >
+                    {t.journal.dayYesterday}
+                  </button>
+                </div>
+              </div>
+            </div>
+            {!isDefaultFilters && (
+              <button className="linkbtn jf-reset" onClick={() => setFilters(DEFAULT_FILTERS)}>
+                {t.journal.resetFilters}
+              </button>
+            )}
           </div>
 
           {/* 5. все операции */}
           <div className="card">
-            <div className="card-title">
-              {t.journal.allTitle} <span className="muted">· {filtered.length}</span>
-            </div>
-            <div className="journal-quick-stats">
-              <span className="day-stat">
-                {t.journal.monthLabel}: {monthStats.ops} {t.journal.opsShort} ·{' '}
-                <b className={monthStats.profit >= 0 ? 'accent' : 'bad'}>
-                  {monthStats.profit >= 0 ? '+' : ''}
-                  {moneyCur(monthStats.profit, cur)}
-                </b>
-              </span>
+            <div className="card-head">
+              <div className="card-title">
+                {t.journal.allTitle} <span className="muted">· {filtered.length}</span>
+              </div>
+              <div className="journal-quick-stats">
+                <span className="day-stat">
+                  {t.journal.monthLabel}: {monthStats.ops} {t.journal.opsShort} ·{' '}
+                  <b className={monthStats.profit >= 0 ? 'accent' : 'bad'}>
+                    {monthStats.profit >= 0 ? '+' : ''}
+                    {moneyCur(monthStats.profit, cur)}
+                  </b>
+                </span>
+              </div>
             </div>
             {dayStats.length > 0 && (
               <div className="day-stats">
@@ -424,121 +459,132 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
               </div>
             )}
             {filtered.length === 0 && <div className="empty">{t.journal.noMatch}</div>}
-            <div className="tbl-wrap scroll-y">
-              <table className="tbl zebra journal-tbl">
-                <thead>
-                  <tr>
-                    <th>{t.journal.thDate}</th>
-                    <th>{t.journal.thType}</th>
-                    <th>{t.journal.thChannel}</th>
-                    <th>{t.journal.thItem}</th>
-                    <th>{t.journal.thQty}</th>
-                    <th>{t.journal.thPrice}</th>
-                    <th>{t.journal.thCommission}</th>
-                    <th>{t.journal.thPaid}</th>
-                    <th>{t.journal.thGot}</th>
-                    <th>{t.journal.thProfit}</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((d) => {
-                    const fee = d.kind === 'sell' ? d.price * d.qty - d.got : 0;
-                    const name =
-                      d.kind === 'other'
-                        ? t.journal.otherName
-                        : d.kind === 'inventory'
-                          ? t.journal.inventoryName
-                          : d.itemName;
-                    return (
-                      <tr key={d.id} data-deal-id={d.id}>
-                        <td className="muted">{dt(d.ts)}</td>
-                        <td>
-                          <span
-                            className={`chip ${
-                              d.kind === 'buy'
-                                ? 'tone-warn'
-                                : d.kind === 'sell'
-                                  ? 'tone-ok'
-                                  : ''
-                            }`}
-                          >
-                            {d.kind === 'buy'
-                              ? t.journal.dealBuy
-                              : d.kind === 'sell'
-                                ? t.journal.dealSell
-                                : d.kind === 'inventory'
-                                  ? t.journal.inventory
-                                  : t.journal.other}
-                          </span>
-                        </td>
-                        <td>
-                          {d.kind === 'sell' ? (
-                            <span className={`chip ${d.channel === 'direct' ? 'tone-ok' : 'tone-warn'}`}>
-                              {d.channel === 'direct' ? t.journal.cDirect : t.journal.cAuction}
-                            </span>
-                          ) : (
-                            <span className="muted">—</span>
-                          )}
-                        </td>
-                        <td>
-                          <span className="mono">{name}</span>
-                          {d.note && <div className="hint muted">{d.note}</div>}
-                        </td>
-                        <td className="mono num">{d.qty !== 0 ? d.qty : '—'}</td>
-                        <td className="mono num">{d.price > 0 ? moneyCur(d.price, cur) : '—'}</td>
-                        <td className="mono num">
-                          {d.kind === 'sell' && fee > 0 ? (
-                            <span className="bad">−{moneyCur(fee, cur)}</span>
-                          ) : (
-                            <span className="muted">—</span>
-                          )}
-                        </td>
-                        <td className="mono num">{d.paid > 0 ? moneyCur(d.paid, cur) : '—'}</td>
-                        <td className="mono num">{d.got > 0 ? moneyCur(d.got, cur) : '—'}</td>
-                        <td className={`mono num ${d.kind === 'sell' ? 'accent' : 'muted'}`}>
-                          {d.kind === 'sell' ? `${d.profit >= 0 ? '+' : ''}${moneyCur(d.profit, cur)}` : '—'}
-                        </td>
-                        <td>
-                          <div className="deal-actions">
-                            <Tooltip title={t.journal.editDeal} text={t.journal.tipEdit}>
-                              <button
-                                className="icon-btn"
-                                title={t.journal.editDeal}
-                                onClick={() => setEditDeal(d)}
+            {filtered.length > 0 && (
+              <div className="tbl-wrap scroll-y journal-tbl-wrap">
+                <table className="tbl zebra journal-tbl">
+                  <thead>
+                    <tr>
+                      <th>{t.journal.thDate}</th>
+                      <th>{t.journal.thType}</th>
+                      <th>{t.journal.thItem}</th>
+                      <th className="num">{t.journal.thQty}</th>
+                      <th className="num">{t.journal.thPrice}</th>
+                      <th>{t.journal.thMoney}</th>
+                      <th className="num">{t.journal.thProfit}</th>
+                      <th aria-label={t.journal.delete} />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((d) => {
+                      const fee = d.kind === 'sell' ? d.price * d.qty - d.got : 0;
+                      const name =
+                        d.kind === 'other'
+                          ? t.journal.otherName
+                          : d.kind === 'inventory'
+                            ? t.journal.inventoryName
+                            : d.itemName;
+                      return (
+                        <tr key={d.id} data-deal-id={d.id}>
+                          <td className="muted j-date">{dt(d.ts)}</td>
+                          <td>
+                            <div className="j-type">
+                              <span
+                                className={`chip ${
+                                  d.kind === 'buy'
+                                    ? 'tone-warn'
+                                    : d.kind === 'sell'
+                                      ? 'tone-ok'
+                                      : ''
+                                }`}
                               >
-                                <Icon name="edit" size={14} />
-                              </button>
-                            </Tooltip>
-                            {d.kind !== 'other' && (
-                              <Tooltip title={t.journal.repeatDeal} text={t.journal.tipRepeat}>
+                                {d.kind === 'buy'
+                                  ? t.journal.dealBuy
+                                  : d.kind === 'sell'
+                                    ? t.journal.dealSell
+                                    : d.kind === 'inventory'
+                                      ? t.journal.inventory
+                                      : t.journal.other}
+                              </span>
+                              {d.kind === 'sell' && (
+                                <span className={`chip ${d.channel === 'direct' ? 'tone-ok' : 'tone-warn'}`}>
+                                  {d.channel === 'direct' ? t.journal.cDirect : t.journal.cAuction}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="j-item">
+                            <span className="mono">{name}</span>
+                            {d.note && <div className="hint muted">{d.note}</div>}
+                          </td>
+                          <td className="mono num">{d.qty !== 0 ? d.qty : '—'}</td>
+                          <td className="mono num">{d.price > 0 ? moneyCur(d.price, cur) : '—'}</td>
+                          <td className="mono j-money">
+                            {d.kind === 'sell' && (
+                              <>
+                                <div className="j-money-main accent">+{moneyCur(d.got, cur)}</div>
+                                <div className="j-money-sub muted">
+                                  {t.journal.thPaidShort}: {moneyCur(d.paid, cur)}
+                                  {fee > 0 ? ` · ${t.journal.thCommissionShort}: −${moneyCur(fee, cur)}` : ''}
+                                </div>
+                              </>
+                            )}
+                            {d.kind === 'buy' && (
+                              <div className="j-money-main bad">−{moneyCur(d.paid, cur)}</div>
+                            )}
+                            {d.kind === 'other' && (
+                              <div className={`j-money-main ${d.got > 0 ? 'accent' : 'bad'}`}>
+                                {d.got > 0 ? `+${moneyCur(d.got, cur)}` : `−${moneyCur(d.paid, cur)}`}
+                              </div>
+                            )}
+                            {d.kind === 'inventory' && <span className="muted">—</span>}
+                          </td>
+                          <td className={`mono num ${d.kind === 'sell' ? (d.profit >= 0 ? 'accent' : 'bad') : 'muted'}`}>
+                            {d.kind === 'sell' ? `${d.profit >= 0 ? '+' : ''}${moneyCur(d.profit, cur)}` : '—'}
+                          </td>
+                          <td>
+                            <div className="deal-actions">
+                              <Tooltip title={t.journal.editDeal} text={t.journal.tipEdit}>
                                 <button
                                   className="icon-btn"
-                                  title={t.journal.repeatDeal}
-                                  onClick={() => {
-                                    dispatch({ type: 'repeatDeal', id: d.id });
-                                    toast(t.journal.repeated);
-                                  }}
+                                  title={t.journal.editDeal}
+                                  aria-label={t.journal.editDeal}
+                                  onClick={() => setEditDeal(d)}
                                 >
-                                  <Icon name="swap" size={14} />
+                                  <Icon name="edit" size={14} />
                                 </button>
                               </Tooltip>
-                            )}
-                            <button
-                              className="icon-btn danger"
-                              title={t.journal.delete}
-                              onClick={() => removeDeal(d)}
-                            >
-                              <Icon name="trash" size={15} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                              {d.kind !== 'other' && (
+                                <Tooltip title={t.journal.repeatDeal} text={t.journal.tipRepeat}>
+                                  <button
+                                    className="icon-btn"
+                                    title={t.journal.repeatDeal}
+                                    aria-label={t.journal.repeatDeal}
+                                    onClick={() => {
+                                      dispatch({ type: 'repeatDeal', id: d.id });
+                                      toast(t.journal.repeated);
+                                    }}
+                                  >
+                                    <Icon name="swap" size={14} />
+                                  </button>
+                                </Tooltip>
+                              )}
+                              <button
+                                className="icon-btn danger"
+                                title={t.journal.delete}
+                                aria-label={t.journal.delete}
+                                onClick={() => removeDeal(d)}
+                              >
+                                <Icon name="trash" size={15} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </>
       )}

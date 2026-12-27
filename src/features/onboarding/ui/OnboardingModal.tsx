@@ -1,21 +1,25 @@
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
+import { useDialog } from '@/shared/lib/useDialog';
 import { markOnboardingSeen } from '../lib/flag';
 import { Icon } from '@/shared/ui/Icon';
+import type { NavFocus } from '@/shared/lib/nav';
 import './onboarding.css';
 
 interface Props {
   open: boolean;
   onClose(): void;
   /** CTA-кнопка шага: закрыть обучение и открыть нужную вкладку */
-  onGo(tab: string): void;
+  onGo(tab: string, focus?: NavFocus): void;
 }
 
-/** Обучение при первом входе: 5 шагов с переходом прямо на экран */
+/** Обучение при первом входе: 7 шагов с переходом прямо на экран */
 export default function OnboardingModal({ open, onClose, onGo }: Props): ReactElement {
   const { t } = useI18n();
-  const { visible, closing } = useModalLifecycle(open, onClose);
+  const { visible, closing } = useModalLifecycle(open);
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, visible, onClose);
   const [step, setStep] = useState(0);
   const steps = t.onboarding.steps;
   const last = step >= steps.length - 1;
@@ -25,19 +29,24 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
     onClose();
   }
 
-  function finishAndGo(tab: string): void {
+  function finishAndGo(tab: string, focus?: NavFocus): void {
     markOnboardingSeen();
     onClose();
-    onGo(tab);
+    onGo(tab, focus);
   }
 
   if (!visible) return <></>;
   const current = steps[step];
+  const isAddStep = step === 0;
 
   return (
     <div className={`modal-overlay ${closing ? 'closing' : ''}`} onClick={finish}>
       <div
+        ref={ref}
         className={`modal onboarding ${closing ? 'closing' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.onboarding.title}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="ob-progress mono">
@@ -45,6 +54,9 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
             <i key={i} className={`ob-dot ${i === step ? 'on' : ''} ${i < step ? 'done' : ''}`} />
           ))}
           <span className="muted">{t.onboarding.stepOf(step + 1, steps.length)}</span>
+          <button className="linkbtn ob-skip" onClick={finish}>
+            {t.onboarding.skip}
+          </button>
         </div>
         <div className="card-title">{current.title}</div>
         <div className="ob-text">{current.text}</div>
@@ -66,7 +78,11 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
               </button>
             )}
             {!last && (
-              <button className="btn btn-accent" onClick={() => setStep((s) => s + 1)}>
+              <button
+                className={`btn ${isAddStep ? '' : 'btn-accent'}`}
+                data-autofocus
+                onClick={() => setStep((s) => s + 1)}
+              >
                 {t.onboarding.next}
               </button>
             )}
@@ -77,8 +93,13 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
             )}
           </span>
           {current.ctaTab && (
-            <button className="btn" onClick={() => finishAndGo(current.ctaTab as string)}>
-              <Icon name="swap" size={14} /> {current.cta}
+            <button
+              className={`btn ${isAddStep ? 'btn-accent' : ''}`}
+              onClick={() =>
+                finishAndGo(current.ctaTab as string, isAddStep ? { addItem: true } : undefined)
+              }
+            >
+              <Icon name={isAddStep ? 'plus' : 'swap'} size={14} /> {current.cta}
             </button>
           )}
         </div>

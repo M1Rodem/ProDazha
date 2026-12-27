@@ -9,7 +9,7 @@ export function makeItem(patch: Partial<Item>, defaultLot = 1): Item {
     name: patch.name ?? 'Новая позиция',
     buy: patch.buy ?? 0,
     sell: patch.sell ?? 0,
-    stock: patch.stock ?? 0,
+    stock: Math.max(0, Math.floor(patch.stock ?? 0)),
     lotSize: patch.lotSize ?? defaultLot,
     auctionId: patch.auctionId ?? '',
     category: patch.category ?? '',
