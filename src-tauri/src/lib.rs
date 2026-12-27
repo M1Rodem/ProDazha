@@ -44,26 +44,50 @@ fn kill_orphaned_webviews() {
 mod webview_memory {
     use tauri::{AppHandle, Manager};
     use webview2_com::Microsoft::Web::WebView2::Win32::{
-        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL, ICoreWebView2TrySuspendCompletedHandler,
-        ICoreWebView2_3, ICoreWebView2_19,
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL, ICoreWebView2_3, ICoreWebView2_19,
+        ICoreWebView2TrySuspendCompletedHandler,
     };
+    use webview2_com::TrySuspendCompletedHandler;
     use windows_core::Interface as _;
 
     /// Усыпить renderer: COM-невидимость + цель по памяти = LOW + TrySuspend.
     /// TrySuspend возвращает ошибку, если контроллер IsVisible=TRUE — поэтому
     /// сначала явно гасим видимость контроллера (hide() прячет лишь нативное окно).
+    /// Диагностика пишется в %TEMP%\prodazha_suspend_debug.txt (временно, до приёмки).
     pub fn suspend(app: &AppHandle) {
         let _ = app.get_webview_window("main").map(|w| {
             w.with_webview(move |webview| unsafe {
                 let controller = webview.controller();
-                let _ = controller.SetIsVisible(false);
-                if let Ok(w19) = controller.cast::<ICoreWebView2_19>() {
-                    let _ =
-                        w19.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL(1));
-                }
-                if let Ok(w3) = controller.cast::<ICoreWebView2_3>() {
-                    let _ = w3.TrySuspend(None::<&ICoreWebView2TrySuspendCompletedHandler>);
-                }
+                let r_vis = controller.SetIsVisible(false);
+                let r_low = controller
+                    .cast::<ICoreWebView2_19>()
+                    .and_then(|w19| {
+                        w19.SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL(1))
+                    });
+                let handler = TrySuspendCompletedHandler::create(Box::new(
+                    move |error_code, ok| {
+                        let _ = std::fs::write(
+                            std::env::temp_dir().join("prodazha_suspend_debug.txt"),
+                            format!("COMPLETE: hr={error_code:?} ok={ok:?}"),
+                        );
+                        Ok(())
+                    },
+                ));
+                let r_susp = controller
+                    .cast::<ICoreWebView2_3>()
+                    .and_then(|w3| w3.TrySuspend(&handler));
+                let r_susp2 = controller.cast::<ICoreWebView2_3>().and_then(|w3| {
+                    let mut flag = windows_core::BOOL::default();
+                    let r = w3.IsSuspended(&mut flag);
+                    r.map(|_| flag.0 != 0)
+                });
+                let _ = std::fs::write(
+                    std::env::temp_dir().join("prodazha_suspend_debug.txt"),
+                    format!(
+                        "vis={r_vis:?}\nlow={r_low:?}\nsuspend={r_susp:?}\nis_suspended={:?}",
+                        r_susp2
+                    ),
+                );
             })
         });
     }
