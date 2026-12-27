@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { SiBoosty } from 'react-icons/si';
 import { useApp, normalizeState } from '@/entities/app-state';
 import { useI18n, type Dictionary } from '@/shared/i18n';
-import { STATE_KEY } from '@/shared/lib/storage-keys';
 
 interface BackupInfo {
   file: string;
@@ -132,14 +131,25 @@ export default function SettingsPage({ focusSupport, onFocused }: SettingsProps)
   }
 
   async function doRestore(): Promise<void> {
-    if (!restoreFile) return;
+    // локальная копия: setRestoreFile(null) закрывает модалку, но замыкание держит имя файла
+    const file = restoreFile;
+    setRestoreFile(null);
+    if (!file) return;
     try {
-      const json = await invoke<string>('backups_restore', { file: restoreFile });
-      localStorage.setItem(STATE_KEY, json);
+      const json = await invoke<string>('backups_restore', { file });
+      // валидация и замена состояния В ПАМЯТИ (dispatch import).
+      // Раньше тут был localStorage.setItem + location.reload — но beforeunload-флеш
+      // StateProvider перезаписывал восстановленный JSON старым состоянием,
+      // и восстановление «не работало».
+      const parsed = normalizeState(JSON.parse(json));
+      if (!parsed) {
+        toast(`${t.settings.restoreFail('невалидный формат бэкапа')}`);
+        return;
+      }
+      dispatch({ type: 'import', state: parsed });
       toast(t.settings.restoreOk);
-      window.setTimeout(() => window.location.reload(), 400);
     } catch (e) {
-      toast(t.settings.restoreFail(String(e)));
+      toast(`${t.settings.restoreFail(String(e))}`);
     }
   }
 
