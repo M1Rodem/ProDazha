@@ -4,6 +4,7 @@ import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { Icon } from '@/shared/ui/Icon';
 import { CALC_HISTORY_KEY, LANG_KEY, STATE_KEY } from '@/shared/lib/storage-keys';
 import { ru, type Dictionary } from '@/shared/i18n/ru';
+import { evalExpr, percentExpr, toggleSignExpr } from './expr';
 import './calc.css';
 
 type CalcLang = 'ru' | 'en';
@@ -53,24 +54,6 @@ function saveHistory(list: CalcEntry[]): void {
     localStorage.setItem(CALC_HISTORY_KEY, JSON.stringify(list.slice(0, 40)));
   } catch {
     // хранилище недоступно — история только в сессии
-  }
-}
-
-/** Безопасно вычислить выражение с × ÷ − + % √ */
-function evalExpr(expr: string): number | null {
-  try {
-    const js = expr
-      .replace(/×/g, '*')
-      .replace(/÷/g, '/')
-      .replace(/−/g, '-')
-      .replace(/√(\d+(?:\.\d+)?)/g, 'Math.sqrt($1)')
-      .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
-    // eslint-disable-next-line no-new-func
-    const val = Function(`"use strict"; return (${js})`)() as number;
-    if (!Number.isFinite(val)) return null;
-    return Math.round(val * 100) / 100;
-  } catch {
-    return null;
   }
 }
 
@@ -167,34 +150,6 @@ export default function CalcApp(): ReactElement {
     void getCurrentWindow().setSize(new LogicalSize(next ? WIDE_W : BASE_W, WIN_H));
   }
 
-  /** Процент как в обычном калькуляторе: 200+50% = 300, 200×50% = 100, 50% = 0.5 */
-  function applyPercent(): void {
-    const m = /(\d+(?:\.\d+)?)$/.exec(expr);
-    if (!m) return;
-    const num = Number(m[1]);
-    const before = expr.slice(0, m.index);
-    const opMatch = /([+−\-×÷*/])\s*$/.exec(before);
-    let replacement = num / 100;
-    if (opMatch && (opMatch[1] === '+' || opMatch[1] === '-' || opMatch[1] === '−')) {
-      const prevMatch = /(\d+(?:\.\d+)?)\s*$/.exec(before.slice(0, opMatch.index));
-      const prev = prevMatch ? Number(prevMatch[1]) : 0;
-      replacement = (prev * num) / 100;
-    }
-    setExpr(before + String(Math.round(replacement * 100) / 100));
-  }
-
-  /** ± меняет знак последнего числа в выражении */
-  function toggleSign(): void {
-    const wrapped = /\(-(\d+(?:\.\d+)?)\)$/.exec(expr);
-    if (wrapped) {
-      setExpr(expr.slice(0, wrapped.index) + wrapped[1]);
-      return;
-    }
-    const m = /(\d+(?:\.\d+)?)$/.exec(expr);
-    if (!m) return;
-    setExpr(expr.slice(0, m.index) + `(-${m[1]})`);
-  }
-
   function press(k: string): void {
     const isOp = ['+', '−', '×', '÷'].includes(k);
     const isDigit = (k >= '0' && k <= '9') || k === '.';
@@ -214,11 +169,11 @@ export default function CalcApp(): ReactElement {
       return;
     }
     if (k === '±') {
-      toggleSign();
+      setExpr(toggleSignExpr(expr));
       return;
     }
     if (k === '%') {
-      applyPercent();
+      setExpr(percentExpr(expr));
       setJustEvaluated(false);
       return;
     }

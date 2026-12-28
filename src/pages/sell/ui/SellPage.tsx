@@ -216,7 +216,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
       profit,
       commission: rate,
       costUnit,
-      stockDelta: -costQty,
+      stockDelta: costQty === 0 ? 0 : -costQty,
     };
     const prevStock = item.stock;
     dispatch({ type: 'addDeal', deal });

@@ -160,7 +160,7 @@ function reducer(state: AppState, action: Action): AppState {
         profit: got - paid,
         commission: comm,
         costUnit,
-        stockDelta: -costQty,
+        stockDelta: costQty === 0 ? 0 : -costQty,
       };
       return {
         ...state,
@@ -219,7 +219,7 @@ function reducer(state: AppState, action: Action): AppState {
         const costQty = Math.min(next.qty, available);
         next.paid = unit * costQty;
         next.profit = next.got - next.paid;
-        newDelta = -costQty;
+        newDelta = costQty === 0 ? 0 : -costQty;
         after = Math.max(0, available + newDelta);
       } else if (src.kind === 'inventory') {
         next.paid = 0;
@@ -267,7 +267,7 @@ function reducer(state: AppState, action: Action): AppState {
         deal.costUnit = costUnit;
         deal.paid = costUnit * costQty;
         deal.profit = deal.got - deal.paid;
-        delta = -costQty;
+        delta = costQty === 0 ? 0 : -costQty;
       } else if (deal.kind === 'inventory') {
         delta = Math.max(-Math.max(0, item.stock), deal.qty);
         deal.qty = delta;
