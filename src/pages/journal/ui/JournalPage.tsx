@@ -430,31 +430,38 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
           </div>
 
           {/* 5. все операции */}
-          <div className="card">
-            <div className="card-head">
+          <div className="card journal-ops-card">
+            <div className="card-head journal-ops-head">
               <div className="card-title">
                 {t.journal.allTitle} <span className="muted">· {filtered.length}</span>
               </div>
-              <div className="journal-quick-stats">
-                <span className="day-stat">
-                  {t.journal.monthLabel}: {monthStats.ops} {t.journal.opsShort} ·{' '}
-                  <b className={monthStats.profit >= 0 ? 'accent' : 'bad'}>
-                    {monthStats.profit >= 0 ? '+' : ''}
-                    {moneyCur(monthStats.profit, cur)}
-                  </b>
+              <div className="journal-month">
+                <span className="jm-label">{t.journal.monthLabel}</span>
+                <span className="jm-sep" />
+                <span className="jm-ops">
+                  {monthStats.ops} {t.journal.opsShort}
                 </span>
+                <b className={`jm-profit ${monthStats.profit >= 0 ? 'accent' : 'bad'}`}>
+                  {monthStats.profit >= 0 ? '+' : ''}
+                  {moneyCur(monthStats.profit, cur)}
+                </b>
               </div>
             </div>
             {dayStats.length > 0 && (
               <div className="day-stats">
                 {dayStats.map(([day, s]) => (
-                  <span key={day} className="day-stat">
-                    {day}: {s.ops} {t.journal.opsShort} ·{' '}
-                    <b className={s.profit >= 0 ? 'accent' : 'bad'}>
+                  <div key={day} className="day-card">
+                    <div className="day-card-top">
+                      <span className="day-card-date">{day}</span>
+                      <span className="day-card-ops">
+                        {s.ops} {t.journal.opsShort}
+                      </span>
+                    </div>
+                    <b className={`day-card-profit ${s.profit >= 0 ? 'accent' : 'bad'}`}>
                       {s.profit >= 0 ? '+' : ''}
                       {moneyCur(s.profit, cur)}
                     </b>
-                  </span>
+                  </div>
                 ))}
               </div>
             )}

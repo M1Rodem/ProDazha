@@ -373,6 +373,7 @@ export function StateProvider({ children }: { children: ReactNode }): ReactEleme
     const apply = (): void => {
       document.documentElement.dataset.theme = state.settings.theme;
       document.documentElement.dataset.accent = state.settings.accent;
+      document.documentElement.dataset.motion = state.settings.smoothMotion ? 'on' : 'off';
     };
     // плавный кроссфейд всех цветов при смене темы/акцента (View Transitions, Chromium).
     // старт нового перехода во время старого — норма: его отмену (AbortError) глушим,
@@ -383,7 +384,7 @@ export function StateProvider({ children }: { children: ReactNode }): ReactEleme
     if (typeof doc.startViewTransition === 'function') {
       doc.startViewTransition(apply).finished.catch(() => {});
     } else apply();
-  }, [state.settings.theme, state.settings.accent]);
+  }, [state.settings.theme, state.settings.accent, state.settings.smoothMotion]);
 
   const setCatalog = (c: Catalog): void => {
     catalogRef = c;

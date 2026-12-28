@@ -38,7 +38,7 @@ const ACCENT_NAMES: Record<Settings['accent'], keyof Dictionary['settings']> = {
   pink: 'accentPink',
 };
 
-type SettingsTab = 'items' | 'look' | 'data' | 'about';
+type SettingsTab = 'items' | 'app' | 'look' | 'data' | 'about';
 
 interface TabDef {
   id: SettingsTab;
@@ -85,6 +85,12 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
       title: t.settings.tabItems,
       icon: 'warehouse',
       kw: 'предмет предметы каталог аукцион торговля item items catalog auction trade',
+    },
+    {
+      id: 'app',
+      title: t.settings.tabApp,
+      icon: 'tune',
+      kw: 'приложение трей бейджи анимации автобэкап поддержка сайдбар окно app tray badges animation autobackup support sidebar window',
     },
     {
       id: 'look',
@@ -340,7 +346,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                   {t.settings.withId(
                     items.filter((i) => i.auctionId).length,
                     items.length,
-                    catalog ? ` · ${t.settings.catalogCount}: ${catalog.items.length}` : '',
+                    '',
                   )}
                 </span>
               </div>
@@ -361,14 +367,25 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
             <div className="add-panel">
               <div className="add-panel-head">
                 <div className="add-panel-title">
-                  <Icon name="plus" size={15} /> {t.settings.addPanelTitle}
+                  <span className="add-panel-ico">
+                    <Icon name="plus" size={15} />
+                  </span>
+                  {t.settings.addPanelTitle}
                 </div>
                 <div className="hint muted">{t.settings.addPanelSub}</div>
               </div>
               <div className="add-panel-grid">
                 <div className="add-option">
                   <div className="add-option-title">
-                    <Icon name="search" size={14} /> {t.settings.addCatalogTitle}
+                    <span className="add-option-ico">
+                      <Icon name="search" size={13} />
+                    </span>
+                    {t.settings.addCatalogTitle}
+                    {catalog && (
+                      <span className="add-option-count">
+                        {t.settings.catalogCount}: {catalog.items.length}
+                      </span>
+                    )}
                   </div>
                   <ItemPicker
                     taken={taken}
@@ -391,21 +408,30 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
 
                 <div className="add-option">
                   <div className="add-option-title">
-                    <Icon name="edit" size={14} /> {t.settings.addManualTitle}
+                    <span className="add-option-ico">
+                      <Icon name="edit" size={13} />
+                    </span>
+                    {t.settings.addManualTitle}
                   </div>
                   <div className="manual-col">
-                    <input
-                      className="in"
-                      placeholder={t.settings.itemNamePh}
-                      value={manualName}
-                      onChange={(e) => setManualName(e.target.value)}
-                    />
-                    <input
-                      className="in mono"
-                      placeholder={t.settings.itemIdPh}
-                      value={manualId}
-                      onChange={(e) => setManualId(e.target.value.trim())}
-                    />
+                    <label className="add-field">
+                      <span>{t.settings.itemNameLabel}</span>
+                      <input
+                        className="in"
+                        placeholder={t.settings.itemNamePh}
+                        value={manualName}
+                        onChange={(e) => setManualName(e.target.value)}
+                      />
+                    </label>
+                    <label className="add-field">
+                      <span>{t.settings.itemIdLabel}</span>
+                      <input
+                        className="in mono"
+                        placeholder={t.settings.itemIdPh}
+                        value={manualId}
+                        onChange={(e) => setManualId(e.target.value.trim())}
+                      />
+                    </label>
                     <button
                       className="btn btn-accent"
                       disabled={!manualName && !manualId}
@@ -438,6 +464,39 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
             </div>
 
             {idxMsg && <div className="hint" style={{ marginTop: 10 }}>{idxMsg}</div>}
+          </div>
+        )}
+
+        {show('app') && (
+          <div className="card wide">
+            <div className="card-title">{t.settings.appTitle}</div>
+            <div className="hint muted" style={{ marginBottom: 6 }}>{t.settings.appHint}</div>
+            <div className="app-settings">
+              {(
+                [
+                  ['trayOnClose', t.settings.trayTitle, t.settings.trayHint],
+                  ['autoBackup', t.settings.autoBackupTitle, t.settings.autoBackupHint],
+                  ['showBadges', t.settings.showBadgesTitle, t.settings.showBadgesHint],
+                  ['smoothMotion', t.settings.smoothMotionTitle, t.settings.smoothMotionHint],
+                  ['hideSupportSidebar', t.settings.hideSupportSidebar, t.settings.hideSupportSidebarHint],
+                ] as const
+              ).map(([key, label, hint]) => (
+                <div className="tray-row app-row" key={key}>
+                  <div className="app-row-text">
+                    <span>{label}</span>
+                    <div className="hint muted">{hint}</div>
+                  </div>
+                  <label className="switch">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settings[key])}
+                      onChange={(e) => upd({ [key]: e.target.checked } as Partial<Settings>)}
+                    />
+                    <span className="switch-slider" />
+                  </label>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
@@ -576,23 +635,6 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                   </span>
                 </button>
               </div>
-
-              <div className="tray-row support-hide-row">
-                <span className="muted">{t.settings.hideSupportSidebar}</span>
-                <label className="switch">
-                  <input
-                    type="checkbox"
-                    checked={settings.hideSupportSidebar}
-                    onChange={(e) =>
-                      dispatch({ type: 'updateSettings', patch: { hideSupportSidebar: e.target.checked } })
-                    }
-                  />
-                  <span className="switch-slider" />
-                </label>
-              </div>
-              <div className="hint muted" style={{ marginTop: 8 }}>
-                {t.settings.hideSupportSidebarHint}
-              </div>
             </div>
 
             <UpdaterCard />
@@ -626,21 +668,6 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
             </div>
             <div className="hint muted" style={{ marginTop: 8 }}>
               {t.settings.dataHint(items.length, items.filter((i) => i.auctionId).length, deals.length)}
-            </div>
-
-            {/* ползунок: сворачивание в трей при закрытии */}
-            <div className="tray-row">
-              <span>{t.settings.trayTitle}</span>
-              <label className="switch">
-                <input
-                  type="checkbox"
-                  checked={settings.trayOnClose}
-                  onChange={(e) =>
-                    dispatch({ type: 'updateSettings', patch: { trayOnClose: e.target.checked } })
-                  }
-                />
-                <span className="switch-slider" />
-              </label>
             </div>
 
             {/* автобэкапы: список, восстановление, ручное создание */}

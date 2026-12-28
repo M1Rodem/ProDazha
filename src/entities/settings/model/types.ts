@@ -26,4 +26,10 @@ export interface Settings {
   trayOnClose: boolean;
   /** Скрыть кнопку «Поддержать разработчика» в сайдбаре */
   hideSupportSidebar: boolean;
+  /** Автобэкап каждые 10 минут */
+  autoBackup: boolean;
+  /** Бейджи незаписанных данных на вкладках */
+  showBadges: boolean;
+  /** Плавные анимации интерфейса */
+  smoothMotion: boolean;
 }

@@ -263,7 +263,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                         auctionId={it.auctionId}
                         category={it.category}
                         name={it.name}
-                        size={32}
+                        size={34}
                         iconData={it.iconData}
                       />
                       <div className="buy-cell-text">

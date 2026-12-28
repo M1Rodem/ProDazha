@@ -74,9 +74,10 @@ function Shell(): ReactElement {
 
   // автобэкап: раз в 10 минут, независимо от правок (интервал ставится один раз)
   useEffect(() => {
+    if (!settings.autoBackup) return;
     const id = window.setInterval(() => void backupNow(stateRef.current), 10 * 60 * 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [settings.autoBackup]);
   // цель на день — блок справа в шапке (только на Дашборде)
   const [editGoal, setEditGoal] = useState(false);
   const goalModal = useModalLifecycle(editGoal);
@@ -283,7 +284,7 @@ function Shell(): ReactElement {
       id: 'sell',
       title: t.nav.sell,
       sub: t.nav.sellSub,
-      icon: 'money',
+      icon: 'sell',
       node: () => (
         <SellPage
           go={go}
@@ -430,7 +431,7 @@ function Shell(): ReactElement {
             >
               <Icon name={x.icon} size={17} />
               <span className="nav-label">{x.title}</span>
-              {x.id === 'buy' && buyBadge.n > 0 && (
+              {settings.showBadges && x.id === 'buy' && buyBadge.n > 0 && (
                 <i
                   key={buyBadge.closing ? 'closing' : buyBadge.n}
                   className={`nav-badge ${buyBadge.closing ? 'closing' : ''}`}
@@ -438,7 +439,7 @@ function Shell(): ReactElement {
                   {buyBadge.n}
                 </i>
               )}
-              {x.id === 'sell' && sellBadge.n > 0 && (
+              {settings.showBadges && x.id === 'sell' && sellBadge.n > 0 && (
                 <i
                   key={sellBadge.closing ? 'closing' : sellBadge.n}
                   className={`nav-badge ${sellBadge.closing ? 'closing' : ''}`}

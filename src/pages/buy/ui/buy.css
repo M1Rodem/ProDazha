@@ -31,7 +31,7 @@
 .buy-tbl .buy-cell-text .hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .buy-tbl .buy-name.clickable { cursor: pointer; transition: color 0.15s ease; }
 .buy-tbl .buy-name.clickable:hover { color: var(--accent); }
-.buy-name { font-weight: 600; }
+.buy-name { font-weight: 600; font-size: 14.7px; }
 
 .total-hero {
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
@@ -49,7 +49,7 @@
 }
 .total-num { font-size: 30px; font-weight: 800; color: var(--accent); }
 .total-cur { color: var(--text); font-size: 15px; font-weight: 600; opacity: 0.85; }
-.buy-tbl-wrap { max-height: max(170px, calc((100vh - 430px) * 0.85)); overflow-y: auto; }
+.buy-tbl-wrap { max-height: max(170px, calc((100vh - 430px) * 0.8925)); overflow-y: auto; }
 .buy-tbl thead th { position: sticky; top: 0; z-index: 2; }
 .buy-add-row td { padding: 10px 12px; background: color-mix(in srgb, var(--panel-2) 40%, transparent); }
 .buy-add-btn {

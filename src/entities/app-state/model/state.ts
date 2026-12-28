@@ -83,5 +83,8 @@ export const DEFAULT_SETTINGS: Settings = {
   targetDaily: 0,
   trayOnClose: true,
   hideSupportSidebar: false,
+  autoBackup: true,
+  showBadges: true,
+  smoothMotion: true,
   adTemplate: RU_ADS_TEMPLATE,
 };

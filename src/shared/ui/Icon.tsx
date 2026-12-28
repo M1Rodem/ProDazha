@@ -35,6 +35,10 @@ import {
   LuHeart,
   LuExternalLink,
   LuDelete,
+  LuHandCoins,
+  LuEye,
+  LuEyeOff,
+  LuSlidersHorizontal,
 } from 'react-icons/lu';
 
 const ICONS = {
@@ -70,6 +74,10 @@ const ICONS = {
   heart: LuHeart,
   external: LuExternalLink,
   backspace: LuDelete,
+  sell: LuHandCoins,
+  eye: LuEye,
+  eyeOff: LuEyeOff,
+  tune: LuSlidersHorizontal,
 } as const satisfies Record<string, IconType>;
 
 export type IconName = keyof typeof ICONS;

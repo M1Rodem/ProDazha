@@ -157,7 +157,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
               onChange={(v) => setStockF(v as StockFilter)}
             />
             <button
-              className={`btn ${selectMode ? 'active' : ''}`}
+              className={`btn stock-select-btn ${selectMode ? 'active' : ''}`}
               onClick={() => {
                 setSelectMode((v) => !v);
                 setSelected(new Set());
@@ -167,21 +167,6 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
             </button>
           </div>
         </div>
-
-        {selectMode && selected.size > 0 && (
-          <div className="stock-bulk">
-            <span className="hint">{t.stock.selectedN(selected.size)}</span>
-            <button className="btn" onClick={() => setBulkActive(true)}>
-              {t.stock.bulkEnable}
-            </button>
-            <button className="btn" onClick={() => setBulkActive(false)}>
-              {t.stock.bulkDisable}
-            </button>
-            <button className="linkbtn" onClick={() => setSelected(new Set())}>
-              {t.stock.clearSel}
-            </button>
-          </div>
-        )}
 
         <div className="stat-grid kpi">
           <div className="stat mini">
@@ -207,29 +192,67 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
         </div>
       </div>
 
+      {/* панель выбранных: выезжает из-под шапки и прилипает при прокрутке */}
+      <div className={`stock-bulk-wrap ${selectMode && selected.size > 0 ? 'open' : ''}`}>
+        <div className="stock-bulk-clip">
+          <div
+            className="stock-bulk"
+            aria-hidden={!(selectMode && selected.size > 0)}
+            inert={!(selectMode && selected.size > 0)}
+          >
+            <span className="stock-bulk-count">
+              <Icon name="check" size={14} />
+              {t.stock.selectedN(selected.size)}
+            </span>
+            <div className="stock-bulk-actions">
+              <button className="btn stock-bulk-btn" onClick={() => setBulkActive(true)}>
+                <Icon name="eye" size={15} /> {t.stock.bulkEnable}
+              </button>
+              <button className="btn stock-bulk-btn" onClick={() => setBulkActive(false)}>
+                <Icon name="eyeOff" size={15} /> {t.stock.bulkDisable}
+              </button>
+              <button className="linkbtn stock-bulk-clear" onClick={() => setSelected(new Set())}>
+                <Icon name="close" size={13} /> {t.stock.clearSel}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="price-grid big-cards" ref={gridRef}>
         {rows.map((r) => (
           <div
-            className={`card stock-card ${selected.has(r.it.id) ? 'selected' : ''} ${r.it.active ? '' : 'inactive'}`}
+            className={`card stock-card ${selected.has(r.it.id) ? 'selected' : ''} ${r.it.active ? '' : 'inactive'} ${selectMode ? 'selectable' : ''}`}
             key={r.it.id}
             data-id={r.it.id}
+            onClick={
+              selectMode
+                ? (e) => {
+                    if ((e.target as HTMLElement).closest('input, button, label, a, .click-copy')) return;
+                    toggleSelected(r.it.id);
+                  }
+                : undefined
+            }
           >
             <div className="pos-head">
-              {selectMode && (
-                <input
-                  type="checkbox"
-                  className="act-check"
-                  checked={selected.has(r.it.id)}
-                  onChange={() => toggleSelected(r.it.id)}
+              <span className="stock-img-wrap">
+                <ItemImg
+                  auctionId={r.it.auctionId}
+                  category={r.it.category}
+                  name={r.it.name}
+                  size={48}
+                  iconData={r.it.iconData}
                 />
-              )}
-              <ItemImg
-                auctionId={r.it.auctionId}
-                category={r.it.category}
-                name={r.it.name}
-                size={48}
-                iconData={r.it.iconData}
-              />
+                {selectMode && (
+                  <input
+                    type="checkbox"
+                    className="act-check stock-sel-check"
+                    checked={selected.has(r.it.id)}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={() => toggleSelected(r.it.id)}
+                  />
+                )}
+              </span>
               <div className="pos-name">{r.it.name}</div>
               <Tooltip title={t.stock.openInSell} text={t.stock.tipSell}>
                 <button
@@ -238,7 +261,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                   aria-label={t.stock.openInSell}
                   onClick={() => go('sell', { sellItem: r.it.id })}
                 >
-                  <Icon name="money" size={19} />
+                  <Icon name="sell" size={19} />
                 </button>
               </Tooltip>
               <Tooltip title={t.stock.addShortcut} text={t.stock.tipBuy}>

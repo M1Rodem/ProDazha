@@ -12,18 +12,27 @@
 .day-quick { margin-left: 0; }
 .jf-reset { margin-left: auto; padding-bottom: 8px; font-size: 12.5px; }
 .journal-filtered { font-size: 12.5px; }
-/* подытоги по дням — одна строка с горизонтальной прокруткой */
+/* шапка «Все операции»: месяц — компактной строкой, дни — карточками */
+.journal-ops-head { align-items: center; margin-bottom: 10px; }
+.journal-month { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; white-space: nowrap; }
+.jm-label { color: var(--muted); }
+.jm-sep { width: 1px; height: 12px; background: var(--border); }
+.jm-ops { color: var(--muted); font-family: Consolas, ui-monospace, monospace; font-size: 12px; }
+.jm-profit { font-family: Consolas, ui-monospace, monospace; font-size: 13.5px; font-weight: 800; }
 .day-stats {
-  display: flex; flex-wrap: nowrap; gap: 6px; margin-bottom: 12px;
+  display: flex; gap: 8px; margin-bottom: 14px;
   overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin;
 }
-.day-stat {
-  flex: 0 0 auto;
-  font-size: 11.5px; font-family: Consolas, ui-monospace, monospace;
-  color: var(--muted); background: var(--panel-2);
-  border: 1px solid var(--border-soft); border-radius: 999px; padding: 3px 10px;
+.day-card {
+  flex: 1 0 150px; max-width: 240px; min-width: 0;
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 8px 12px;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
 }
-.day-stat b { font-weight: 700; }
+.day-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.day-card-date { font-size: 11.5px; color: var(--muted); font-family: Consolas, ui-monospace, monospace; white-space: nowrap; }
+.day-card-ops { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.day-card-profit { font-size: 13.5px; font-weight: 800; font-family: Consolas, ui-monospace, monospace; white-space: nowrap; }
 .journal-head { padding: 12px 18px 10px; }
 .journal-head .card-head { margin-bottom: 0; }
 @media (max-width: 640px) {
@@ -54,8 +63,6 @@
 /* действия в строке: изменить / повторить / удалить */
 .deal-actions { display: flex; align-items: center; gap: 2px; }
 .deal-actions .icon-btn { width: 28px; height: 28px; border-radius: 7px; }
-.journal-quick-stats { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
-.journal-quick-stats .day-stat { font-size: 12px; }
 @media (max-width: 1100px) {
   .journal-tbl { min-width: 660px; }
   .journal-tbl th:nth-child(5), .journal-tbl td:nth-child(5) { display: none; }

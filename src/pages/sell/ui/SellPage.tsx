@@ -438,7 +438,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             </b>
           </div>
           <button className="btn btn-accent wide-btn" disabled={disabled} onClick={doSell}>
-            <Icon name="tag" size={15} /> {t.sell.record}
+            <Icon name="sell" size={15} /> {t.sell.record}
           </button>
         </div>
       </div>

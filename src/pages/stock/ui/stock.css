@@ -78,13 +78,52 @@
 
 /* массовые операции и корректировка остатка */
 .stock-controls { flex-wrap: wrap; }
-.stock-bulk {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 8px 12px; margin-bottom: 12px;
-  border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft);
+.stock-select-btn { min-width: 112px; justify-content: center; flex: 0 0 auto; }
+/* панель выбранных: выезжает из-под шапки и прилипает при прокрутке */
+.stock-bulk-wrap {
+  position: sticky; top: 0; z-index: 30;
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-bottom 0.26s ease;
+  margin-bottom: 0;
+  pointer-events: none;
 }
-.stock-bulk .bulk-price-in { width: 130px; }
+.stock-bulk-wrap.open {
+  grid-template-rows: 1fr; opacity: 1; transform: translateY(0);
+  margin-bottom: 14px; pointer-events: auto;
+}
+.stock-bulk-clip { overflow: hidden; min-height: 0; }
+.stock-bulk {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px;
+  border: 1px solid var(--accent); border-radius: 12px;
+  background: color-mix(in srgb, var(--panel-solid) 92%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.7), 0 0 22px -10px var(--accent);
+}
+.stock-bulk-count {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap;
+}
+.stock-bulk-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stock-bulk-btn { padding: 7px 12px; font-size: 12.5px; background: var(--panel-2); }
+.stock-bulk-clear { display: inline-flex; align-items: center; gap: 5px; padding: 0 4px; white-space: nowrap; }
 .stock-card.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
+/* чекбокс выбора — поверх иконки, без сдвига содержимого карточки */
+.stock-img-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+.stock-sel-check {
+  position: absolute; top: -6px; left: -6px; width: 20px; height: 20px; margin: 0;
+  accent-color: var(--accent); cursor: pointer;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+  animation: checkPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes checkPop { from { opacity: 0; transform: scale(0.5); } }
+.stock-card.selectable { cursor: pointer; }
+.stock-card.selectable:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .stock-num { font-size: 18px; font-weight: 800; color: var(--text); }
 .stock-adj { width: 28px; height: 28px; margin-left: 6px; vertical-align: middle; border-radius: 6px; }
 .stock-adj.danger:hover { color: var(--bad); }

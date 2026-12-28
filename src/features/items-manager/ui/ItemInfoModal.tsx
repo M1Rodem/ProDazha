@@ -194,7 +194,7 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
               onClose();
             }}
           >
-            <Icon name="tag" size={14} /> {t.itemInfo.sellNow}
+            <Icon name="sell" size={14} /> {t.itemInfo.sellNow}
           </button>
         </div>
       </div>
