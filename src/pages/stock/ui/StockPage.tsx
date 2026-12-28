@@ -170,24 +170,28 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
               value={nameF}
               onChange={(e) => setNameF(e.target.value)}
             />
-            <Select
-              value={sortF}
-              options={[
-                { value: 'default', label: t.stock.sortDefault },
-                { value: 'profit', label: t.stock.sortProfit },
-                { value: 'stock', label: t.stock.sortStock },
-              ]}
-              onChange={(v) => setSortF(v as typeof sortF)}
-            />
-            <Select
-              value={stockF}
-              options={[
-                { value: 'all', label: t.stock.filterAll },
-                { value: 'stocked', label: t.stock.filterStocked },
-                { value: 'hidden', label: t.stock.filterHidden },
-              ]}
-              onChange={(v) => setStockF(v as StockFilter)}
-            />
+            <div className="stock-sel">
+              <Select
+                value={sortF}
+                options={[
+                  { value: 'default', label: t.stock.sortDefault },
+                  { value: 'profit', label: t.stock.sortProfit },
+                  { value: 'stock', label: t.stock.sortStock },
+                ]}
+                onChange={(v) => setSortF(v as typeof sortF)}
+              />
+            </div>
+            <div className="stock-sel">
+              <Select
+                value={stockF}
+                options={[
+                  { value: 'all', label: t.stock.filterAll },
+                  { value: 'stocked', label: t.stock.filterStocked },
+                  { value: 'hidden', label: t.stock.filterHidden },
+                ]}
+                onChange={(v) => setStockF(v as StockFilter)}
+              />
+            </div>
             <button
               className={`btn stock-select-btn ${selectMode ? 'active' : ''}`}
               onClick={() => {

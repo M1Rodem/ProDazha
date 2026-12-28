@@ -293,6 +293,10 @@ export const ru = {
     title: 'Продажа',
     position: 'Позиция',
     noPositions: 'Нет позиций',
+    choosePosition: 'Выберите позицию',
+    clear: 'Очистить',
+    autoFromStock: (price: string) =>
+      `Сумма подтянута с цены Склада: ${price}/шт — можно изменить`,
     optionStock: (name: string, stock: number) => `${name} — склад ${stock} шт`,
     qty: 'Кол-во, шт',
     qtyOver: '— больше склада!',

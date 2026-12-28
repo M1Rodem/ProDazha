@@ -422,11 +422,15 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                 </div>
               </div>
             </div>
-            {!isDefaultFilters && (
-              <button className="linkbtn jf-reset" onClick={() => setFilters(DEFAULT_FILTERS)}>
-                {t.journal.resetFilters}
-              </button>
-            )}
+            <button
+              type="button"
+              className={`btn jf-reset ${!isDefaultFilters ? 'show' : ''}`}
+              aria-hidden={isDefaultFilters}
+              inert={isDefaultFilters}
+              onClick={() => setFilters(DEFAULT_FILTERS)}
+            >
+              <Icon name="close" size={13} /> {t.journal.resetFilters}
+            </button>
           </div>
 
           {/* 5. все операции */}

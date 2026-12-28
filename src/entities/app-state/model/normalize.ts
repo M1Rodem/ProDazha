@@ -49,6 +49,8 @@ export function normalizeDraft(raw: unknown): Draft {
       commission: clamp01(num(s.commission)),
       mode: s.mode === 'gross' ? 'gross' : 'net',
       basis: s.basis === 'unit' ? 'unit' : 'total',
+      // старые черновики без флага: нулевая сумма — авто, введённая — ручная
+      amountAuto: typeof s.amountAuto === 'boolean' ? s.amountAuto : !(num(s.amount) > 0),
     };
   }
   return { buyRows, sell };

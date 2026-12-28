@@ -60,7 +60,9 @@
 .mode-seg { flex-wrap: wrap; gap: 4px; }
 .mode-seg .seg-btn { padding: 5px 9px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
 .mode-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
-.sell-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.sell-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
 .sell-quick .chip-btn { padding: 5px 10px; font-size: 12px; border-radius: 999px; }
+.sell-clear-btn { margin-left: auto; color: var(--muted); }
+.sell-clear-btn:hover:not(:disabled) { color: var(--text); }
 .warn-inline { color: var(--warn); font-weight: 700; font-size: 12px; }
 .hint.warn-inline { font-weight: 400; }

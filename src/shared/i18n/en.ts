@@ -279,6 +279,10 @@ export const en: Dictionary = {
     title: 'Selling',
     position: 'Position',
     noPositions: 'No positions',
+    choosePosition: 'Choose a position',
+    clear: 'Clear',
+    autoFromStock: (price: string) =>
+      `Amount filled from the Stock price: ${price}/pc — you can edit it`,
     optionStock: (name: string, stock: number) => `${name} — stock ${stock} pcs`,
     qty: 'Qty, pcs',
     qtyOver: '— more than in stock!',

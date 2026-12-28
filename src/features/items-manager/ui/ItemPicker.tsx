@@ -19,6 +19,7 @@ export default function ItemPicker({ onPick, taken }: Props): ReactElement {
   const [closing, setClosing] = useState(false);
   const [cursor, setCursor] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const results = useMemo<CatalogEntry[]>(() => {
     const all = catalog?.items ?? [];
@@ -64,28 +65,36 @@ export default function ItemPicker({ onPick, taken }: Props): ReactElement {
   return (
     <div className="picker" ref={boxRef}>
       <div className="picker-row">
-        <input
-          className="in picker-input"
-          placeholder={t.itemsManager.searchPh}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setOpen(true);
-            setCursor(0);
-          }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={onKeyDown}
-        />
-        {query && (
-          <button
-            className="icon-btn"
-            title={t.common.clear}
-            aria-label={t.common.clear}
-            onClick={() => setQuery('')}
-          >
-            <Icon name="close" size={14} />
-          </button>
-        )}
+        <div className="picker-field">
+          <input
+            ref={inputRef}
+            className="in picker-input"
+            placeholder={t.itemsManager.searchPh}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setOpen(true);
+              setCursor(0);
+            }}
+            onFocus={() => setOpen(true)}
+            onKeyDown={onKeyDown}
+          />
+          {query && (
+            <button
+              type="button"
+              className="picker-clear"
+              title={t.common.clear}
+              aria-label={t.common.clear}
+              onClick={() => {
+                setQuery('');
+                setOpen(true);
+                inputRef.current?.focus();
+              }}
+            >
+              <Icon name="close" size={13} />
+            </button>
+          )}
+        </div>
       </div>
       {(open || closing) && query.trim() && (
         <div className={`picker-list ${closing ? 'closing' : ''}`}>

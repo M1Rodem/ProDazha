@@ -172,8 +172,6 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
     }
   }
 
-  const lastBackup = backups[0] ?? null;
-
   useEffect(() => {
     void refreshBackups();
   }, []);
@@ -366,7 +364,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
               </div>
             </div>
 
-            <div className="add-panel">
+            <div className="add-panel ray">
               <div className="add-panel-head">
                 <div className="add-panel-title">
                   <span className="add-panel-ico">
@@ -653,51 +651,74 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
 
         {show('data') && (
           <div className="card wide">
-            <div className="card-title">{t.settings.dataTitle}</div>
-            <div className="data-btns">
-              <Tooltip title={t.settings.saveConfig} text={t.settings.tipSaveConfig}>
-                <button className="btn" onClick={() => void saveConfig()}>
-                  <Icon name="save" size={15} /> {t.settings.saveConfig}
-                </button>
-              </Tooltip>
-              <Tooltip title={t.settings.openDataPath} text={t.settings.tipOpenData}>
-                <button className="btn" onClick={() => void openDataFolder()}>
-                  <Icon name="folder" size={15} /> {t.settings.openDataPath}
-                </button>
-              </Tooltip>
-              <Tooltip title={t.settings.loadConfig} text={t.settings.tipLoadConfig}>
-                <button className="btn" onClick={() => void loadConfig()}>
-                  <Icon name="open" size={15} /> {t.settings.loadConfig}
-                </button>
-              </Tooltip>
-              <Tooltip title={t.settings.reset} text={t.settings.tipReset}>
-                <button className="btn btn-danger-ghost" onClick={() => setResetOpen(true)}>
-                  <Icon name="trash" size={15} /> {t.settings.reset}
-                </button>
-              </Tooltip>
+            <div className="card-head">
+              <div className="card-title">{t.settings.dataTitle}</div>
+              <div className="hint muted">
+                {t.settings.dataHint(items.length, items.filter((i) => i.auctionId).length, deals.length)}
+              </div>
             </div>
-            <div className="hint muted" style={{ marginTop: 8 }}>
-              {t.settings.dataHint(items.length, items.filter((i) => i.auctionId).length, deals.length)}
+
+            <div className="data-actions">
+              <button type="button" className="data-action ray" onClick={() => void saveConfig()}>
+                <span className="data-action-ico">
+                  <Icon name="save" size={17} />
+                </span>
+                <span className="data-action-body">
+                  <b>{t.settings.saveConfig}</b>
+                  <span className="hint muted">{t.settings.tipSaveConfig}</span>
+                </span>
+              </button>
+              <button type="button" className="data-action ray" onClick={() => void loadConfig()}>
+                <span className="data-action-ico">
+                  <Icon name="open" size={17} />
+                </span>
+                <span className="data-action-body">
+                  <b>{t.settings.loadConfig}</b>
+                  <span className="hint muted">{t.settings.tipLoadConfig}</span>
+                </span>
+              </button>
+              <button type="button" className="data-action ray" onClick={() => void openDataFolder()}>
+                <span className="data-action-ico">
+                  <Icon name="folder" size={17} />
+                </span>
+                <span className="data-action-body">
+                  <b>{t.settings.openDataPath}</b>
+                  <span className="hint muted">{t.settings.tipOpenData}</span>
+                </span>
+              </button>
+              <button type="button" className="data-action danger ray" onClick={() => setResetOpen(true)}>
+                <span className="data-action-ico">
+                  <Icon name="trash" size={17} />
+                </span>
+                <span className="data-action-body">
+                  <b>{t.settings.reset}</b>
+                  <span className="hint muted">{t.settings.tipReset}</span>
+                </span>
+              </button>
             </div>
 
             {/* автобэкапы: список, восстановление, ручное создание */}
-            <div className="bk-block">
+            <div className="bk-block ray">
               <div className="bk-head">
-                <span className="bk-title">{t.settings.backupsTitle}</span>
+                <div className="bk-head-text">
+                  <span className="bk-title">{t.settings.backupsTitle}</span>
+                  <span className="hint muted">{t.settings.backupsLimit}</span>
+                </div>
                 <Tooltip title={t.settings.backupsCreate} text={t.settings.tipCreateBackup}>
                   <button className="btn" onClick={() => void createBackup()}>
                     <Icon name="save" size={14} /> {t.settings.backupsCreate}
                   </button>
                 </Tooltip>
               </div>
-              {lastBackup && <div className="hint muted">{t.settings.backupsLast(lastBackup.created)}</div>}
-            <div className="hint muted">{t.settings.backupsLimit}</div>
               {backups.length === 0 ? (
-                <div className="hint muted">{t.settings.backupsEmpty}</div>
+                <div className="bk-empty">{t.settings.backupsEmpty}</div>
               ) : (
                 <div className="bk-list">
                   {backups.map((b) => (
                     <div className="bk-row" key={b.file}>
+                      <span className="bk-ico">
+                        <Icon name="save" size={15} />
+                      </span>
                       <div className="bk-meta">
                         <b className="mono">{b.created}</b>
                         <span className="muted">
@@ -705,7 +726,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                         </span>
                       </div>
                       <div className="bk-actions">
-                        <button className="btn" onClick={() => setRestoreFile(b.file)}>
+                        <button className="btn bk-restore" onClick={() => setRestoreFile(b.file)}>
                           {t.settings.backupsRestoreBtn}
                         </button>
                         <button

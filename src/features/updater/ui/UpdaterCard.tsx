@@ -86,7 +86,7 @@ export default function UpdaterCard(): ReactElement {
   }
 
   return (
-    <div className="updater">
+    <div className="updater ray">
       <div className="updater-head">
         <div className="updater-title">
           <div className="card-title">{t.updater.title}</div>

@@ -62,6 +62,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
         commission: defaultCommission,
         mode: 'net',
         basis: 'total',
+        amountAuto: true,
       },
     });
   }, [sell, sellable, dispatch, defaultCommission]);
@@ -77,6 +78,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
         commission: defaultCommission,
         mode: 'net',
         basis: 'total',
+        amountAuto: true,
         ...(sell ?? {}),
         ...patch,
       },
@@ -85,8 +87,8 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
 
   // выбранная позиция исчезла из прайса — переключаемся на первую доступную
   useEffect(() => {
-    if (sell && sellable.length > 0 && !sellable.some((x) => x.id === sell.itemId)) {
-      patchSell({ itemId: sellable[0].id, qty: 0, amount: 0 });
+    if (sell && sell.itemId && sellable.length > 0 && !sellable.some((x) => x.id === sell.itemId)) {
+      patchSell({ itemId: sellable[0].id, qty: 0, amount: 0, amountAuto: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sellable, sell]);
@@ -95,7 +97,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   useEffect(() => {
     if (!focusItem) return;
     if (!sellable.some((x) => x.id === focusItem)) return;
-    patchSell({ itemId: focusItem, qty: 0, amount: 0 });
+    patchSell({ itemId: focusItem, qty: 0, amount: 0, amountAuto: true });
     onFocused?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusItem]);
@@ -107,6 +109,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   // ставка комиссии этой сделки: у прямой сделки её нет
   const rate = channel === 'auction' ? Math.min(1, Math.max(0, sell?.commission ?? comm)) : 0;
   const amount = sell?.amount ?? 0;
+  const amountAuto = sell?.amountAuto ?? true;
 
   // сумма может означать «за сделку» или «за штуку» и «чистыми» или «платит покупатель»
   const base = basis === 'unit' ? amount * qty : amount;
@@ -126,6 +129,43 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
     [deals, item?.id],
   );
 
+  /** авто-сумма из цены Склада (item.sell): учитывает ставку, режим и «за шт / за сделку» */
+  function autoAmount(q: number, cm: number): number {
+    if (!item || q <= 0) return 0;
+    const unit = mode === 'net' ? item.sell * (1 - cm) : item.sell;
+    const total = basis === 'unit' ? unit : unit * q;
+    return Math.round(total * 100) / 100;
+  }
+
+  /** кол-во: если сумму не правили вручную — подтягиваем её из цены Склада */
+  function setQty(v: number): void {
+    if (amountAuto && item) patchSell({ qty: v, amount: autoAmount(v, rate) });
+    else patchSell({ qty: v });
+  }
+
+  /** смена канала: при авто-сумме пересчитываем её под новую ставку */
+  function switchChannel(next: DealChannel): void {
+    if (next === channel) return;
+    if (next === 'direct') {
+      patchSell({
+        channel: 'direct',
+        ...(amountAuto && item ? { amount: autoAmount(qty, 0) } : {}),
+      });
+    } else {
+      const nextRate = rate || comm;
+      patchSell({
+        channel: 'auction',
+        commission: nextRate,
+        ...(amountAuto && item ? { amount: autoAmount(qty, nextRate) } : {}),
+      });
+    }
+  }
+
+  /** «Очистить»: сбросить позицию, кол-во и сумму */
+  function clearDraft(): void {
+    patchSell({ itemId: '', qty: 0, amount: 0, amountAuto: true });
+  }
+
   /** смена смысла суммы без изменения итога «чистыми» */
   function switchMode(next: 'net' | 'gross'): void {
     if (next === mode) return;
@@ -134,7 +174,8 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
     patchSell({ mode: next, amount: Math.round(per * 100) / 100 });
   }
 
-  function repeatLast(): void {    if (!item || !lastSale) return;
+  function repeatLast(): void {
+    if (!item || !lastSale) return;
     patchSell({
       qty: lastSale.qty,
       amount: lastSale.got,
@@ -142,14 +183,14 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
       basis: 'total',
       channel: lastSale.channel,
       commission: lastSale.commission ?? (lastSale.channel === 'auction' ? comm : 0),
+      amountAuto: false,
     });
   }
 
-  /** подставить сумму по прайсу продажи (чистыми, за всю сделку) */
+  /** подставить сумму по цене Склада (как авто-подстановка) */
   function fillByPrice(): void {
     if (!item || qty <= 0) return;
-    const c = channel === 'auction' ? comm : 0;
-    patchSell({ amount: item.sell * (1 - c) * qty, mode: 'net', basis: 'total' });
+    patchSell({ amount: autoAmount(qty, rate), amountAuto: true });
   }
 
   function doSell(): void {
@@ -186,7 +227,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
       run: undo,
     });
     armUndo(t.toasts.undoSell, undo);
-    patchSell({ qty: 0, amount: 0 });
+    patchSell({ qty: 0, amount: 0, amountAuto: true });
   }
 
   // Ctrl+Enter — записать продажу текущей позиции
@@ -214,7 +255,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             <Tooltip title={t.sell.channelAuction} text={t.sell.tipAuction}>
               <button
                 className={`btn seg-btn ${channel === 'auction' ? 'active' : ''}`}
-                onClick={() => patchSell({ channel: 'auction', commission: rate || comm })}
+                onClick={() => switchChannel('auction')}
               >
                 <Icon name="globe" size={14} /> {t.sell.channelAuction}
               </button>
@@ -222,7 +263,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             <Tooltip title={t.sell.channelDirect} text={t.sell.tipDirect}>
               <button
                 className={`btn seg-btn ${channel === 'direct' ? 'active' : ''}`}
-                onClick={() => patchSell({ channel: 'direct' })}
+                onClick={() => switchChannel('direct')}
               >
                 <Icon name="tag" size={14} /> {t.sell.channelDirect}
               </button>
@@ -237,10 +278,13 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               searchPlaceholder={t.sell.searchPos}
               options={
                 sellable.length > 0
-                  ? sellable.map((it) => ({ value: it.id, label: t.sell.optionStock(it.name, it.stock) }))
+                  ? [
+                      { value: '', label: t.sell.choosePosition },
+                      ...sellable.map((it) => ({ value: it.id, label: t.sell.optionStock(it.name, it.stock) })),
+                    ]
                   : [{ value: '', label: t.sell.noPositions }]
               }
-              onChange={(id) => patchSell({ itemId: id, qty: 0, amount: 0 })}
+              onChange={(id) => patchSell({ itemId: id, qty: 0, amount: 0, amountAuto: true })}
             />
           </div>
 
@@ -253,7 +297,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               <MoneyInput
                 className="qty-input"
                 value={qty}
-                onChange={(v) => patchSell({ qty: v })}
+                onChange={setQty}
                 min={0}
                 max={999999}
                 placeholder="0"
@@ -263,7 +307,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                 <button
                   key={q}
                   className={`btn chip-btn qchip ${qty === q ? 'active' : ''}`}
-                  onClick={() => patchSell({ qty: q })}
+                  onClick={() => setQty(q)}
                 >
                   {q}
                   {t.sell.pcs}
@@ -272,7 +316,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               <button
                 className={`btn chip-btn qchip ${item != null && qty === item.stock && item.stock > 0 ? 'active' : ''}`}
                 disabled={!item || item.stock <= 0}
-                onClick={() => patchSell({ qty: item?.stock ?? 0 })}
+                onClick={() => setQty(item?.stock ?? 0)}
               >
                 {t.sell.allStock}
               </button>
@@ -335,13 +379,16 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             </div>
             <MoneyInput
               value={amount}
-              onChange={(v) => patchSell({ amount: v })}
+              onChange={(v) => patchSell({ amount: v, amountAuto: false })}
               min={0}
               placeholder={basis === 'unit' ? t.sell.amountUnitPh : t.sell.amountPh}
             />
             <em className="hint">
               {t.sell.receivedPerUnit(`${money(unit)}${curSuffix(cur)}`, t.sell.pcs)}
             </em>
+            {amountAuto && item && item.sell > 0 && (
+              <em className="hint muted">{t.sell.autoFromStock(moneyCur(item.sell, cur))}</em>
+            )}
             {item && item.buy > 0 && qty > 0 && (
               <Tooltip text={t.sell.tipBreakEven}>
                 <em className="hint accent">
@@ -360,6 +407,14 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                   {t.sell.fillByPrice}
                 </button>
               </Tooltip>
+              <button
+                type="button"
+                className="btn chip-btn sell-clear-btn"
+                disabled={!item && qty <= 0 && amount <= 0}
+                onClick={clearDraft}
+              >
+                <Icon name="close" size={12} /> {t.sell.clear}
+              </button>
             </div>
           </div>
 
@@ -377,7 +432,13 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                   </Tooltip>
                   <MoneyInput
                     value={Math.round(rate * 1000) / 10}
-                    onChange={(v) => patchSell({ commission: Math.min(0.5, Math.max(0, v / 100)) })}
+                    onChange={(v) => {
+                      const c = Math.min(0.5, Math.max(0, v / 100));
+                      patchSell({
+                        commission: c,
+                        ...(amountAuto && item ? { amount: autoAmount(qty, c) } : {}),
+                      });
+                    }}
                     integer={false}
                     min={0}
                     max={50}

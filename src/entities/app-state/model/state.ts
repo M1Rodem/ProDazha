@@ -23,6 +23,8 @@ export interface SellDraft {
   commission: number;
   mode: SellMode;
   basis: SellBasis;
+  /** сумма автозаполняется из цены Склада при смене кол-ва/канала, пока её не изменили вручную */
+  amountAuto: boolean;
 }
 
 export interface Draft {

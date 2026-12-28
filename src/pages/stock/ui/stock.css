@@ -68,7 +68,8 @@
 /* поиск и сортировка */
 .head-controls .in.stock-search { flex: 1 1 220px; width: auto; min-width: 180px; padding: 6px 10px; }
 .stock-controls { width: 100%; flex-wrap: wrap; }
-.stock-controls .sel-wrap { flex: 0 0 auto; }
+.stock-controls .stock-sel { flex: 0 0 190px; width: 190px; }
+.stock-controls .stock-sel .sel-wrap { width: 100%; }
 
 /* подсветка карточки предмета при переходе с Дашборда */
 .stock-card.flash { animation: stockFlash 1.6s ease; }

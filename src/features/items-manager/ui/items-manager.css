@@ -37,6 +37,16 @@
 .picker { position: relative; margin-bottom: 12px; width: 100%; }
 .picker-row { display: flex; align-items: center; gap: 8px; color: var(--muted); width: 100%; }
 .picker-row .in { flex: 1 1 auto; width: 100%; min-width: 0; }
+/* поле поиска со встроенным крестиком «очистить» */
+.picker-field { position: relative; flex: 1 1 auto; width: 100%; min-width: 0; display: flex; }
+.picker-field .picker-input { flex: 1 1 auto; width: 100%; min-width: 0; padding-right: 36px; }
+.picker-clear {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 26px; height: 26px;
+  border: none; border-radius: 8px; background: none; color: var(--muted); cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.picker-clear:hover { color: var(--text); background: var(--panel-2); }
 .picker-list {
   position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px);
   background: var(--panel-solid); border: 1px solid var(--border); border-radius: 12px;

@@ -185,7 +185,7 @@ function Shell(): ReactElement {
       lastEvent = null;
       if (!e) return;
       const el = (e.target as HTMLElement | null)?.closest?.(
-        '.card, .stat, .topbar-goal, .ii-avg, .ii-stats',
+        '.card, .stat, .topbar-goal, .ii-avg, .ii-stats, .ray',
       ) as HTMLElement | null;
       if (!el) return;
       const hit = cache.get(el);
