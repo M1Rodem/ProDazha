@@ -155,6 +155,7 @@ pub fn run() {
             commands::config::backups_list,
             commands::config::backups_restore,
             commands::config::backups_delete,
+            commands::config::backups_open_folder,
             tray_suspend,
             tray_resume
         ])

@@ -84,21 +84,67 @@ export function avgSellPrice(
   return qty > 0 ? got / qty : null;
 }
 
-/** Средняя цена закупки позиции по истории покупок */
+/** Себестоимость единицы текущего остатка (скользящая средняя по истории сделок).
+ *  Закупки и платный приход увеличивают количество и стоимость;
+ *  продажи и списания уменьшают количество и снимают стоимость по средней.
+ *  Транзитные продажи снимают себестоимость только с единиц, которые были на складе.
+ *  Если остаток по истории нулевой — возвращаем последнюю известную среднюю
+ *  (для отображения), иначе null. */
 export function avgBuyPrice(
-  deals: { kind?: 'buy' | 'sell' | 'other' | 'inventory'; itemId?: string; paid: number; qty: number }[],
+  deals: {
+    kind?: 'buy' | 'sell' | 'other' | 'inventory';
+    itemId?: string;
+    paid: number;
+    qty: number;
+    price?: number;
+    ts?: number;
+  }[],
   itemId?: string,
 ): number | null {
   if (!itemId) return null;
-  let paid = 0;
+  const rows = deals
+    .map((d, idx) => ({ d, idx }))
+    .filter(
+      ({ d }) =>
+        d.itemId === itemId &&
+        (d.kind === 'buy' || d.kind === 'sell' || d.kind === 'inventory'),
+    )
+    // хронология: старые сначала; при равном ts сохраняем исходный порядок (старшие индексы — старее)
+    .sort((a, b) => (a.d.ts ?? 0) - (b.d.ts ?? 0) || b.idx - a.idx);
+
   let qty = 0;
-  for (const d of deals) {
-    if (d.kind === 'buy' && d.itemId === itemId) {
-      paid += d.paid;
+  let cost = 0;
+  let lastUnit: number | null = null;
+
+  for (const { d } of rows) {
+    if (d.kind === 'buy') {
       qty += d.qty;
+      cost += d.paid > 0 ? d.paid : (d.price ?? 0) * d.qty;
+    } else if (d.kind === 'inventory') {
+      if (d.qty >= 0) {
+        // приход: стоимость единицы — в price (0 = бесплатно)
+        qty += d.qty;
+        cost += (d.price ?? 0) * d.qty;
+      } else {
+        const take = Math.min(-d.qty, qty);
+        const unit = qty > 0 ? cost / qty : 0;
+        qty -= take;
+        cost -= unit * take;
+      }
+    } else {
+      // продажа: снимаем себестоимость только с единиц, которые были на складе
+      const take = Math.min(d.qty, qty);
+      const unit = qty > 0 ? cost / qty : 0;
+      qty -= take;
+      cost -= unit * take;
+    }
+    if (qty > 0) lastUnit = cost / qty;
+    if (qty <= 0) {
+      qty = 0;
+      cost = 0;
     }
   }
-  return qty > 0 ? paid / qty : null;
+  return qty > 0 ? cost / qty : lastUnit;
 }
 
 /** Себестоимость единицы склада: средняя закупка из сделок (взвешенная), иначе прайс */

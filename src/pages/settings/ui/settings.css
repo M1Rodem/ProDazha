@@ -210,6 +210,7 @@ html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background
   background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 14px;
 }
 .bk-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.bk-head-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .bk-head-text { display: flex; flex-direction: column; gap: 2px; }
 .bk-title { font-weight: 700; font-size: 14px; }
 .bk-empty {

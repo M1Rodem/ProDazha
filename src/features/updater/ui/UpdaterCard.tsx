@@ -94,7 +94,7 @@ export default function UpdaterCard(): ReactElement {
         </div>
         <button
           className={`btn ${busy || stage !== '' ? 'busy' : ''}`}
-          disabled={busy || stage !== ''}
+          disabled={busy || stage !== '' || !ver}
           onClick={() => void checkUpdate()}
         >
           <Icon name="refresh" size={15} /> {busy ? t.updater.checking : t.updater.check}

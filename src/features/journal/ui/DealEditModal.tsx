@@ -22,10 +22,23 @@ export default function DealEditModal({ deal, onClose }: Props): ReactElement {
   const [price, setPrice] = useState(deal.price);
   const [got, setGot] = useState(deal.got);
   const [note, setNote] = useState(deal.note ?? '');
+  // «Получил» пересчитывается при смене кол-ва/цены, пока его не поправили вручную
+  const [gotTouched, setGotTouched] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useDialog(ref, true, onClose);
 
   const isSell = deal.kind === 'sell';
+  const comm = deal.commission ?? (deal.channel === 'auction' ? state.settings.commission : 0);
+  const recalcGot = (q: number, p: number): number =>
+    Math.round(q * p * (1 - comm) * 100) / 100;
+  const changeQty = (v: number): void => {
+    setQty(v);
+    if (isSell && !gotTouched) setGot(recalcGot(v, price));
+  };
+  const changePrice = (v: number): void => {
+    setPrice(v);
+    if (isSell && !gotTouched) setGot(recalcGot(qty, v));
+  };
   const unitCost = deal.qty > 0 ? deal.paid / deal.qty : price;
   const paid = isSell ? unitCost * qty : deal.kind === 'buy' ? price * qty : 0;
   const profit = isSell ? got - paid : 0;
@@ -69,8 +82,8 @@ export default function DealEditModal({ deal, onClose }: Props): ReactElement {
           <span>{t.journal.editQty}</span>
           <MoneyInput
             value={qty}
-            onChange={setQty}
-            min={deal.kind === 'inventory' ? -999999 : 0}
+            onChange={changeQty}
+            min={deal.kind === 'inventory' ? -999999 : 1}
             max={999999}
             disabled={deal.kind === 'other'}
           />
@@ -79,14 +92,22 @@ export default function DealEditModal({ deal, onClose }: Props): ReactElement {
         {deal.kind !== 'other' && deal.kind !== 'inventory' && (
           <label className="fld">
             <span>{t.journal.editPrice}</span>
-            <MoneyInput value={price} onChange={setPrice} min={0} integer={false} />
+            <MoneyInput value={price} onChange={changePrice} min={0} integer={false} />
           </label>
         )}
 
         {isSell && (
           <label className="fld">
             <span>{t.journal.editGot}</span>
-            <MoneyInput value={got} onChange={setGot} min={0} integer={false} />
+            <MoneyInput
+              value={got}
+              onChange={(v) => {
+                setGot(v);
+                setGotTouched(true);
+              }}
+              min={0}
+              integer={false}
+            />
           </label>
         )}
 

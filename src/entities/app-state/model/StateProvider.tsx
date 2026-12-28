@@ -78,12 +78,13 @@ function loadState(): AppState {
   return freshState();
 }
 
-/** Остаток после применения дельты сделки к складу */
-function stockAfter(item: Item, deal: Deal): number {
-  if (deal.kind === 'buy') return item.stock + deal.qty;
-  if (deal.kind === 'sell') return Math.max(0, item.stock - deal.qty);
-  if (deal.kind === 'inventory') return Math.max(0, item.stock + deal.qty);
-  return item.stock;
+/** Изменение остатка, которое применила сделка (для старых записей — оценка по типу) */
+function dealStockDelta(deal: Deal): number {
+  if (typeof deal.stockDelta === 'number') return deal.stockDelta;
+  if (deal.kind === 'buy') return deal.qty;
+  if (deal.kind === 'sell') return -deal.qty;
+  if (deal.kind === 'inventory') return deal.qty;
+  return 0;
 }
 
 function reducer(state: AppState, action: Action): AppState {
@@ -123,6 +124,7 @@ function reducer(state: AppState, action: Action): AppState {
         paid,
         got: 0,
         profit: 0,
+        stockDelta: qty,
       };
       return {
         ...state,
@@ -135,14 +137,15 @@ function reducer(state: AppState, action: Action): AppState {
       if (!item || action.qty <= 0 || action.received < 0) return state;
       const qty = Math.floor(action.qty);
       if (qty <= 0) return state;
-      // себестоимость — взвешенная средняя из закупок (та же, что в Складе и Журнале)
+      // себестоимость — по текущему остатку (скользящая средняя), транзит — только со склада
       const costUnit = avgBuyPrice(state.deals, item.id) ?? item.buy;
+      const costQty = Math.min(qty, Math.max(0, item.stock));
       // комиссия сделки: явно переданная ставка, иначе из настроек (только аукцион)
       const comm =
         action.commission ?? (action.channel === 'auction' ? state.settings.commission : 0);
       const got = action.received;
       const gross = comm < 1 ? got / (1 - comm) : got;
-      const paid = costUnit * qty;
+      const paid = costUnit * costQty;
       const deal: Deal = {
         id: uid(),
         ts: Date.now(),
@@ -156,12 +159,14 @@ function reducer(state: AppState, action: Action): AppState {
         got,
         profit: got - paid,
         commission: comm,
+        costUnit,
+        stockDelta: -costQty,
       };
       return {
         ...state,
         // транзитная продажа: остаток не уходит в минус, просто становится нулём
         items: state.items.map((i) =>
-          i.id === item.id ? { ...i, stock: Math.max(0, i.stock - qty) } : i,
+          i.id === item.id ? { ...i, stock: Math.max(0, i.stock - costQty) } : i,
         ),
         deals: [deal, ...state.deals],
       };
@@ -170,28 +175,65 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, items: state.items.filter((g) => g.id !== action.id) };
     case 'addDeal':
       return { ...state, deals: [action.deal, ...state.deals] };
-    case 'removeDeal':
-      return { ...state, deals: state.deals.filter((d) => d.id !== action.id) };
+    case 'removeDeal': {
+      const deal = state.deals.find((d) => d.id === action.id);
+      if (!deal) return state;
+      // удаление операции откатывает и её влияние на склад
+      const delta = dealStockDelta(deal);
+      const item = deal.itemId ? state.items.find((i) => i.id === deal.itemId) : undefined;
+      const items = item
+        ? state.items.map((i) =>
+            i.id === item.id ? { ...i, stock: Math.max(0, i.stock - delta) } : i,
+          )
+        : state.items;
+      return { ...state, items, deals: state.deals.filter((d) => d.id !== action.id) };
+    }
     case 'updateDeal': {
       const src = state.deals.find((d) => d.id === action.id);
       if (!src) return state;
       const next: Deal = { ...src, ...action.patch };
       next.qty =
-        next.kind === 'inventory' ? Math.trunc(next.qty) : Math.max(0, Math.floor(next.qty));
+        next.kind === 'inventory'
+          ? Math.trunc(next.qty)
+          : Math.max(1, Math.floor(next.qty));
       next.price = Math.max(0, next.price);
       next.got = Math.max(0, next.got);
+
+      const item = src.itemId ? state.items.find((i) => i.id === src.itemId) : undefined;
+      const oldDelta = dealStockDelta(src);
+      const cur = item ? Math.max(0, item.stock) : 0;
+      // остаток без этой сделки (поздние операции уже учтены)
+      const available = Math.max(0, cur - oldDelta);
+
+      let newDelta = 0;
+      let after = cur;
       if (src.kind === 'buy') {
         next.paid = next.price * next.qty;
         next.got = 0;
         next.profit = 0;
+        newDelta = next.qty;
+        after = Math.max(0, cur - oldDelta + newDelta);
       } else if (src.kind === 'sell') {
-        const unit = src.qty > 0 ? src.paid / src.qty : next.price;
-        next.paid = unit * next.qty;
+        const unit = src.costUnit ?? (src.qty > 0 ? src.paid / src.qty : next.price);
+        next.costUnit = unit;
+        const costQty = Math.min(next.qty, available);
+        next.paid = unit * costQty;
         next.profit = next.got - next.paid;
+        newDelta = -costQty;
+        after = Math.max(0, available + newDelta);
       } else if (src.kind === 'inventory') {
         next.paid = 0;
         next.got = 0;
         next.profit = 0;
+        if (next.qty >= 0) {
+          newDelta = next.qty;
+          after = Math.max(0, cur - oldDelta + newDelta);
+        } else {
+          newDelta = Math.max(-available, next.qty);
+          next.qty = newDelta;
+          after = Math.max(0, available + newDelta);
+        }
+        next.price = Math.max(0, next.price);
       } else {
         // поправка капитала: сумма и знак не редактируются, сохраняем как было
         next.qty = src.qty;
@@ -199,19 +241,13 @@ function reducer(state: AppState, action: Action): AppState {
         next.paid = src.paid;
         next.got = src.got;
         next.profit = 0;
+        newDelta = 0;
+        after = cur;
       }
-      // правка меняет остаток на разницу количеств
-      const stockDelta = next.qty - src.qty;
-      const item = src.itemId ? state.items.find((i) => i.id === src.itemId) : undefined;
+      next.stockDelta = newDelta;
+
       const items = item
-        ? state.items.map((i) => {
-            if (i.id !== item.id) return i;
-            const nextStock =
-              src.kind === 'sell'
-                ? Math.max(0, i.stock - stockDelta)
-                : Math.max(0, i.stock + stockDelta);
-            return { ...i, stock: nextStock };
-          })
+        ? state.items.map((i) => (i.id === item.id ? { ...i, stock: after } : i))
         : state.items;
       return { ...state, items, deals: state.deals.map((d) => (d.id === action.id ? next : d)) };
     }
@@ -220,16 +256,27 @@ function reducer(state: AppState, action: Action): AppState {
       if (!src || src.kind === 'other') return state;
       const item = src.itemId ? state.items.find((i) => i.id === src.itemId) : undefined;
       if (!item) return state;
-      const deal: Deal = { ...src, id: uid(), ts: Date.now() };
-      if (deal.kind === 'sell') {
+      const deal: Deal = { ...src, id: action.newId ?? uid(), ts: Date.now() };
+      let delta = 0;
+      if (deal.kind === 'buy') {
+        delta = deal.qty;
+      } else if (deal.kind === 'sell') {
         const costUnit = avgBuyPrice(state.deals, item.id) ?? item.buy;
-        deal.paid = costUnit * deal.qty;
+        const available = Math.max(0, item.stock);
+        const costQty = Math.min(deal.qty, available);
+        deal.costUnit = costUnit;
+        deal.paid = costUnit * costQty;
         deal.profit = deal.got - deal.paid;
+        delta = -costQty;
+      } else if (deal.kind === 'inventory') {
+        delta = Math.max(-Math.max(0, item.stock), deal.qty);
+        deal.qty = delta;
       }
+      deal.stockDelta = delta;
       return {
         ...state,
         items: state.items.map((i) =>
-          i.id === item.id ? { ...i, stock: stockAfter(i, deal) } : i,
+          i.id === item.id ? { ...i, stock: Math.max(0, i.stock + delta) } : i,
         ),
         deals: [deal, ...state.deals],
       };
@@ -253,6 +300,7 @@ function reducer(state: AppState, action: Action): AppState {
         paid: 0,
         got: 0,
         profit: 0,
+        stockDelta: applied,
         note: action.note?.trim() || undefined,
       };
       return {
@@ -288,6 +336,7 @@ function reducer(state: AppState, action: Action): AppState {
         paid: action.delta < 0 ? -action.delta : 0,
         got: action.delta > 0 ? action.delta : 0,
         profit: 0,
+        stockDelta: 0,
         note: action.note?.trim() || undefined,
       };
       return { ...state, deals: [deal, ...state.deals] };
@@ -381,7 +430,7 @@ export function StateProvider({ children }: { children: ReactNode }): ReactEleme
     const doc = document as Document & {
       startViewTransition?: (cb: () => void) => { finished: Promise<void> };
     };
-    if (typeof doc.startViewTransition === 'function') {
+    if (state.settings.smoothMotion && typeof doc.startViewTransition === 'function') {
       doc.startViewTransition(apply).finished.catch(() => {});
     } else apply();
   }, [state.settings.theme, state.settings.accent, state.settings.smoothMotion]);

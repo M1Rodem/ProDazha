@@ -6,7 +6,7 @@ import { useI18n } from '@/shared/i18n';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { useDialog } from '@/shared/lib/useDialog';
 import { avgBuyPrice, itemCostBasis } from '@/shared/lib/calc';
-import { moneyCur } from '@/shared/lib/format';
+import { moneyCur, moneyCurDecimal } from '@/shared/lib/format';
 import PeriodFilter, { periodStart, type Period } from '@/shared/ui/PeriodFilter';
 import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
@@ -40,7 +40,10 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
     return `${String(d0.getDate()).padStart(2, '0')}.${String(d0.getMonth() + 1).padStart(2, '0')}`;
   };
 
-  const mine = useMemo(() => deals.filter((d) => d.itemId === item.id || d.itemName === item.name), [deals, item.id, item.name]);
+  const mine = useMemo(
+    () => deals.filter((d) => (d.itemId ? d.itemId === item.id : d.itemName === item.name)),
+    [deals, item.id, item.name],
+  );
   const buys = useMemo(() => mine.filter((d) => d.kind === 'buy').slice().reverse(), [mine]);
   const sells = useMemo(() => mine.filter((d) => d.kind === 'sell').slice().reverse(), [mine]);
 
@@ -137,13 +140,13 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
           <div className="ii-averages">
             <div className="ii-avg">
               <span className="muted">{t.itemInfo.avgBuy}</span>
-              <b className="mono">{avgBuy != null ? moneyCur(avgBuy, cur) : '—'}</b>
+              <b className="mono">{avgBuy != null ? moneyCurDecimal(avgBuy, cur) : '—'}</b>
             </div>
           <div className="ii-avg">
             <span className="muted">{t.itemInfo.avgSell}</span>
             <b className="mono">
               {soldQty > 0
-                ? moneyCur(soldNet / soldQty, cur)
+                ? moneyCurDecimal(soldNet / soldQty, cur)
                 : '—'}
             </b>
           </div>

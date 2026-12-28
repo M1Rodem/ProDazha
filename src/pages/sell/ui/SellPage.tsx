@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type ReactElement } from 'react';
 import './sell.css';
 import { useApp } from '@/entities/app-state';
 import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
-import { money, moneyCur, dt, uid, curSuffix } from '@/shared/lib/format';
+import { money, moneyCur, moneyDecimal, dt, uid, curSuffix } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { useI18n } from '@/shared/i18n';
 import { useCountUp } from '@/shared/lib/useCountUp';
@@ -118,7 +118,9 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   const commissionValue = gross - net;
 
   const costUnit = item ? avgBuyPrice(deals, item.id) ?? item.buy : 0;
-  const cost = costUnit * qty;
+  // транзитная продажа: себестоимость только за единицы, которые реально были на складе
+  const costQty = item ? Math.min(qty, Math.max(0, item.stock)) : 0;
+  const cost = costUnit * costQty;
   const profit = net - cost;
   const capital = capitalOf(state);
   const capitalAfter = capital + net;
@@ -194,7 +196,12 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   }
 
   function doSell(): void {
+    if (submittingRef.current) return;
     if (!item || qty <= 0 || net <= 0) return;
+    submittingRef.current = true;
+    window.setTimeout(() => {
+      submittingRef.current = false;
+    }, 400);
     const deal: Deal = {
       id: uid(),
       ts: Date.now(),
@@ -208,6 +215,8 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
       got: net,
       profit,
       commission: rate,
+      costUnit,
+      stockDelta: -costQty,
     };
     const prevStock = item.stock;
     dispatch({ type: 'addDeal', deal });
@@ -215,11 +224,11 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
     dispatch({
       type: 'updateItem',
       id: item.id,
-      patch: { stock: Math.max(0, prevStock - qty) },
+      patch: { stock: Math.max(0, prevStock - costQty) },
     });
     const undo = (): void => {
+      // removeDeal сам вернёт на склад проданные единицы (по stockDelta)
       dispatch({ type: 'removeDeal', id: deal.id });
-      dispatch({ type: 'updateItem', id: item.id, patch: { stock: prevStock } });
       toast(t.sell.undone);
     };
     toast(t.toasts.sold(qty, moneyCur(net, cur), money(profit)), 5200, {
@@ -232,6 +241,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
 
   // Ctrl+Enter — записать продажу текущей позиции
   const disabled = !item || qty <= 0 || net <= 0;
+  const submittingRef = useRef(false);
   const submitRef = useRef<() => void>(() => {});
   submitRef.current = () => {
     if (!disabled) doSell();
@@ -394,7 +404,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               placeholder={basis === 'unit' ? t.sell.amountUnitPh : t.sell.amountPh}
             />
             <em className="hint">
-              {t.sell.receivedPerUnit(`${money(unit)}${curSuffix(cur)}`, t.sell.pcs)}
+              {t.sell.receivedPerUnit(`${moneyDecimal(unit)}${curSuffix(cur)}`, t.sell.pcs)}
             </em>
             {amountAuto && item && item.sell > 0 && (
               <em className="hint muted">{t.sell.autoFromStock(moneyCur(item.sell, cur))}</em>
@@ -402,7 +412,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             {item && item.buy > 0 && qty > 0 && (
               <Tooltip text={t.sell.tipBreakEven}>
                 <em className="hint accent">
-                  {t.sell.breakEvenHint(money(cost), money(costUnit))}
+                  {t.sell.breakEvenHint(moneyDecimal(cost), moneyDecimal(costUnit))}
                 </em>
               </Tooltip>
             )}

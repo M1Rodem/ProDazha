@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import './journal.css';
 import { invoke } from '@tauri-apps/api/core';
 import { useApp } from '@/entities/app-state';
-import { useI18n } from '@/shared/i18n';
-import { moneyCur, dt } from '@/shared/lib/format';
+import { useI18n, getLang } from '@/shared/i18n';
+import { moneyCur, dt, uid } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { backupNow } from '@/shared/lib/backups';
 import { JOURNAL_FILTERS_KEY } from '@/shared/lib/storage-keys';
@@ -80,6 +80,11 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   // фильтры журнала (запоминаются между запусками)
   const [filters, setFilters] = useState<Filters>(loadFilters);
   const { typeF, channelF, itemF, dayF } = filters;
+  // длинный журнал не рендерим целиком: первые 200 строк + «Показать все»
+  const [visibleLimit, setVisibleLimit] = useState(200);
+  useEffect(() => {
+    setVisibleLimit(200);
+  }, [typeF, channelF, itemF, dayF]);
   const [editDeal, setEditDeal] = useState<Deal | null>(null);
 
   useEffect(() => {
@@ -97,8 +102,8 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const todayKey = dayKeyOf(Date.now());
   const yesterdayKey = dayKeyOf(Date.now() - 86_400_000);
 
-  const sells = deals.filter((d) => d.kind === 'sell');
-  const buys = deals.filter((d) => d.kind === 'buy');
+  const sells = useMemo(() => deals.filter((d) => d.kind === 'sell'), [deals]);
+  const buys = useMemo(() => deals.filter((d) => d.kind === 'buy'), [deals]);
   const total = useMemo(() => sells.reduce((s, d) => s + d.profit, 0), [sells]);
   // комиссия сделки = цена×кол-во − чистыми (факт, по каждому каналу своя ставка)
   const commissionTotal = sells.reduce((s, d) => s + (d.price * d.qty - d.got), 0);
@@ -197,7 +202,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   // экспорт журнала в CSV (сохранить как файл)
   async function exportCsv(): Promise<void> {
     try {
-      const path = await invoke<string | null>('export_csv_dialog');
+      const path = await invoke<string | null>('export_csv_dialog', { lang: getLang() });
       if (!path) return;
       const head = [
         t.journal.csvDate,
@@ -212,6 +217,8 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
         t.journal.csvProfit,
         t.journal.csvNote,
       ];
+      // числа в CSV — с точностью до 2 знаков (без float-хвостов)
+      const rnd = (n: number): string => String(Math.round(n * 100) / 100);
       const rows = filtered.map((d) => [
         dt(d.ts),
         d.kind === 'buy'
@@ -224,11 +231,11 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
         d.kind === 'sell' ? (d.channel === 'direct' ? t.journal.cDirect : t.journal.cAuction) : '—',
         d.kind === 'other' ? t.journal.otherName : d.kind === 'inventory' ? t.journal.inventoryName : d.itemName,
         d.qty !== 0 ? String(d.qty) : '—',
-        d.price > 0 ? String(d.price) : '—',
-        String(d.paid),
-        String(d.got),
-        d.kind === 'sell' ? String(d.price * d.qty - d.got) : '0',
-        d.kind === 'sell' ? String(d.profit) : '0',
+        d.price > 0 ? rnd(d.price) : '—',
+        rnd(d.paid),
+        rnd(d.got),
+        d.kind === 'sell' ? rnd(d.price * d.qty - d.got) : '0',
+        d.kind === 'sell' ? rnd(d.profit) : '0',
         d.note ?? '',
       ]);
       const csv =
@@ -257,9 +264,15 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   }, []);
 
   function removeDeal(d: Deal): void {
+    const it = d.itemId ? state.items.find((i) => i.id === d.itemId) : undefined;
+    const prevStock = it?.stock;
+    // removeDeal откатывает и влияние операции на склад
     dispatch({ type: 'removeDeal', id: d.id });
     const undo = (): void => {
       dispatch({ type: 'addDeal', deal: d });
+      if (it && prevStock !== undefined) {
+        dispatch({ type: 'updateItem', id: it.id, patch: { stock: prevStock } });
+      }
     };
     toast(t.journal.deleted, 4200, {
       label: t.journal.undo,
@@ -502,7 +515,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                     </tr>
                   </thead>
                   <tbody>
-                    {filtered.map((d) => {
+                    {filtered.slice(0, visibleLimit).map((d) => {
                       const fee = d.kind === 'sell' ? d.price * d.qty - d.got : 0;
                       const name =
                         d.kind === 'other'
@@ -581,8 +594,17 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                                     title={t.journal.repeatDeal}
                                     aria-label={t.journal.repeatDeal}
                                     onClick={() => {
-                                      dispatch({ type: 'repeatDeal', id: d.id });
-                                      toast(t.journal.repeated);
+                                      const newId = uid();
+                                      dispatch({ type: 'repeatDeal', id: d.id, newId });
+                                      // отмена повтора: removeDeal сам вернёт остаток по stockDelta
+                                      const undo = (): void => {
+                                        dispatch({ type: 'removeDeal', id: newId });
+                                      };
+                                      toast(t.journal.repeated, 4200, {
+                                        label: t.journal.undo,
+                                        run: undo,
+                                      });
+                                      armUndo(t.toasts.undoRepeat, undo);
                                     }}
                                   >
                                     <Icon name="swap" size={14} />
@@ -604,6 +626,13 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                     })}
                   </tbody>
                 </table>
+              </div>
+            )}
+            {filtered.length > visibleLimit && (
+              <div className="journal-more">
+                <button className="btn" onClick={() => setVisibleLimit(filtered.length)}>
+                  {t.journal.showAll(filtered.length)}
+                </button>
               </div>
             )}
           </div>

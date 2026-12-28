@@ -8,6 +8,7 @@ import PriceChart from '@/shared/ui/charts/PriceChart';
 import Select from '@/shared/ui/Select';
 import ItemImg from '@/entities/item/ui/ItemImg';
 import { Icon } from '@/shared/ui/Icon';
+import type { NavFocus } from '@/shared/lib/nav';
 
 interface AuctionData {
   lots: LotsResp | null;
@@ -16,7 +17,7 @@ interface AuctionData {
 
 const REGIONS = ['RU', 'EU', 'NA', 'SEA'];
 
-export default function AuctionPage({ go }: { go: (tab: string) => void }): ReactElement {
+export default function AuctionPage({ go }: { go: (tab: string, focus?: NavFocus) => void }): ReactElement {
   const isDev = import.meta.env.DEV;
   const { t } = useI18n();
 
@@ -102,6 +103,13 @@ export default function AuctionPage({ go }: { go: (tab: string) => void }): Reac
               <Icon name="warn" size={16} />
               <span>{t.auction.soonNote}</span>
             </div>
+            <button
+              type="button"
+              className="btn btn-accent"
+              onClick={() => go('settings', { addItem: true })}
+            >
+              <Icon name="plus" size={15} /> {t.settings.addItem}
+            </button>
           </div>
         </div>
       </div>

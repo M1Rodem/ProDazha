@@ -9,7 +9,9 @@ export function useCountUp(target: number, duration = 400): number {
 
   useEffect(() => {
     const reduce =
-      typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      (typeof matchMedia !== 'undefined' &&
+        matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+      document.documentElement.dataset.motion === 'off';
     const from = fromRef.current;
     if (reduce || from === target) {
       fromRef.current = target;

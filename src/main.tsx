@@ -1,13 +1,27 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './app/App';
+import { LANG_KEY, STATE_KEY } from '@/shared/lib/storage-keys';
 import './app/styles/index.css';
+
+// тема и язык применяются до первого рендера — без вспышки тёмной темы / чужого языка
+try {
+  const raw = localStorage.getItem(STATE_KEY);
+  const settings = raw
+    ? (JSON.parse(raw) as { settings?: { theme?: string; accent?: string } }).settings
+    : null;
+  if (settings?.theme) document.documentElement.dataset.theme = settings.theme;
+  if (settings?.accent) document.documentElement.dataset.accent = settings.accent;
+  document.documentElement.lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ru';
+} catch {
+  // хранилище недоступно — дефолтная тема
+}
 
 /** Язык фатального экрана — по сохранённому выбору (без загрузки словарей) */
 function fatalText(): { title: string; promise: string; render: string; hint: string } {
   let en = false;
   try {
-    en = localStorage.getItem('prodaza-lang') === 'en';
+    en = localStorage.getItem(LANG_KEY) === 'en';
   } catch {
     en = false;
   }
@@ -32,10 +46,17 @@ function showFatal(title: string, detail: string): void {
   if (!el) return;
   const f = fatalText();
   el.style.display = 'block';
-  el.innerHTML = `
-    <div style="font-size:18px;font-weight:700;margin-bottom:10px">${title}</div>
-    <pre style="white-space:pre-wrap;font-size:12px;color:#f87171;user-select:text">${detail}</pre>
-    <div style="color:#96a19b;font-size:12px">${f.hint}</div>`;
+  el.replaceChildren();
+  const h = document.createElement('div');
+  h.style.cssText = 'font-size:18px;font-weight:700;margin-bottom:10px';
+  h.textContent = title;
+  const pre = document.createElement('pre');
+  pre.style.cssText = 'white-space:pre-wrap;font-size:12px;color:#f87171;user-select:text';
+  pre.textContent = detail;
+  const hint = document.createElement('div');
+  hint.style.cssText = 'color:#96a19b;font-size:12px';
+  hint.textContent = f.hint;
+  el.append(h, pre, hint);
 }
 
 window.addEventListener('error', (e) => {

@@ -107,19 +107,40 @@ export function normalizeState(p: Partial<AppState> & { tracked?: TrackedItem[] 
   const settings = { ...DEFAULT_SETTINGS, ...p.settings };
   // старый вариант валюты «k» убран из списка — переносим в тенге
   if (settings.currency === 'k') settings.currency = '₸';
+  // защита от кривого конфига: комиссия — доля 0..50%
+  settings.commission = Math.min(0.5, Math.max(0, num(settings.commission, 0.05)));
   return {
     items,
-    deals: p.deals.map((d) => ({
-      ...d,
-      kind: KINDS.includes(d.kind) ? d.kind : 'sell',
-      channel: dealChannel(d),
-      qty: num(d.qty),
-      price: num(d.price),
-      paid: num(d.paid),
-      got: num(d.got),
-      profit: num(d.profit),
-      ts: num(d.ts, Date.now()),
-    })),
+    deals: p.deals.map((d) => {
+      const kind = KINDS.includes(d.kind) ? d.kind : 'sell';
+      const qty = num(d.qty);
+      return {
+        ...d,
+        kind,
+        channel: dealChannel(d),
+        qty,
+        price: num(d.price),
+        paid: num(d.paid),
+        got: num(d.got),
+        profit: num(d.profit),
+        ts: num(d.ts, Date.now()),
+        commission:
+          typeof d.commission === 'number' ? Math.min(1, Math.max(0, d.commission)) : undefined,
+        // старые записи без поля: восстанавливаем изменение остатка по типу
+        stockDelta:
+          typeof d.stockDelta === 'number'
+            ? d.stockDelta
+            : kind === 'buy'
+              ? qty
+              : kind === 'sell'
+                ? -qty
+                : kind === 'inventory'
+                  ? qty
+                  : 0,
+        costUnit: typeof d.costUnit === 'number' ? d.costUnit : undefined,
+        note: d.note,
+      };
+    }),
     settings,
     draft: normalizeDraft((p as Partial<AppState>).draft),
   };

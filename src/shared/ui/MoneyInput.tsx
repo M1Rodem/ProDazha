@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
-import { money } from '@/shared/lib/format';
+import { money, moneyDecimal } from '@/shared/lib/format';
 import { parseMoneyInput } from '@/shared/lib/money';
 
 export interface MoneyInputProps {
@@ -60,7 +60,8 @@ export default function MoneyInput({
   const [invalid, setInvalid] = useState(false);
   const boxRef = useRef<HTMLInputElement | null>(null);
 
-  const shown = draft !== null ? draft : value === 0 ? '' : money(value);
+  const shown =
+    draft !== null ? draft : value === 0 ? '' : integer ? money(value) : moneyDecimal(value);
 
   useEffect(() => {
     if (autoFocus) boxRef.current?.focus();

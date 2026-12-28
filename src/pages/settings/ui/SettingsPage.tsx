@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { SiBoosty } from 'react-icons/si';
 import { useApp, normalizeState } from '@/entities/app-state';
-import { useI18n, type Dictionary } from '@/shared/i18n';
+import { useI18n, getLang, type Dictionary } from '@/shared/i18n';
 
 interface BackupInfo {
   file: string;
@@ -18,6 +18,7 @@ import { matchesSearch } from '@/shared/lib/search';
 import { CloudTipsLogo, GitHubLogo } from '@/shared/ui/SupportIcons';
 import { appVersion } from '@/shared/lib/version';
 import { toast } from '@/shared/lib/toast';
+import { backupNow } from '@/shared/lib/backups';
 import { invoke } from '@tauri-apps/api/core';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import { LogoTrefoil } from '@/shared/ui/LogoTrefoil';
@@ -195,6 +196,28 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
     toast(text);
   }
 
+  /** добавить предмет вручную (кнопкой или Enter в полях) */
+  function addManual(): void {
+    if (!manualName && !manualId) return;
+    let name = manualName.trim();
+    let category = '';
+    if (manualId && catalog) {
+      const found = catalog.items.find((x) => x.i === manualId);
+      if (found) {
+        if (!name) name = found.n;
+        category = found.c;
+      }
+    }
+    if (!name) name = manualId;
+    dispatch({
+      type: 'addItemWith',
+      item: makeItem({ name, category, auctionId: manualId }, 1),
+    });
+    setManualId('');
+    setManualName('');
+    toast(t.settings.manualAddedToast);
+  }
+
   function upd(patch: Partial<typeof settings>): void {
     dispatch({ type: 'updateSettings', patch });
   }
@@ -223,7 +246,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
 
   async function saveConfig(): Promise<void> {
     try {
-      const path = await invoke<string | null>('config_save_dialog');
+      const path = await invoke<string | null>('config_save_dialog', { lang: getLang() });
       if (!path) return;
       await invoke('config_save_file', { path, content: JSON.stringify(state, null, 2) });
       toast(t.settings.configSaved);
@@ -234,7 +257,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
 
   async function loadConfig(): Promise<void> {
     try {
-      const raw = await invoke<string | null>('config_load_dialog');
+      const raw = await invoke<string | null>('config_load_dialog', { lang: getLang() });
       if (!raw) return;
       // полная нормализация — как при загрузке состояния
       const parsed = normalizeState(JSON.parse(raw));
@@ -295,6 +318,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
         confirmLabel={t.settings.resetConfirm}
         cancelLabel={t.common.cancel}
         onConfirm={() => {
+          void backupNow(state);
           dispatch({ type: 'reset' });
           setResetOpen(false);
           flash(t.settings.resetToast);
@@ -399,7 +423,10 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                     <ItemPicker
                       taken={taken}
                       onPick={(entry) => {
-                        if (taken.has(entry.i)) return;
+                        if (taken.has(entry.i)) {
+                          toast(t.buy.alreadyExists(entry.n));
+                          return;
+                        }
                         dispatch({
                           type: 'addItemWith',
                           item: makeItem(
@@ -425,6 +452,12 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                           placeholder={t.settings.itemNamePh}
                           value={manualName}
                           onChange={(e) => setManualName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              addManual();
+                            }
+                          }}
                         />
                       </label>
                       <label className="add-field">
@@ -434,30 +467,18 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                           placeholder={t.settings.itemIdPh}
                           value={manualId}
                           onChange={(e) => setManualId(e.target.value.trim())}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              addManual();
+                            }
+                          }}
                         />
                       </label>
                       <button
                         className="btn btn-accent add-manual-btn"
                         disabled={!manualName && !manualId}
-                        onClick={() => {
-                          let name = manualName.trim();
-                          let category = '';
-                          if (manualId && catalog) {
-                            const found = catalog.items.find((x) => x.i === manualId);
-                            if (found) {
-                              if (!name) name = found.n;
-                              category = found.c;
-                            }
-                          }
-                          if (!name) name = manualId;
-                          dispatch({
-                            type: 'addItemWith',
-                            item: makeItem({ name, category, auctionId: manualId }, 1),
-                          });
-                          setManualId('');
-                          setManualName('');
-                          toast(t.settings.manualAddedToast);
-                        }}
+                        onClick={addManual}
                       >
                         <Icon name="plus" size={15} /> {t.settings.addItem}
                       </button>
@@ -704,11 +725,18 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                   <span className="bk-title">{t.settings.backupsTitle}</span>
                   <span className="hint muted">{t.settings.backupsLimit}</span>
                 </div>
-                <Tooltip title={t.settings.backupsCreate} text={t.settings.tipCreateBackup}>
-                  <button className="btn" onClick={() => void createBackup()}>
-                    <Icon name="save" size={14} /> {t.settings.backupsCreate}
-                  </button>
-                </Tooltip>
+                <div className="bk-head-actions">
+                  <Tooltip title={t.settings.backupsCreate} text={t.settings.tipCreateBackup}>
+                    <button className="btn" onClick={() => void createBackup()}>
+                      <Icon name="save" size={14} /> {t.settings.backupsCreate}
+                    </button>
+                  </Tooltip>
+                  <Tooltip title={t.settings.openBackups} text={t.settings.tipOpenBackups}>
+                    <button className="btn" onClick={() => void invoke('backups_open_folder')}>
+                      <Icon name="folder" size={14} /> {t.settings.openBackups}
+                    </button>
+                  </Tooltip>
+                </div>
               </div>
               {backups.length === 0 ? (
                 <div className="bk-empty">{t.settings.backupsEmpty}</div>

@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'r
 import './stock.css';
 import { useApp } from '@/entities/app-state';
 import { avgBuyPrice, lastStockInTs, stockEconomics } from '@/shared/lib/calc';
-import { money, moneyCur } from '@/shared/lib/format';
+import { money, moneyCur, moneyDecimal } from '@/shared/lib/format';
 import { useI18n } from '@/shared/i18n';
 import { toast } from '@/shared/lib/toast';
 import { Icon } from '@/shared/ui/Icon';
@@ -76,6 +76,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
 
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
+  const activeCount = items.filter((i) => i.active).length;
   const stockedCount = items.filter((i) => i.active && i.stock > 0).length;
 
   // высота первой карточки → высота карточки «Добавить предмет» (1:1 с остальными)
@@ -113,7 +114,8 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   function setBulkActive(active: boolean): void {
     let n = 0;
     for (const id of selected) {
-      if (!items.some((i) => i.id === id)) continue;
+      const it = items.find((i) => i.id === id);
+      if (!it || it.active === active) continue;
       dispatch({ type: 'updateItem', id, patch: { active } });
       n += 1;
     }
@@ -168,7 +170,10 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
               className="in stock-search"
               placeholder={t.stock.searchPh}
               value={nameF}
-              onChange={(e) => setNameF(e.target.value)}
+              onChange={(e) => {
+                setNameF(e.target.value);
+                setSelected(new Set());
+              }}
             />
             <div className="stock-sel">
               <Select
@@ -178,7 +183,10 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                   { value: 'profit', label: t.stock.sortProfit },
                   { value: 'stock', label: t.stock.sortStock },
                 ]}
-                onChange={(v) => setSortF(v as typeof sortF)}
+                onChange={(v) => {
+                  setSortF(v as typeof sortF);
+                  setSelected(new Set());
+                }}
               />
             </div>
             <div className="stock-sel">
@@ -189,7 +197,10 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                   { value: 'stocked', label: t.stock.filterStocked },
                   { value: 'hidden', label: t.stock.filterHidden },
                 ]}
-                onChange={(v) => setStockF(v as StockFilter)}
+                onChange={(v) => {
+                  setStockF(v as StockFilter);
+                  setSelected(new Set());
+                }}
               />
             </div>
             <button
@@ -208,7 +219,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
           <div className="stat mini">
             <div className="stat-label">{t.stock.positionsStocked}</div>
             <div className="stat-value small">
-              {stockedCount} / {items.length}
+              {stockedCount} / {activeCount}
             </div>
           </div>
           <div className="stat mini">
@@ -257,6 +268,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                     type="checkbox"
                     className="act-check stock-sel-check"
                     checked={selected.has(r.it.id)}
+                    aria-label={r.it.name}
                     onClick={(e) => e.stopPropagation()}
                     onChange={() => toggleSelected(r.it.id)}
                   />
@@ -338,7 +350,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 </Tooltip>
               </span>
               <span className="stock-slash">/</span>
-              <span className="stock-avg">{t.stock.avgPrice} <ClickNum raw={r.avg}>{money(r.avg)}</ClickNum></span>
+              <span className="stock-avg">{t.stock.avgPrice} <ClickNum raw={r.avg}>{moneyDecimal(r.avg)}</ClickNum></span>
             </div>
             {r.stock > 0 && r.days !== null && (
               <Tooltip title={t.stock.inStockFor(r.days)} text={t.stock.tipDays}>

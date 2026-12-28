@@ -7,6 +7,8 @@ import { useDialog } from '@/shared/lib/useDialog';
 import { fileToIconData } from '../lib/file-to-icon';
 import { useDragReorder } from '../lib/useDragReorder';
 import { toast } from '@/shared/lib/toast';
+import { uid } from '@/shared/lib/format';
+import type { Deal } from '@/entities/deal/model/types';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import { Icon } from '@/shared/ui/Icon';
 import ItemRow from './ItemRow';
@@ -77,6 +79,28 @@ export default function ItemsManagerModal({ open, onClose, onAddItem }: Props): 
 
   function removeNow(id: string): void {
     if (removingIds.includes(id)) return;
+    // остаток удаляемого предмета списываем корректировкой (капитал не двигается, история в журнале)
+    const it = items.find((x) => x.id === id);
+    const stock = it ? Math.max(0, it.stock) : 0;
+    if (it && stock > 0) {
+      const writeOff: Deal = {
+        id: uid(),
+        ts: Date.now(),
+        kind: 'inventory',
+        channel: 'direct',
+        itemId: it.id,
+        itemName: it.name,
+        qty: -stock,
+        price: 0,
+        paid: 0,
+        got: 0,
+        profit: 0,
+        stockDelta: -stock,
+        note: t.itemsManager.deleteWriteOffNote,
+      };
+      dispatch({ type: 'addDeal', deal: writeOff });
+      dispatch({ type: 'updateItem', id: it.id, patch: { stock: 0 } });
+    }
     setRemovingIds((s) => [...s, id]);
     window.setTimeout(() => {
       dispatch({ type: 'removeItem', id });
@@ -145,6 +169,9 @@ export default function ItemsManagerModal({ open, onClose, onAddItem }: Props): 
               onRename={(name) => dispatch({ type: 'updateItem', id: it.id, patch: { name } })}
               onSetId={(auctionId) =>
                 dispatch({ type: 'updateItem', id: it.id, patch: { auctionId } })
+              }
+              onSetLot={(lotSize) =>
+                dispatch({ type: 'updateItem', id: it.id, patch: { lotSize } })
               }
               onDelete={() => deleteItem(it.id)}
             />

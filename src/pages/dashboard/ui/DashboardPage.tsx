@@ -121,7 +121,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const topMargin = useMemo(
     () =>
       [...items]
-        .filter((i) => i.buy > 0 && i.sell > 0)
+        .filter((i) => i.active && i.buy > 0 && i.sell > 0)
         .sort((a, b) => marginPct(b.buy, b.sell, comm) - marginPct(a.buy, a.sell, comm))
         .slice(0, 6),
     [items, comm],
@@ -354,10 +354,10 @@ export default function DashboardPage({ go }: Props): ReactElement {
             {t.dashboard.trackedTitle}
           </div>
           <div className="tracked-mini mono muted">
-            {items.filter((i) => i.auctionId).length === 0
+            {items.filter((i) => i.active && i.auctionId).length === 0
               ? t.dashboard.trackedEmpty
               : items
-                  .filter((i) => i.auctionId)
+                  .filter((i) => i.active && i.auctionId)
                   .map((i) => i.name)
                   .join(' · ')}
           </div>

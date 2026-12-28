@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { useDialog } from '@/shared/lib/useDialog';
@@ -21,6 +21,10 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
   const ref = useRef<HTMLDivElement>(null);
   useDialog(ref, visible, onClose);
   const [step, setStep] = useState(0);
+  // при повторном открытии обучение начинается с первого шага
+  useEffect(() => {
+    if (open) setStep(0);
+  }, [open]);
   const steps = t.onboarding.steps;
   const last = step >= steps.length - 1;
 

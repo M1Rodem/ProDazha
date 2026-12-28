@@ -60,11 +60,21 @@ export default function Select({ value, options, onChange, searchable = false, s
 
   function onBoxKey(e: React.KeyboardEvent): void {
     if (open) {
-      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+        boxRef.current?.querySelector<HTMLElement>('.sel-box')?.focus();
+        return;
+      }
+      // после выбора/закрытия возвращаем фокус на поле селекта
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        choose(filtered[activeIdx]?.value ?? value);
+        window.setTimeout(() => boxRef.current?.querySelector<HTMLElement>('.sel-box')?.focus(), 0);
+        return;
+      }
       if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIdx((i) => Math.min(filtered.length - 1, i + 1)); return; }
       if (e.key === 'ArrowUp') { e.preventDefault(); setActiveIdx((i) => Math.max(0, i - 1)); return; }
-      if (e.key === 'Enter') { e.preventDefault(); choose(filtered[activeIdx]?.value ?? value); return; }
-      if (e.key === ' ') { e.preventDefault(); choose(filtered[activeIdx]?.value ?? value); return; }
       return;
     }
     if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
@@ -75,7 +85,12 @@ export default function Select({ value, options, onChange, searchable = false, s
 
   function onMenuKey(e: React.KeyboardEvent): void {
     if (filtered.length === 0) return;
-    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+      boxRef.current?.querySelector<HTMLElement>('.sel-box')?.focus();
+      return;
+    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActiveIdx((i) => Math.min(filtered.length - 1, i + 1));

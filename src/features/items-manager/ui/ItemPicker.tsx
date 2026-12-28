@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { useApp } from '@/entities/app-state';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
@@ -20,6 +20,20 @@ export default function ItemPicker({ onPick, taken }: Props): ReactElement {
   const [cursor, setCursor] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // клик вне поля закрывает список подсказок
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent): void => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
+        setOpen(false);
+        setClosing(true);
+        window.setTimeout(() => setClosing(false), 160);
+      }
+    };
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, [open]);
 
   const results = useMemo<CatalogEntry[]>(() => {
     const all = catalog?.items ?? [];

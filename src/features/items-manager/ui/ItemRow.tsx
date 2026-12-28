@@ -17,6 +17,7 @@ interface Props {
   onRemoveIcon?(): void;
   onRename?(name: string): void;
   onSetId?(id: string): void;
+  onSetLot?(lot: number): void;
   onDelete?(): void;
 }
 
@@ -33,6 +34,7 @@ export default function ItemRow({
   onRemoveIcon,
   onRename,
   onSetId,
+  onSetLot,
   onDelete,
 }: Props): ReactElement {
   const { t } = useI18n();
@@ -56,6 +58,7 @@ export default function ItemRow({
         className="act-check"
         checked={item.active}
         readOnly={ghost}
+        aria-label={ghost ? undefined : `${t.itemsManager.activeHint}: ${item.name}`}
         title={ghost ? undefined : t.itemsManager.activeHint}
         onChange={ghost ? undefined : onToggle}
       />
@@ -116,6 +119,22 @@ export default function ItemRow({
         <div className="muted">
           {t.itemsManager.sell} {money(item.sell)}
         </div>
+        <label className="lot-row">
+          <span className="muted">{t.itemsManager.lot}</span>
+          <input
+            className="in mono lot-in"
+            type="number"
+            min={1}
+            max={99999}
+            value={item.lotSize}
+            readOnly={ghost}
+            onChange={
+              ghost
+                ? undefined
+                : (e) => onSetLot?.(Math.max(1, Math.floor(Number(e.target.value) || 1)))
+            }
+          />
+        </label>
       </div>
       {ghost ? (
         <span className="icon-btn">

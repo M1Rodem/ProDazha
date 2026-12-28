@@ -95,6 +95,10 @@ export function I18nProvider({ children }: { children: ReactNode }): ReactElemen
     };
   }, [lang]);
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const value = useMemo<I18nCtx>(
     () => ({ lang, setLang, t: dict ?? ru }),
     [lang, dict],

@@ -51,9 +51,8 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
   const rowFor = (id: string, fallback: number) => buyRows[id] ?? { price: fallback, qty: 0 };
 
   function setPrice(id: string, price: number): void {
+    // цена попадает в прайс только при записи закупки (не при простом вводе)
     dispatch({ type: 'setBuyRow', id, patch: { price } });
-    // зафиксированная цена закупки сразу становится прайс-ценой предмета
-    dispatch({ type: 'updateItem', id, patch: { buy: price } });
   }
 
   function setQty(id: string, qty: number): void {
@@ -72,7 +71,6 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
     }
     for (const row of res.rows) {
       dispatch({ type: 'setBuyRow', id: row.itemId, patch: { price: row.price, qty: row.qty } });
-      dispatch({ type: 'updateItem', id: row.itemId, patch: { buy: row.price } });
     }
     toast(
       res.unmatched.length > 0
@@ -158,8 +156,15 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
     dispatch({ type: 'clearBuyQty' });
   }
 
+  const submittingRef = useRef(false);
+
   function recordBatch(): void {
+    if (submittingRef.current) return;
     if (filledRows.length === 0) return;
+    submittingRef.current = true;
+    window.setTimeout(() => {
+      submittingRef.current = false;
+    }, 400);
     const now = Date.now();
     const created: { id: string; itemId: string; qty: number; prevStock: number; prevBuy: number }[] = [];
     for (const { it, r } of filledRows) {
@@ -176,6 +181,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
         paid: r.qty * r.price,
         got: 0,
         profit: 0,
+        stockDelta: r.qty,
       };
       created.push({ id, itemId: it.id, qty: r.qty, prevStock: it.stock, prevBuy: it.buy });
       dispatch({ type: 'addDeal', deal });
@@ -184,8 +190,9 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
     dispatch({ type: 'clearBuyQty' });
     const undo = (): void => {
       for (const c of created) {
+        // removeDeal сам откатывает остаток по stockDelta
         dispatch({ type: 'removeDeal', id: c.id });
-        dispatch({ type: 'updateItem', id: c.itemId, patch: { stock: c.prevStock, buy: c.prevBuy } });
+        dispatch({ type: 'updateItem', id: c.itemId, patch: { buy: c.prevBuy } });
       }
       toast(t.buy.undone);
     };
@@ -350,7 +357,9 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                   <td colSpan={5}>
                     <div className="buy-empty">
                       <Icon name="cart" size={30} />
-                      <div className="buy-empty-title">{t.buy.empty}</div>
+                      <div className="buy-empty-title">
+                        {items.length > 0 ? t.buy.emptyHidden : t.buy.empty}
+                      </div>
                       <div className="hint">{t.buy.emptyHint}</div>
                       <button
                         type="button"

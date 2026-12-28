@@ -30,6 +30,7 @@ export default function StockAdjustModal({
   const { dispatch } = useApp();
   const { t } = useI18n();
   const [qty, setQty] = useState(0);
+  const [cost, setCost] = useState(0);
   const [note, setNote] = useState('');
   const ref = useRef<HTMLDivElement>(null);
   useDialog(ref, true, onClose);
@@ -51,17 +52,18 @@ export default function StockAdjustModal({
       itemId,
       itemName,
       qty: applied,
-      price: 0,
-      paid: 0,
+      price: mode === 'in' ? cost : 0,
+      paid: mode === 'in' ? cost * applied : 0,
       got: 0,
       profit: 0,
+      stockDelta: applied,
       note: note.trim() || undefined,
     };
     dispatch({ type: 'addDeal', deal });
     dispatch({ type: 'updateItem', id: itemId, patch: { stock: nextStock } });
     armUndo(t.toasts.undoStock, () => {
+      // removeDeal сам откатывает остаток по stockDelta
       dispatch({ type: 'removeDeal', id: deal.id });
-      dispatch({ type: 'updateItem', id: itemId, patch: { stock: current } });
     });
     toast(t.stock.adjustDone(itemName, applied));
     onClose();
@@ -88,6 +90,13 @@ export default function StockAdjustModal({
           <span>{t.stock.adjustQty}</span>
           <MoneyInput value={qty} onChange={setQty} min={1} max={999999} autoFocus placeholder="0" />
         </label>
+        {mode === 'in' && (
+          <label className="fld">
+            <span>{t.stock.adjustCost}</span>
+            <MoneyInput value={cost} onChange={setCost} min={0} placeholder="0" suffix={t.stock.adjustCostUnit} />
+            <em className="hint muted">{t.stock.adjustCostHint}</em>
+          </label>
+        )}
         <label className="fld">
           <span>{t.stock.adjustNote}</span>
           <input

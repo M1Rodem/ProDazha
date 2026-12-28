@@ -52,7 +52,7 @@ export type Action =
   | { type: 'addDeal'; deal: Deal }
   | { type: 'removeDeal'; id: string }
   | { type: 'updateDeal'; id: string; patch: Partial<Pick<Deal, 'qty' | 'price' | 'got' | 'channel' | 'note' | 'commission' | 'ts'>> }
-  | { type: 'repeatDeal'; id: string }
+  | { type: 'repeatDeal'; id: string; newId?: string }
   | { type: 'stockAdjust'; itemId: string; delta: number; note?: string }
   | { type: 'clearDeals' }
   | { type: 'updateSettings'; patch: Partial<Settings> }

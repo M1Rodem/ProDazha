@@ -21,11 +21,12 @@ pub fn config_open_folder(app: AppHandle) -> Result<(), String> {
 
 /// Диалог сохранения: возвращает выбранный путь или null (отмена)
 #[tauri::command]
-pub async fn config_save_dialog() -> Result<Option<String>, String> {
-    tauri::async_runtime::spawn_blocking(|| {
+pub async fn config_save_dialog(lang: Option<String>) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let en = lang.as_deref() == Some("en");
         let file = rfd::FileDialog::new()
-            .set_title("Сохранить конфиг ProDazha")
-            .add_filter("ProDazha config (JSON)", &["json"])
+            .set_title(if en { "Save ProDazha config" } else { "Сохранить конфиг ProDazha" })
+            .add_filter(if en { "ProDazha config (JSON)" } else { "Конфиг ProDazha (JSON)" }, &["json"])
             .set_file_name("prodazha-config.json")
             .save_file();
         Ok(file.map(|p| p.to_string_lossy().to_string()))
@@ -36,12 +37,13 @@ pub async fn config_save_dialog() -> Result<Option<String>, String> {
 
 /// Диалог экспорта журнала (CSV): возвращает выбранный путь или null (отмена)
 #[tauri::command]
-pub async fn export_csv_dialog() -> Result<Option<String>, String> {
-    tauri::async_runtime::spawn_blocking(|| {
+pub async fn export_csv_dialog(lang: Option<String>) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let en = lang.as_deref() == Some("en");
         let stamp = chrono::Local::now().format("%Y%m%d-%H%M");
         let file = rfd::FileDialog::new()
-            .set_title("Экспорт журнала ProDazha")
-            .add_filter("Таблица (CSV)", &["csv"])
+            .set_title(if en { "Export ProDazha journal" } else { "Экспорт журнала ProDazha" })
+            .add_filter(if en { "Table (CSV)" } else { "Таблица (CSV)" }, &["csv"])
             .set_file_name(format!("prodazha-journal-{stamp}.csv"))
             .save_file();
         Ok(file.map(|p| p.to_string_lossy().to_string()))
@@ -62,11 +64,12 @@ pub async fn config_save_file(path: String, content: String) -> Result<(), Strin
 
 /// Диалог загрузки: возвращает содержимое выбранного JSON-файла или null (отмена)
 #[tauri::command]
-pub async fn config_load_dialog() -> Result<Option<String>, String> {
-    tauri::async_runtime::spawn_blocking(|| {
+pub async fn config_load_dialog(lang: Option<String>) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let en = lang.as_deref() == Some("en");
         let file = rfd::FileDialog::new()
-            .set_title("Загрузить конфиг ProDazha")
-            .add_filter("ProDazha config (JSON)", &["json"])
+            .set_title(if en { "Load ProDazha config" } else { "Загрузить конфиг ProDazha" })
+            .add_filter(if en { "ProDazha config (JSON)" } else { "Конфиг ProDazha (JSON)" }, &["json"])
             .pick_file();
         match file {
             Some(p) => std::fs::read_to_string(&p)
@@ -79,7 +82,7 @@ pub async fn config_load_dialog() -> Result<Option<String>, String> {
     .map_err(|e| e.to_string())?
 }
 
-// ── Бэкапы: скользящее окно последних 10 снапшотов состояния ──
+// ── Бэкапы: скользящее окно последних 5 снапшотов состояния ──
 
 #[derive(Serialize)]
 pub struct BackupInfo {
@@ -163,7 +166,7 @@ fn valid_backup_name(name: &str) -> bool {
         && !name.contains("..")
 }
 
-/// Создать бэкап из переданного JSON-состояния (скользящее окно 10 шт.)
+/// Создать бэкап из переданного JSON-состояния (скользящее окно 5 шт.)
 #[tauri::command]
 pub fn backups_create(app: AppHandle, state_json: String) -> Result<BackupInfo, String> {
     let dir = backups_dir(&app)?;
@@ -196,6 +199,17 @@ pub fn backups_restore(app: AppHandle, file: String) -> Result<String, String> {
     }
     let dir = backups_dir(&app)?;
     std::fs::read_to_string(dir.join(file)).map_err(|e| e.to_string())
+}
+
+/// Открыть папку с автобэкапами в Проводнике
+#[tauri::command]
+pub fn backups_open_folder(app: AppHandle) -> Result<(), String> {
+    let dir = backups_dir(&app)?;
+    std::process::Command::new("explorer")
+        .arg(&dir)
+        .spawn()
+        .map_err(|e| format!("Explorer: {e}"))?;
+    Ok(())
 }
 
 /// Удалить бэкап

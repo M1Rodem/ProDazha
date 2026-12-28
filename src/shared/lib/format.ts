@@ -1,20 +1,41 @@
-const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+import { getLang } from '@/shared/i18n';
 
-export const money = (n: number): string => nf.format(Math.round(n));
+/** Форматирование чисел и дат зависит от языка интерфейса (RU / EN) */
+const loc = (): string => (getLang() === 'en' ? 'en-US' : 'ru-RU');
+
+const nfCache = new Map<string, Intl.NumberFormat>();
+function nf(digits: number): Intl.NumberFormat {
+  const key = `${loc()}-${digits}`;
+  let f = nfCache.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(loc(), { maximumFractionDigits: digits });
+    nfCache.set(key, f);
+  }
+  return f;
+}
+
+export const money = (n: number): string => nf(0).format(Math.round(n));
+
+/** Дробное число (комиссия, дробные цены и суммы) — до 2 знаков по умолчанию */
+export const moneyDecimal = (n: number, digits = 2): string => nf(digits).format(n);
 
 /** Суффикс валюты; «—» (без знака) → пусто */
 export const curSuffix = (cur: string): string => (cur === '—' ? '' : ` ${cur}`);
 
 export const moneyCur = (n: number, cur: string): string => `${money(n)}${curSuffix(cur)}`;
 
-export const pct = (x: number, digits = 1): string => `${(x * 100).toFixed(digits)}%`;
+export const moneyCurDecimal = (n: number, cur: string, digits = 2): string =>
+  `${moneyDecimal(n, digits)}${curSuffix(cur)}`;
+
+export const pct = (x: number, digits = 1): string => `${nf(digits).format(x * 100)}%`;
 
 export const dt = (ts: number): string =>
-  new Date(ts).toLocaleString('ru-RU', {
+  new Date(ts).toLocaleString(loc(), {
     day: '2-digit',
     month: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
+    hour12: false,
   });
 
 export const uid = (): string =>

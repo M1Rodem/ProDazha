@@ -24,7 +24,7 @@ export default function ClickNum({ raw, children }: Props): ReactElement {
       title={t.buy.clickToCopy}
       onClick={async () => {
         try {
-          await writeText(String(Math.round(raw)));
+          await writeText(String(Math.round(raw * 100) / 100));
           setFlash(true);
           if (flashTimer.current) window.clearTimeout(flashTimer.current);
           flashTimer.current = window.setTimeout(() => setFlash(false), 800);

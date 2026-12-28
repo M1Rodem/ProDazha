@@ -365,7 +365,7 @@ function Shell(): ReactElement {
         toast(label ? tRef.current.toasts.undoDone(label) : tRef.current.toasts.undoNone);
         return;
       }
-      if (e.altKey && /^[1-7]$/.test(e.key)) {
+      if (e.altKey && /^[1-8]$/.test(e.key)) {
         e.preventDefault();
         const target = tabsRef.current[Number(e.key) - 1];
         if (target) {
