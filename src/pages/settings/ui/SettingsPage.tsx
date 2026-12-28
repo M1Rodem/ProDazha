@@ -73,6 +73,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
   const [idxMsg, setIdxMsg] = useState('');
   const [manualId, setManualId] = useState('');
   const [manualName, setManualName] = useState('');
+  const [addMode, setAddMode] = useState<'catalog' | 'manual'>('catalog');
   const [ver, setVer] = useState('');
   const [positionsOpen, setPositionsOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
@@ -268,6 +269,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
   function focusAddZone(): void {
     setTab('items');
     setSearch('');
+    setAddMode('catalog');
     window.setTimeout(() => {
       const el = itemsCardRef.current;
       if (!el) return;
@@ -371,95 +373,103 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                     <Icon name="plus" size={15} />
                   </span>
                   {t.settings.addPanelTitle}
+                  {catalog && (
+                    <span className="add-option-count">
+                      {t.settings.catalogCount}: {catalog.items.length}
+                    </span>
+                  )}
                 </div>
-                <div className="hint muted">{t.settings.addPanelSub}</div>
+                <div className="seg add-mode-seg">
+                  <button
+                    className={`btn seg-btn ${addMode === 'catalog' ? 'active' : ''}`}
+                    onClick={() => setAddMode('catalog')}
+                  >
+                    <Icon name="search" size={14} /> {t.settings.addCatalogTitle}
+                  </button>
+                  <button
+                    className={`btn seg-btn ${addMode === 'manual' ? 'active' : ''}`}
+                    onClick={() => setAddMode('manual')}
+                  >
+                    <Icon name="edit" size={14} /> {t.settings.addManualTitle}
+                  </button>
+                </div>
               </div>
-              <div className="add-panel-grid">
-                <div className="add-option">
-                  <div className="add-option-title">
-                    <span className="add-option-ico">
-                      <Icon name="search" size={13} />
-                    </span>
-                    {t.settings.addCatalogTitle}
-                    {catalog && (
-                      <span className="add-option-count">
-                        {t.settings.catalogCount}: {catalog.items.length}
-                      </span>
-                    )}
-                  </div>
-                  <ItemPicker
-                    taken={taken}
-                    onPick={(entry) => {
-                      if (taken.has(entry.i)) return;
-                      dispatch({
-                        type: 'addItemWith',
-                        item: makeItem(
-                          { name: entry.n, category: entry.c, auctionId: entry.i },
-                          1,
-                        ),
-                      });
-                      toast(t.settings.addedToast(entry.n));
-                    }}
-                  />
-                  <em className="hint">{t.settings.catalogHint}</em>
-                </div>
 
-                <div className="add-divider" />
-
-                <div className="add-option">
-                  <div className="add-option-title">
-                    <span className="add-option-ico">
-                      <Icon name="edit" size={13} />
-                    </span>
-                    {t.settings.addManualTitle}
-                  </div>
-                  <div className="manual-col">
-                    <label className="add-field">
-                      <span>{t.settings.itemNameLabel}</span>
-                      <input
-                        className="in"
-                        placeholder={t.settings.itemNamePh}
-                        value={manualName}
-                        onChange={(e) => setManualName(e.target.value)}
-                      />
-                    </label>
-                    <label className="add-field">
-                      <span>{t.settings.itemIdLabel}</span>
-                      <input
-                        className="in mono"
-                        placeholder={t.settings.itemIdPh}
-                        value={manualId}
-                        onChange={(e) => setManualId(e.target.value.trim())}
-                      />
-                    </label>
-                    <button
-                      className="btn btn-accent"
-                      disabled={!manualName && !manualId}
-                      onClick={() => {
-                        let name = manualName.trim();
-                        let category = '';
-                        if (manualId && catalog) {
-                          const found = catalog.items.find((x) => x.i === manualId);
-                          if (found) {
-                            if (!name) name = found.n;
-                            category = found.c;
-                          }
-                        }
-                        if (!name) name = manualId;
+              <div className="add-panel-body" key={addMode}>
+                {addMode === 'catalog' ? (
+                  <div className="add-mode">
+                    <ItemPicker
+                      taken={taken}
+                      onPick={(entry) => {
+                        if (taken.has(entry.i)) return;
                         dispatch({
                           type: 'addItemWith',
-                          item: makeItem({ name, category, auctionId: manualId }, 1),
+                          item: makeItem(
+                            { name: entry.n, category: entry.c, auctionId: entry.i },
+                            1,
+                          ),
                         });
-                        setManualId('');
-                        setManualName('');
-                        toast(t.settings.manualAddedToast);
+                        toast(t.settings.addedToast(entry.n));
                       }}
-                    >
-                      <Icon name="plus" size={15} /> {t.settings.addItem}
-                    </button>
+                    />
+                    <div className="add-mode-hint">
+                      <Icon name="search" size={13} />
+                      <span>{t.settings.catalogHint}</span>
+                    </div>
                   </div>
-                  <em className="hint">{t.settings.manualHint}</em>
-                </div>
+                ) : (
+                  <div className="add-mode">
+                    <div className="add-manual-grid">
+                      <label className="add-field">
+                        <span>{t.settings.itemNameLabel}</span>
+                        <input
+                          className="in"
+                          placeholder={t.settings.itemNamePh}
+                          value={manualName}
+                          onChange={(e) => setManualName(e.target.value)}
+                        />
+                      </label>
+                      <label className="add-field">
+                        <span>{t.settings.itemIdLabel}</span>
+                        <input
+                          className="in mono"
+                          placeholder={t.settings.itemIdPh}
+                          value={manualId}
+                          onChange={(e) => setManualId(e.target.value.trim())}
+                        />
+                      </label>
+                      <button
+                        className="btn btn-accent add-manual-btn"
+                        disabled={!manualName && !manualId}
+                        onClick={() => {
+                          let name = manualName.trim();
+                          let category = '';
+                          if (manualId && catalog) {
+                            const found = catalog.items.find((x) => x.i === manualId);
+                            if (found) {
+                              if (!name) name = found.n;
+                              category = found.c;
+                            }
+                          }
+                          if (!name) name = manualId;
+                          dispatch({
+                            type: 'addItemWith',
+                            item: makeItem({ name, category, auctionId: manualId }, 1),
+                          });
+                          setManualId('');
+                          setManualName('');
+                          toast(t.settings.manualAddedToast);
+                        }}
+                      >
+                        <Icon name="plus" size={15} /> {t.settings.addItem}
+                      </button>
+                    </div>
+                    <div className="add-mode-hint">
+                      <Icon name="edit" size={13} />
+                      <span>{t.settings.manualHint}</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 

@@ -127,8 +127,40 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
     go('settings', { addItem: true });
   }
 
+  const bulkOpen = selectMode && selected.size > 0;
+
   return (
     <div className="page">
+      {/* панель выбранных: выезжает из-под верхней шапки (Header) и держится под ней при прокрутке */}
+      <div className={`stock-bulk-wrap ${bulkOpen ? 'open' : ''}`}>
+        <div
+          className="stock-bulk"
+          aria-hidden={!bulkOpen}
+          inert={!bulkOpen}
+          aria-label={t.stock.selectedN(selected.size)}
+        >
+          <div className="stock-bulk-count">
+            <span className="stock-bulk-check">
+              <Icon name="check" size={13} />
+            </span>
+            <span className="stock-bulk-label">{t.stock.selectedLabel}:</span>
+            <b className="stock-bulk-num">{selected.size}</b>
+          </div>
+          <div className="stock-bulk-actions">
+            <button className="btn stock-bulk-btn" onClick={() => setBulkActive(true)}>
+              <Icon name="eye" size={15} /> {t.stock.bulkEnable}
+            </button>
+            <button className="btn stock-bulk-btn" onClick={() => setBulkActive(false)}>
+              <Icon name="eyeOff" size={15} /> {t.stock.bulkDisable}
+            </button>
+            <span className="stock-bulk-sep" />
+            <button className="stock-bulk-clear" onClick={() => setSelected(new Set())}>
+              <Icon name="close" size={14} /> {t.stock.clearSel}
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div className="card">
         <div className="card-head">
           <div className="head-controls stock-controls">
@@ -187,33 +219,6 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
             <div className="stat-label">{t.stock.expectedProfit}</div>
             <div className={`stat-value small ${econ.profit >= 0 ? 'accent' : 'bad'}`}>
               {moneyCur(econ.profit, cur)}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* панель выбранных: выезжает из-под шапки и прилипает при прокрутке */}
-      <div className={`stock-bulk-wrap ${selectMode && selected.size > 0 ? 'open' : ''}`}>
-        <div className="stock-bulk-clip">
-          <div
-            className="stock-bulk"
-            aria-hidden={!(selectMode && selected.size > 0)}
-            inert={!(selectMode && selected.size > 0)}
-          >
-            <span className="stock-bulk-count">
-              <Icon name="check" size={14} />
-              {t.stock.selectedN(selected.size)}
-            </span>
-            <div className="stock-bulk-actions">
-              <button className="btn stock-bulk-btn" onClick={() => setBulkActive(true)}>
-                <Icon name="eye" size={15} /> {t.stock.bulkEnable}
-              </button>
-              <button className="btn stock-bulk-btn" onClick={() => setBulkActive(false)}>
-                <Icon name="eyeOff" size={15} /> {t.stock.bulkDisable}
-              </button>
-              <button className="linkbtn stock-bulk-clear" onClick={() => setSelected(new Set())}>
-                <Icon name="close" size={13} /> {t.stock.clearSel}
-              </button>
             </div>
           </div>
         </div>

@@ -152,12 +152,6 @@ export default function ItemsManagerModal({ open, onClose, onAddItem }: Props): 
           {items.length === 0 && <div className="empty">{t.itemsManager.none}</div>}
         </div>
         <div className="im-foot">
-          {onAddItem && (
-            <div className="im-add-hint">
-              <Icon name="warn" size={14} />
-              <span>{t.itemsManager.addItemWarn}</span>
-            </div>
-          )}
           <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
             {onAddItem && (
               <button

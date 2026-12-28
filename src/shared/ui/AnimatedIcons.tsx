@@ -247,6 +247,26 @@ function AIEdit({ size }: { size: number }): ReactElement {
   );
 }
 
+/* ── Продажа: монеты падают в руку, рука подхватывает ── */
+function AISell({ size }: { size: number }): ReactElement {
+  return (
+    <Svg size={size}>
+      <path
+        className="ai-sell-palm"
+        pathLength={1}
+        d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"
+      />
+      <path
+        className="ai-sell-hand"
+        d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"
+      />
+      <path className="ai-sell-wrist" pathLength={1} d="m2 16 6 6" />
+      <circle className="ai-sell-coin1" cx="16" cy="9" r="2.9" />
+      <circle className="ai-sell-coin2" cx="6" cy="5" r="3" />
+    </Svg>
+  );
+}
+
 /* Части-анимации для имён из IconName; не перечисленные здесь — обычные react-icons */
 export const ANIMATED_ICONS: Partial<Record<IconName, (p: { size: number }) => ReactElement>> = {
   refresh: AIRefresh,
@@ -275,6 +295,7 @@ export const ANIMATED_ICONS: Partial<Record<IconName, (p: { size: number }) => R
   folder: AIFolder,
   open: AIFolderOpen,
   edit: AIEdit,
+  sell: AISell,
 };
 
 /* ── переиспользуемые из первой партии ── */

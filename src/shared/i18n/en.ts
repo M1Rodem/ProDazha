@@ -237,6 +237,7 @@ export const en: Dictionary = {
     bulkMode: 'Select',
     bulkExit: 'Done',
     selectedN: (n: number) => `Selected: ${n}`,
+    selectedLabel: 'Selected',
     bulkPricePh: 'Sell price',
     bulkApplyPrice: 'Set price',
     bulkDisable: 'Hide selected',

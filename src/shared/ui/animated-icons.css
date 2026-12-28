@@ -301,6 +301,37 @@
   animation: aiDraw 0.3s ease-out 0.3s backwards;
 }
 
+/* ── sell: монеты падают в руку, рука подхватывает ── */
+.ai-sell-palm, .ai-sell-wrist { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ai-sell-hand { transform-box: fill-box; transform-origin: 50% 70%; }
+.ai-sell-coin1, .ai-sell-coin2 { transform-box: fill-box; transform-origin: center; }
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='sell'] .ai-sell-hand {
+  animation: aiSellCatch 0.55s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='sell'] .ai-sell-palm {
+  animation: aiDraw 0.4s ease-out;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='sell'] .ai-sell-wrist {
+  animation: aiDraw 0.35s ease-out 0.08s backwards;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='sell'] .ai-sell-coin1 {
+  animation: aiCoinDrop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
+}
+:is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='sell'] .ai-sell-coin2 {
+  animation: aiCoinDrop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+}
+@keyframes aiSellCatch {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-1.6px) rotate(-3deg); }
+  65% { transform: translateY(0.5px) rotate(1.5deg); }
+}
+@keyframes aiCoinDrop {
+  0% { transform: translateY(-4px) scale(0.5); opacity: 0; }
+  55% { transform: translateY(0.8px) scale(1.12); opacity: 1; }
+  80% { transform: translateY(-0.5px) scale(0.96); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
 /* ── keyframes ── */
 @keyframes aiDraw { from { stroke-dashoffset: 1; } }
 @keyframes aiPop { from { transform: scale(0); opacity: 0; } }

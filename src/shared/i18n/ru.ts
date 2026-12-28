@@ -251,6 +251,7 @@ export const ru = {
     bulkMode: 'Выбрать',
     bulkExit: 'Готово',
     selectedN: (n: number) => `Выбрано: ${n}`,
+    selectedLabel: 'Выбрано',
     bulkPricePh: 'Цена продажи',
     bulkApplyPrice: 'Задать цену',
     bulkDisable: 'Скрыть выбранные',
