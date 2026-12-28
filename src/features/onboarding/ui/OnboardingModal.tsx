@@ -38,6 +38,7 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
   if (!visible) return <></>;
   const current = steps[step];
   const isAddStep = step === 0;
+  const isAddCta = isAddStep;
 
   return (
     <div className={`modal-overlay ${closing ? 'closing' : ''}`} onClick={finish}>
@@ -92,7 +93,7 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
           <div className="ob-actions-side">
             {!last && (
               <button
-                className={`btn ${isAddStep ? '' : 'btn-accent'}`}
+                className="btn btn-accent"
                 data-autofocus
                 onClick={() => setStep((s) => s + 1)}
               >
@@ -106,12 +107,12 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
             )}
             {current.ctaTab && (
               <button
-                className={`btn ${isAddStep ? 'btn-accent' : ''}`}
+                className="btn"
                 onClick={() =>
                   finishAndGo(current.ctaTab as string, isAddStep ? { addItem: true } : undefined)
                 }
               >
-                <Icon name={isAddStep ? 'plus' : 'swap'} size={14} /> {current.cta}
+                <Icon name={isAddCta ? 'plus' : 'swap'} size={14} /> {current.cta}
               </button>
             )}
           </div>
