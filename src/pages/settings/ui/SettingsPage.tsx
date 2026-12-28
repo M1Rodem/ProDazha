@@ -608,7 +608,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                 {SUPPORT_LINKS.map((l) => (
                   <button
                     key={l.id}
-                    className={`support-card sc-${l.id}`}
+                    className={`support-card sc-${l.id} ray`}
                     onClick={() => void openUrl(l.url)}
                     title={t.settings.supportOpenIn}
                   >
@@ -627,7 +627,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                   </button>
                 ))}
                 <button
-                  className="support-card sc-github"
+                  className="support-card sc-github ray"
                   onClick={() => void openUrl('https://github.com/M1Rodem/ProDazha')}
                   title={t.settings.supportOpenIn}
                 >

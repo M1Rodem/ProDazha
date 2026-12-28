@@ -250,24 +250,34 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
         <div className="card sell-form">
           <div className="card-title">{t.sell.title}</div>
 
-          {/* канал сделки: аукцион (с комиссией) или прямая (без) */}
-          <div className="seg channel-seg">
-            <Tooltip title={t.sell.channelAuction} text={t.sell.tipAuction}>
-              <button
-                className={`btn seg-btn ${channel === 'auction' ? 'active' : ''}`}
-                onClick={() => switchChannel('auction')}
-              >
-                <Icon name="globe" size={14} /> {t.sell.channelAuction}
-              </button>
-            </Tooltip>
-            <Tooltip title={t.sell.channelDirect} text={t.sell.tipDirect}>
-              <button
-                className={`btn seg-btn ${channel === 'direct' ? 'active' : ''}`}
-                onClick={() => switchChannel('direct')}
-              >
-                <Icon name="tag" size={14} /> {t.sell.channelDirect}
-              </button>
-            </Tooltip>
+          {/* канал сделки (аукцион/прямая) + очистка формы справа */}
+          <div className="sell-channel-row">
+            <div className="seg channel-seg">
+              <Tooltip title={t.sell.channelAuction} text={t.sell.tipAuction}>
+                <button
+                  className={`btn seg-btn ${channel === 'auction' ? 'active' : ''}`}
+                  onClick={() => switchChannel('auction')}
+                >
+                  <Icon name="globe" size={14} /> {t.sell.channelAuction}
+                </button>
+              </Tooltip>
+              <Tooltip title={t.sell.channelDirect} text={t.sell.tipDirect}>
+                <button
+                  className={`btn seg-btn ${channel === 'direct' ? 'active' : ''}`}
+                  onClick={() => switchChannel('direct')}
+                >
+                  <Icon name="tag" size={14} /> {t.sell.channelDirect}
+                </button>
+              </Tooltip>
+            </div>
+            <button
+              type="button"
+              className="btn sell-clear-btn"
+              disabled={!item && qty <= 0 && amount <= 0}
+              onClick={clearDraft}
+            >
+              <Icon name="trash" size={14} /> {t.sell.clear}
+            </button>
           </div>
 
           <div className="fld">
@@ -407,14 +417,6 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                   {t.sell.fillByPrice}
                 </button>
               </Tooltip>
-              <button
-                type="button"
-                className="btn chip-btn sell-clear-btn"
-                disabled={!item && qty <= 0 && amount <= 0}
-                onClick={clearDraft}
-              >
-                <Icon name="close" size={12} /> {t.sell.clear}
-              </button>
             </div>
           </div>
 

@@ -20,9 +20,9 @@
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   border-radius: 12px; padding: 12px 14px; font-size: 13px;
   margin-top: 14px;
-  color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 10%, var(--panel-solid));
-  border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel-solid));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 .upd-available .upd-ver-line { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .upd-notes {

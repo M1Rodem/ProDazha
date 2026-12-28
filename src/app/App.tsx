@@ -13,6 +13,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { appVersion } from '@/shared/lib/version';
 import { invoke } from '@tauri-apps/api/core';
 import { backupNow, ensureInitialBackup } from '@/shared/lib/backups';
+import { requestJournalExport } from '@/shared/lib/journalExport';
 import { StateProvider, useApp } from '@/entities/app-state';
 import { I18nProvider, useI18n } from '@/shared/i18n';
 import { moneyCur } from '@/shared/lib/format';
@@ -50,7 +51,7 @@ interface Tab {
 }
 
 function Shell(): ReactElement {
-  const { t } = useI18n();
+  const { t, lang, setLang } = useI18n();
   const { state, dispatch } = useApp();
   const { deals, settings } = state;
   const cur = settings.currency;
@@ -486,7 +487,7 @@ function Shell(): ReactElement {
             <span>{t.onboarding.reopen}</span>
           </button>
           <div className="sidebar-foot mono">
-            v{ver || '-'} <Tooltip title={t.common.language} text={t.app.tipLang}><span><LangSwitch /></span></Tooltip>
+            v{ver || '-'} <LangSwitch />
           </div>
         </div>
       </aside>
@@ -571,6 +572,20 @@ function Shell(): ReactElement {
         onAddItem={() => {
           setActive('settings');
           setFocus({ addItem: true });
+        }}
+        onExportJournal={() => {
+          setActive('journal');
+          setFocus({});
+          requestJournalExport();
+        }}
+        onOpenTutorial={() => window.dispatchEvent(new Event('open-onboarding'))}
+        onSwitchLang={() => setLang(lang === 'ru' ? 'en' : 'ru')}
+        onCollapseTray={() => {
+          void (async () => {
+            await backupNow(stateRef.current);
+            await getCurrentWindow().hide();
+            await invoke('tray_suspend');
+          })();
         }}
       />
       <OnboardingModal

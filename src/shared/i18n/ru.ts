@@ -100,6 +100,11 @@ export const ru = {
     hint: 'Ctrl+K — палитра команд',
     addItem: 'Добавить предмет',
     addItemSub: 'Настройки → Товары',
+    exportJournalSub: 'Сохранить операции журнала в CSV',
+    switchLang: 'Сменить язык интерфейса',
+    switchLangSub: 'Русский / English',
+    collapseTray: 'Свернуть в трей',
+    collapseTraySub: 'Скрыть окно в трей — приложение продолжит работать',
   },
   marginTone: {
     bad: 'убыток',

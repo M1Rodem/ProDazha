@@ -88,6 +88,11 @@ export const en: Dictionary = {
     hint: 'Ctrl+K — command palette',
     addItem: 'Add item',
     addItemSub: 'Settings → Items',
+    exportJournalSub: 'Save journal operations to CSV',
+    switchLang: 'Switch interface language',
+    switchLangSub: 'Русский / English',
+    collapseTray: 'Minimize to tray',
+    collapseTraySub: 'Hide the window to tray — the app keeps running',
   },
   marginTone: {
     bad: 'loss',

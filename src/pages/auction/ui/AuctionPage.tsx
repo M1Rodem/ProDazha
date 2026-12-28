@@ -98,7 +98,7 @@ export default function AuctionPage({ go }: { go: (tab: string) => void }): Reac
                 <li key={f}>{f}</li>
               ))}
             </ul>
-            <div className="note warn-note auction-note">
+            <div className="note auction-note">
               <Icon name="warn" size={16} />
               <span>{t.auction.soonNote}</span>
             </div>

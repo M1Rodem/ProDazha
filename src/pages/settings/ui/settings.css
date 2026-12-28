@@ -90,13 +90,20 @@ html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background
   font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap;
   background: var(--panel-2); border: 1px solid var(--border-soft);
 }
-/* переключатель способа добавления: Из каталога / Вручную */
-.add-mode-seg {
-  gap: 2px; padding: 3px;
-  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
+/* переключатель «Из каталога / Вручную» — без обрамляющего блока, равные кнопки */
+.add-mode-seg { gap: 4px; }
+.add-mode-seg .seg-btn {
+  min-width: 142px; justify-content: center;
+  padding: 7px 12px; border-radius: 9px;
+  border: 1px solid transparent; background: transparent;
+  color: var(--muted); font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.add-mode-seg .seg-btn { padding: 6px 12px; border-radius: 8px; font-size: 12.5px; }
-.add-mode-seg .seg-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.add-mode-seg .seg-btn:hover { color: var(--text); background: var(--panel-2); }
+.add-mode-seg .seg-btn.active {
+  background: var(--accent-soft); color: var(--accent); font-weight: 700;
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
 .add-panel-body { animation: addModeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes addModeIn { from { opacity: 0; transform: translateY(6px); } }
 .add-mode { display: flex; flex-direction: column; gap: 10px; }
@@ -259,17 +266,25 @@ html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background
 .support-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
 .support-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
 .support-card {
+  position: relative; z-index: 0;
   display: flex; align-items: center; gap: 12px;
   padding: 12px 14px; border-radius: 12px;
   border: 1px solid var(--border);
   background: linear-gradient(135deg, color-mix(in srgb, var(--card-accent, var(--accent)) 9%, var(--panel-solid)), var(--panel-solid) 70%);
   color: var(--text); text-align: left; cursor: pointer;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  transition: border-color 0.18s ease, background 0.18s ease;
 }
 .support-card:hover {
   border-color: var(--card-accent, var(--accent));
-  box-shadow: 0 8px 24px -12px var(--card-accent, var(--accent));
 }
+/* свечение из-под кнопки, следует за мышкой (как обводка у блоков) */
+.support-card::after {
+  content: ''; position: absolute; inset: -12px; border-radius: 22px; pointer-events: none; z-index: -1;
+  background: radial-gradient(130px circle at var(--mx, 50%) var(--my, 50%), var(--card-accent, var(--accent)), transparent 72%);
+  opacity: 0; filter: blur(12px);
+  transition: opacity 0.25s ease;
+}
+.support-card:hover::after { opacity: 0.5; }
 .support-card.sc-cloudtips { --card-accent: #3b82f6; }
 .support-card.sc-boosty { --card-accent: #f26522; }
 .support-card.sc-github { --card-accent: #a371f7; }

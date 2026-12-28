@@ -41,6 +41,10 @@ interface Props {
   onSupport(): void;
   /** «Добавить предмет» — Настройки → Товары */
   onAddItem(): void;
+  onExportJournal(): void;
+  onOpenTutorial(): void;
+  onSwitchLang(): void;
+  onCollapseTray(): void;
 }
 
 /** Палитра команд (Ctrl+K): вкладки, предметы, быстрые действия */
@@ -56,6 +60,10 @@ export default function CommandPalette({
   onUndo,
   onSupport,
   onAddItem,
+  onExportJournal,
+  onOpenTutorial,
+  onSwitchLang,
+  onCollapseTray,
 }: Props): ReactElement {
   const { t } = useI18n();
   const [q, setQ] = useState('');
@@ -138,20 +146,66 @@ export default function CommandPalette({
         kw: 'поддержать разработчика поддержка поддержкать донат донаты помощь cloudtips boosty donate support developer funding',
         run: () => onSupport(),
       },
+      {
+        key: 'export-journal',
+        group: t.palette.actions,
+        icon: 'save',
+        title: t.journal.export,
+        sub: t.palette.exportJournalSub,
+        kw: 'экспорт csv журнал сохранить выгрузить export journal csv save',
+        run: () => onExportJournal(),
+      },
+      {
+        key: 'tutorial',
+        group: t.palette.actions,
+        icon: 'book',
+        title: t.onboarding.reopen,
+        sub: t.onboarding.subtitle,
+        kw: 'обучение туториал подсказки помощь гайд onboarding tutorial help guide',
+        run: () => onOpenTutorial(),
+      },
+      {
+        key: 'switch-lang',
+        group: t.palette.actions,
+        icon: 'swap',
+        title: t.palette.switchLang,
+        sub: t.palette.switchLangSub,
+        kw: 'язык english русский language lang switch',
+        run: () => onSwitchLang(),
+      },
+      {
+        key: 'tray',
+        group: t.palette.actions,
+        icon: 'down',
+        title: t.palette.collapseTray,
+        sub: t.palette.collapseTraySub,
+        kw: 'трей свернуть скрыть окно tray minimize hide collapse',
+        run: () => onCollapseTray(),
+      },
     );
     return out;
-  }, [tabs, items, t, onGoTab, onGoStockItem, onGoSellItem, onOpenCalculator, onUndo, onSupport, onAddItem]);
+  }, [
+    tabs,
+    items,
+    t,
+    onGoTab,
+    onGoStockItem,
+    onGoSellItem,
+    onOpenCalculator,
+    onUndo,
+    onSupport,
+    onAddItem,
+    onExportJournal,
+    onOpenTutorial,
+    onSwitchLang,
+    onCollapseTray,
+  ]);
 
   const filtered = useMemo(() => {
     const needle = q.trim();
     if (!needle)
       return commands.filter(
-        (c) =>
-          c.group === t.palette.tabs ||
-          c.key === 'add-item' ||
-          c.key === 'calc' ||
-          c.key === 'undo' ||
-          c.key === 'support',
+        (c) => c.group === t.palette.tabs || c.group === t.palette.actions,
       );
     return commands.filter((c) =>
       matchesSearch(`${c.title} ${c.sub ?? ''} ${c.kw ?? ''} ${c.group}`, needle),

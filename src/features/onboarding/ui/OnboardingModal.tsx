@@ -49,17 +49,24 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
         aria-label={t.onboarding.title}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="ob-progress mono">
-          {steps.map((_, i) => (
-            <i key={i} className={`ob-dot ${i === step ? 'on' : ''} ${i < step ? 'done' : ''}`} />
-          ))}
-          <span className="muted">{t.onboarding.stepOf(step + 1, steps.length)}</span>
-          <button className="linkbtn ob-skip" onClick={finish}>
-            {t.onboarding.skip}
-          </button>
+        <div className="ob-top">
+          <div className="ob-badge">
+            <Icon name="book" size={22} />
+          </div>
+          <div className="ob-top-text">
+            <div className="ob-kicker">{t.onboarding.title}</div>
+            <div className="ob-progress mono">
+              {steps.map((_, i) => (
+                <i key={i} className={`ob-dot ${i === step ? 'on' : ''} ${i < step ? 'done' : ''}`} />
+              ))}
+              <span className="ob-step">{t.onboarding.stepOf(step + 1, steps.length)}</span>
+            </div>
+          </div>
         </div>
-        <div className="card-title">{current.title}</div>
+
+        <div className="ob-title">{current.title}</div>
         <div className="ob-text">{current.text}</div>
+
         {last && (
           <div className="ob-keys">
             {t.onboarding.hotkeys.map((h) => (
@@ -70,13 +77,19 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
             ))}
           </div>
         )}
-        <div className="btn-row ob-actions">
-          <span className="btn-row" style={{ gap: 8 }}>
+
+        <div className="ob-actions">
+          <div className="ob-actions-side">
             {step > 0 && (
               <button className="btn" onClick={() => setStep((s) => s - 1)}>
                 {t.onboarding.back}
               </button>
             )}
+            <button className="btn ob-skip-btn" onClick={finish}>
+              <Icon name="close" size={13} /> {t.onboarding.skip}
+            </button>
+          </div>
+          <div className="ob-actions-side">
             {!last && (
               <button
                 className={`btn ${isAddStep ? '' : 'btn-accent'}`}
@@ -91,17 +104,17 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
                 {t.onboarding.start}
               </button>
             )}
-          </span>
-          {current.ctaTab && (
-            <button
-              className={`btn ${isAddStep ? 'btn-accent' : ''}`}
-              onClick={() =>
-                finishAndGo(current.ctaTab as string, isAddStep ? { addItem: true } : undefined)
-              }
-            >
-              <Icon name={isAddStep ? 'plus' : 'swap'} size={14} /> {current.cta}
-            </button>
-          )}
+            {current.ctaTab && (
+              <button
+                className={`btn ${isAddStep ? 'btn-accent' : ''}`}
+                onClick={() =>
+                  finishAndGo(current.ctaTab as string, isAddStep ? { addItem: true } : undefined)
+                }
+              >
+                <Icon name={isAddStep ? 'plus' : 'swap'} size={14} /> {current.cta}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

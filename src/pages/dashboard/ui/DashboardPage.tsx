@@ -108,13 +108,14 @@ export default function DashboardPage({ go }: Props): ReactElement {
     return pts;
   }, [deals, settings.startCapital, t, period]);
 
-  const buys = deals.filter((d) => d.kind === 'buy').length;
-  const sells = deals.filter((d) => d.kind === 'sell').length;
   // сегодняшний оборот: деньги и прибыль за день
   const dayStart = new Date();
   dayStart.setHours(0, 0, 0, 0);
   const today = deals.filter((d) => d.ts >= dayStart.getTime());
-  const todayProfit = today.filter((d) => d.kind === 'sell').reduce((s, d) => s + d.profit, 0);
+  const todaySells = today.filter((d) => d.kind === 'sell');
+  const todayProfit = todaySells.reduce((s, d) => s + d.profit, 0);
+  const todayBuysCount = today.filter((d) => d.kind === 'buy').length;
+  const todaySellsCount = todaySells.length;
 
   const recent = deals.filter((d) => d.kind !== 'other' && d.kind !== 'inventory').slice(0, 7);
   const topMargin = useMemo(
@@ -203,7 +204,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                 </>
               }
               value={moneyCur(todayProfit, cur)}
-              sub={t.dashboard.dealsTodaySub(buys, sells)}
+              sub={t.dashboard.dealsTodaySub(todayBuysCount, todaySellsCount)}
             />
           </div>
         </Tooltip>

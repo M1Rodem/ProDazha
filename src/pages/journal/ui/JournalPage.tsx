@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import './journal.css';
 import { invoke } from '@tauri-apps/api/core';
 import { useApp } from '@/entities/app-state';
@@ -9,6 +9,7 @@ import { backupNow } from '@/shared/lib/backups';
 import { JOURNAL_FILTERS_KEY } from '@/shared/lib/storage-keys';
 import { armUndo } from '@/shared/lib/undo';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
+import { consumeJournalExport } from '@/shared/lib/journalExport';
 import LineChart from '@/shared/ui/charts/LineChart';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import Select from '@/shared/ui/Select';
@@ -239,6 +240,21 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
       toast(t.journal.exportFail(String(e)));
     }
   }
+
+  // экспорт по запросу из палитры команд (Ctrl+K): событие или отложенный флаг
+  const exportRef = useRef<() => void>(() => {});
+  exportRef.current = () => {
+    void exportCsv();
+  };
+  useEffect(() => {
+    const onExport = (): void => {
+      if (consumeJournalExport()) exportRef.current();
+    };
+    window.addEventListener('journal-export', onExport);
+    if (consumeJournalExport()) exportRef.current();
+    return () => window.removeEventListener('journal-export', onExport);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function removeDeal(d: Deal): void {
     dispatch({ type: 'removeDeal', id: d.id });

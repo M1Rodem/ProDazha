@@ -1,6 +1,8 @@
 .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: stretch; margin-bottom: 16px; }
 .calc-grid > .card { margin-bottom: 0; }
 .sell-form { display: flex; flex-direction: column; gap: 14px; }
+.sell-channel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sell-clear-btn { margin-left: auto; }
 .sell-form .fld { margin-bottom: 0; padding-top: 14px; }
 .sell-form .fld + .fld { border-top: 1px solid var(--border-soft); }
 .sell-form .fld:first-of-type { padding-top: 0; }
@@ -62,7 +64,5 @@
 .mode-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
 .sell-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
 .sell-quick .chip-btn { padding: 5px 10px; font-size: 12px; border-radius: 999px; }
-.sell-clear-btn { margin-left: auto; color: var(--muted); }
-.sell-clear-btn:hover:not(:disabled) { color: var(--text); }
 .warn-inline { color: var(--warn); font-weight: 700; font-size: 12px; }
 .hint.warn-inline { font-weight: 400; }
