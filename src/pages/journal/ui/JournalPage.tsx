@@ -304,55 +304,54 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
 
       {deals.length > 0 && (
         <>
-          {/* 2. компактная сводка + сворачиваемый график профита */}
-          <div className="journal-top">
-            <div className="card journal-summary">
-              <div className="js-item" title={t.journal.tipSalesProfit}>
-                <span className="js-label">{t.journal.salesProfit}</span>
-                <b className={`js-value ${total >= 0 ? 'ok' : 'bad'}`}>
-                  {total >= 0 ? '+' : ''}
-                  {moneyCur(total, cur)}
-                </b>
-              </div>
-              <div className="js-item js-item-ops" title={t.journal.tipOperations}>
-                <span className="js-label">{t.journal.operations}</span>
-                <b className="js-value js-ops">
-                  {t.journal.opsCount(buys.length, sells.length, otherCount, invCount)}
-                </b>
-              </div>
-              <div className="js-item" title={t.journal.tipCommission}>
-                <span className="js-label">{t.journal.commissionTotal}</span>
-                <b className="js-value bad">−{moneyCur(commissionTotal, cur)}</b>
-              </div>
+          {/* 2. компактная сводка */}
+          <div className="card journal-summary">
+            <div className="js-item" title={t.journal.tipSalesProfit}>
+              <span className="js-label">{t.journal.salesProfit}</span>
+              <b className={`js-value ${total >= 0 ? 'ok' : 'bad'}`}>
+                {total >= 0 ? '+' : ''}
+                {moneyCur(total, cur)}
+              </b>
             </div>
+            <div className="js-item js-item-ops" title={t.journal.tipOperations}>
+              <span className="js-label">{t.journal.operations}</span>
+              <b className="js-value js-ops">
+                {t.journal.opsCount(buys.length, sells.length, otherCount, invCount)}
+              </b>
+            </div>
+            <div className="js-item" title={t.journal.tipCommission}>
+              <span className="js-label">{t.journal.commissionTotal}</span>
+              <b className="js-value bad">−{moneyCur(commissionTotal, cur)}</b>
+            </div>
+          </div>
 
-            <div className={`card journal-chart ${chartOpen ? 'open' : ''}`}>
-              <div className="curve-head">
-                <div className="card-title">{t.journal.curveTitle}</div>
-                <div className="journal-chart-tools">
-                  <PeriodFilter value={period} onChange={setPeriod} />
-                  <button
-                    type="button"
-                    className={`icon-btn journal-chart-toggle ${chartOpen ? 'open' : ''}`}
-                    onClick={() => setChartOpen((v) => !v)}
-                    aria-expanded={chartOpen}
-                    aria-label={t.journal.curveTitle}
-                    title={t.journal.curveTitle}
-                  >
-                    <Icon name="down" size={14} />
-                  </button>
-                </div>
+          {/* 3. кривая профита — на всю ширину, как таблица ниже */}
+          <div className={`card journal-chart ${chartOpen ? 'open' : ''}`}>
+            <div className="curve-head">
+              <div className="card-title">{t.journal.curveTitle}</div>
+              <div className="journal-chart-tools">
+                <PeriodFilter value={period} onChange={setPeriod} />
+                <button
+                  type="button"
+                  className={`icon-btn journal-chart-toggle ${chartOpen ? 'open' : ''}`}
+                  onClick={() => setChartOpen((v) => !v)}
+                  aria-expanded={chartOpen}
+                  aria-label={t.journal.curveTitle}
+                  title={t.journal.curveTitle}
+                >
+                  <Icon name="down" size={14} />
+                </button>
               </div>
-              {chartOpen && (
-                <LineChart
-                  key={period}
-                  points={cumPoints}
-                  currency={cur}
-                  height={128}
-                  valueLabel={t.journal.thProfit}
-                />
-              )}
             </div>
+            {chartOpen && (
+              <LineChart
+                key={period}
+                points={cumPoints}
+                currency={cur}
+                height={190}
+                valueLabel={t.journal.thProfit}
+              />
+            )}
           </div>
 
           {/* 3. фильтры — в одну строку */}

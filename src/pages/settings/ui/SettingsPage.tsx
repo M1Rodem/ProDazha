@@ -534,7 +534,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
 
         {show('look') && (
           <>
-            <div className="card">
+            <div className="card look-card">
               <div className="card-title">{t.settings.lookTitle}</div>
               <div className="fld row">
                 <span>{t.settings.currency}</span>
@@ -561,7 +561,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                 />
               </div>
             </div>
-            <div className="card">
+            <div className="card look-card">
               <div className="card-title">{t.settings.accent}</div>
               <div className="accent-previews">
                 {(['amber', 'green', 'cyan', 'red', 'pink'] as const).map((a) => (
@@ -587,7 +587,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
 
         {show('about') && (
           <>
-            <div className="card">
+            <div className="card wide">
               <div className="card-title">{t.settings.aboutTitle}</div>
               <div className="about">
                 <div className="about-logo">
@@ -630,7 +630,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
             </div>
 
             {/* поддержать разработчика: карточки сервисов; обводка блока реагирует на мышку (ray) */}
-            <div className="card support-block ray" ref={supportRef}>
+            <div className="card wide support-block ray" ref={supportRef}>
               <div className="support-head">
                 <div className="support-heart">
                   <Icon name="heart" size={18} />
@@ -689,7 +689,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
 
         {show('data') && (
           <>
-            <div className="card">
+            <div className="card wide">
               <div className="card-head">
                 <div className="card-title">{t.settings.dataTitle}</div>
                 <div className="hint muted">
@@ -729,7 +729,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
             </div>
 
             {/* автобэкапы: список, восстановление, ручное создание */}
-            <div className="card bk-card ray">
+            <div className="card wide bk-card ray">
               <div className="bk-head">
                 <div className="bk-head-text">
                   <span className="bk-title">{t.settings.backupsTitle}</span>

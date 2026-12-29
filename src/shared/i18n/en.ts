@@ -523,6 +523,10 @@ export const en: Dictionary = {
     notBought: 'No purchases yet',
     notSold: 'No sales yet',
     openTitle: 'Buy & sell history',
+    recentOps: 'Recent operations',
+    recentEmpty: 'No operations for this item yet',
+    stockChip: (n: number) => `In stock: ${n} pcs`,
+    qtyPcs: (n: number) => `${n} pcs`,
   },
   ads: {
     lineMode: 'Price line',

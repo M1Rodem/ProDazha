@@ -158,7 +158,7 @@
 
 /* сводка склада: карточка «Ожидаемый профит за всё» + компактные мини-статы */
 .stock-summary {
-  display: grid; grid-template-columns: minmax(240px, 1.15fr) minmax(0, 2fr);
+  display: grid; grid-template-columns: minmax(260px, 1.2fr) minmax(0, 2fr);
   gap: 12px; align-items: stretch;
 }
 @media (max-width: 900px) { .stock-summary { grid-template-columns: 1fr; } }
@@ -175,7 +175,14 @@
 .stock-profit-hero .stat-label { display: flex; align-items: center; gap: 6px; }
 .stock-profit-hero .stat-value { font-size: 26px; margin-top: 4px; }
 .stock-profit-hero .stat-sub { margin-top: 2px; }
-.stock-mini-stats { margin-bottom: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stock-mini-stats {
+  margin-bottom: 0; height: 100%; align-items: stretch;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.stock-mini-stats .stat.mini {
+  display: flex; flex-direction: column; justify-content: center;
+  height: 100%; padding: 10px 14px;
+}
 @media (max-width: 1100px) { .stock-mini-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .stock-mini-stats { grid-template-columns: 1fr; } }
 .stock-view-seg .seg-btn { height: 36px; padding: 0 12px; font-size: 13px; }

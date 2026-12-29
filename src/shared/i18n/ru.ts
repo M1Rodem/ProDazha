@@ -542,6 +542,10 @@ export const ru = {
     notBought: 'Пока не покупал',
     notSold: 'Пока не продавал',
     openTitle: 'История закупок и продаж',
+    recentOps: 'Последние операции',
+    recentEmpty: 'Операций по этому предмету пока нет',
+    stockChip: (n: number) => `На складе: ${n} шт`,
+    qtyPcs: (n: number) => `${n} шт`,
   },
   ads: {
     lineMode: 'Прайс-строка',

@@ -2,8 +2,10 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  align-items: start;
+  align-items: stretch;
 }
+.look-card { display: flex; flex-direction: column; min-height: 158px; }
+.look-card .accent-previews { flex: 1; align-items: center; }
 @media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } }
 .settings-grid .wide { grid-column: 1 / -1; }
 .settings-grid > .card { margin-bottom: 0; animation: settingsTabIn 0.16s ease; }
@@ -184,9 +186,10 @@ html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background
 
 /* ── данные: карточки действий и бэкапы ── */
 .data-actions {
-  display: grid; grid-template-columns: 1fr; gap: 8px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
   margin-bottom: 0;
 }
+@media (max-width: 900px) { .data-actions { grid-template-columns: 1fr; } }
 .data-action {
   display: flex; align-items: center; gap: 11px;
   padding: 10px 12px; border-radius: 10px; cursor: pointer; text-align: left;

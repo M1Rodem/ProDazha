@@ -6,7 +6,7 @@ import { useI18n } from '@/shared/i18n';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { useDialog } from '@/shared/lib/useDialog';
 import { avgBuyPrice, itemCostBasis } from '@/shared/lib/calc';
-import { moneyCur, moneyCurDecimal } from '@/shared/lib/format';
+import { dt, moneyCur, moneyCurDecimal } from '@/shared/lib/format';
 import PeriodFilter, { periodStart, type Period } from '@/shared/ui/PeriodFilter';
 import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
@@ -24,7 +24,7 @@ interface Props {
   onSell(): void;
 }
 
-/** Модалка предмета: кривые закупки/продажи, средние цены и вся статистика */
+/** Модалка предмета: KPI, кривые закупки/продажи, средние цены и последние операции */
 export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSell }: Props): ReactElement {
   const { t } = useI18n();
   const { state } = useApp();
@@ -78,8 +78,14 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
   const boughtSum = buys.reduce((s, d) => s + d.paid, 0);
   const soldQty = sells.reduce((s, d) => s + d.qty, 0);
   const soldNet = sells.reduce((s, d) => s + d.got, 0);
+  const avgSell = soldQty > 0 ? soldNet / soldQty : null;
   const profitAll = sells.reduce((s, d) => s + d.profit, 0);
   const stock = Math.max(0, item.stock);
+  // последние операции по предмету (самые свежие сверху)
+  const recentOps = useMemo(
+    () => [...mine].sort((a, b) => b.ts - a.ts).slice(0, 12),
+    [mine],
+  );
 
   if (!visible) return <></>;
 
@@ -93,91 +99,160 @@ export default function ItemInfoModal({ item, deals, open, onClose, onBuy, onSel
         aria-label={item.name}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="card-head">
+        <div className="card-head ii-top">
           <div className="ii-head">
             <ItemImg
               auctionId={item.auctionId}
               category={item.category}
               name={item.name}
-              size={44}
+              size={46}
               iconData={item.iconData}
             />
-            <div className="card-title">{item.name}</div>
-          </div>
-          <button className="icon-btn" title={t.common.close} aria-label={t.common.close} onClick={onClose}>
-            <Icon name="close" size={14} />
-          </button>
-        </div>
-
-        <PeriodFilter value={period} onChange={setPeriod} />
-
-        <div className="ii-sec">
-          <div className="ii-charts">
-            <div className="ii-chart">
-              <div className="ii-chart-title">
-                <Icon name="cart" size={12} /> {t.itemInfo.buyCurve}
+            <div className="ii-head-text">
+              <div className="card-title">{item.name}</div>
+              <div className="ii-chips">
+                <span className="chip tone-ok">{t.itemInfo.stockChip(stock)}</span>
+                {avgBuy != null && (
+                  <span className="ii-chip-muted">
+                    {t.itemInfo.avgBuy}:{' '}
+                    <b className="mono">{moneyCurDecimal(avgBuy, cur)}</b>
+                  </span>
+                )}
               </div>
-              {buyPoints.length >= 2 ? (
-                <LineChart key={`b-${period}`} points={buyPoints} currency={cur} height={150} valueLabel={t.buy.thPrice} />
-              ) : (
-                <div className="spark-empty ii-empty">{t.itemInfo.notBought}</div>
-              )}
             </div>
-            <div className="ii-chart">
-              <div className="ii-chart-title">
-                <Icon name="trend" size={12} /> {t.itemInfo.sellCurve}
-              </div>
-              {sellPoints.length >= 2 ? (
-                <LineChart key={`s-${period}`} points={sellPoints} currency={cur} height={150} valueLabel={t.sell.thPrice} />
-              ) : (
-                <div className="spark-empty ii-empty">{t.itemInfo.notSold}</div>
-              )}
-            </div>
+          </div>
+          <div className="ii-head-right">
+            <PeriodFilter value={period} onChange={setPeriod} />
+            <button className="icon-btn" title={t.common.close} aria-label={t.common.close} onClick={onClose}>
+              <Icon name="close" size={14} />
+            </button>
           </div>
         </div>
 
-        <div className="ii-sec">
-          <div className="ii-averages">
-            <div className="ii-avg">
-              <span className="muted">{t.itemInfo.avgBuy}</span>
-              <b className="mono">{avgBuy != null ? moneyCurDecimal(avgBuy, cur) : '—'}</b>
-            </div>
-          <div className="ii-avg">
-            <span className="muted">{t.itemInfo.avgSell}</span>
-            <b className="mono">
-              {soldQty > 0
-                ? moneyCurDecimal(soldNet / soldQty, cur)
-                : '—'}
-            </b>
+        {/* ключевые цифры по предмету */}
+        <div className="ii-kpi">
+          <div className="ii-kpi-card">
+            <span className="ii-kpi-label">{t.itemInfo.bought}</span>
+            <b className="ii-kpi-val mono">{t.itemInfo.qtyPcs(boughtQty)}</b>
+            <span className="ii-kpi-sub mono">{moneyCur(boughtSum, cur)}</span>
           </div>
-          <div className="ii-avg">
-            <span className="muted">{t.itemInfo.priceNow}</span>
-            <b className="mono accent">{moneyCur(item.sell, cur)}</b>
+          <div className="ii-kpi-card">
+            <span className="ii-kpi-label">{t.itemInfo.sold}</span>
+            <b className="ii-kpi-val mono">{t.itemInfo.qtyPcs(soldQty)}</b>
+            <span className="ii-kpi-sub mono">{moneyCur(soldNet, cur)}</span>
           </div>
-          <div className="ii-avg">
-            <span className="muted">{t.itemInfo.costNow}</span>
-            <b className="mono">{moneyCur(costUnit, cur)}</b>
+          <div className="ii-kpi-card">
+            <span className="ii-kpi-label">{t.itemInfo.inStockNow}</span>
+            <b className="ii-kpi-val mono">{t.itemInfo.qtyPcs(stock)}</b>
+            <span className="ii-kpi-sub mono accent">{moneyCur(item.sell, cur)}</span>
           </div>
-        </div>
-        </div>
-
-        <div className="ii-sec ii-stats mono">
-          <div>
-            {t.itemInfo.bought}: <b>{boughtQty}</b> {t.dashboard.pcs} / {moneyCur(boughtSum, cur)}
-          </div>
-          <div>
-            {t.itemInfo.sold}: <b>{soldQty}</b> {t.dashboard.pcs} / {moneyCur(soldNet, cur)}
-          </div>
-          <div>
-            {t.itemInfo.inStockNow}: <b>{stock}</b>
-          </div>
-          <div>
-            {t.itemInfo.profitAll}:{' '}
-            <b className={profitAll >= 0 ? 'accent' : 'bad'}>
+          <div className={`ii-kpi-card ii-kpi-profit ${profitAll < 0 ? 'neg' : ''}`}>
+            <span className="ii-kpi-label">{t.itemInfo.profitAll}</span>
+            <b className={`ii-kpi-val mono ${profitAll >= 0 ? 'ok' : 'bad'}`}>
               {profitAll >= 0 ? '+' : ''}
               {moneyCur(profitAll, cur)}
             </b>
+            <span className="ii-kpi-sub mono">
+              {t.itemInfo.costNow}: {moneyCur(costUnit, cur)}
+            </span>
           </div>
+        </div>
+
+        {/* кривые закупки и продажи */}
+        <div className="ii-charts">
+          <div className="ii-chart">
+            <div className="ii-chart-head">
+              <div className="ii-chart-title">
+                <Icon name="cart" size={13} /> {t.itemInfo.buyCurve}
+              </div>
+              <span className="ii-chart-avg mono">
+                {t.itemInfo.avgBuy}: {avgBuy != null ? moneyCurDecimal(avgBuy, cur) : '—'}
+              </span>
+            </div>
+            {buyPoints.length >= 2 ? (
+              <LineChart key={`b-${period}`} points={buyPoints} currency={cur} height={170} valueLabel={t.buy.thPrice} />
+            ) : (
+              <div className="spark-empty ii-empty">{t.itemInfo.notBought}</div>
+            )}
+          </div>
+          <div className="ii-chart">
+            <div className="ii-chart-head">
+              <div className="ii-chart-title">
+                <Icon name="trend" size={13} /> {t.itemInfo.sellCurve}
+              </div>
+              <span className="ii-chart-avg mono">
+                {t.itemInfo.avgSell}: {avgSell != null ? moneyCurDecimal(avgSell, cur) : '—'}
+              </span>
+            </div>
+            {sellPoints.length >= 2 ? (
+              <LineChart key={`s-${period}`} points={sellPoints} currency={cur} height={170} valueLabel={t.sell.thPrice} />
+            ) : (
+              <div className="spark-empty ii-empty">{t.itemInfo.notSold}</div>
+            )}
+          </div>
+        </div>
+
+        {/* последние операции по предмету */}
+        <div className="ii-recent">
+          <div className="ii-recent-head">
+            <div className="ii-chart-title">
+              <Icon name="book" size={13} /> {t.itemInfo.recentOps}
+            </div>
+            {recentOps.length > 0 && <span className="hint muted">{recentOps.length}</span>}
+          </div>
+          {recentOps.length === 0 ? (
+            <div className="hint muted ii-recent-empty">{t.itemInfo.recentEmpty}</div>
+          ) : (
+            <div className="ii-ops-list">
+              {recentOps.map((d) => (
+                <div className="ii-op-row" key={d.id}>
+                  <span className="ii-op-date muted">{dt(d.ts)}</span>
+                  <span
+                    className={`chip ${
+                      d.kind === 'buy' ? 'tone-warn' : d.kind === 'sell' ? 'tone-ok' : ''
+                    }`}
+                  >
+                    {d.kind === 'buy'
+                      ? t.journal.dealBuy
+                      : d.kind === 'sell'
+                        ? t.journal.dealSell
+                        : d.kind === 'inventory'
+                          ? t.journal.inventory
+                          : t.journal.other}
+                  </span>
+                  <span className="ii-op-qty mono">
+                    {d.qty} {t.dashboard.pcs}
+                  </span>
+                  <span className="ii-op-price mono muted">
+                    {d.kind === 'sell'
+                      ? `${moneyCur(d.qty > 0 ? d.got / d.qty : 0, cur)}/${t.sell.pcs}`
+                      : d.price > 0
+                        ? moneyCur(d.price, cur)
+                        : '—'}
+                  </span>
+                  <span className="ii-op-sum mono">
+                    {d.kind === 'sell' && <span className="ok">+{moneyCur(d.got, cur)}</span>}
+                    {d.kind === 'buy' && <span className="bad">−{moneyCur(d.paid, cur)}</span>}
+                    {d.kind === 'other' && (
+                      <span className={d.got > 0 ? 'ok' : 'bad'}>
+                        {d.got > 0 ? `+${moneyCur(d.got, cur)}` : `−${moneyCur(d.paid, cur)}`}
+                      </span>
+                    )}
+                    {d.kind === 'inventory' && <span className="muted">—</span>}
+                  </span>
+                  <span
+                    className={`ii-op-profit mono ${
+                      d.kind === 'sell' ? (d.profit >= 0 ? 'ok' : 'bad') : 'muted'
+                    }`}
+                  >
+                    {d.kind === 'sell'
+                      ? `${d.profit >= 0 ? '+' : ''}${moneyCur(d.profit, cur)}`
+                      : '—'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="btn-row ii-actions" style={{ justifyContent: 'flex-end' }}>

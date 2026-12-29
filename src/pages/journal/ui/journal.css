@@ -1,45 +1,44 @@
-/* ── Журнал: компактный верх, фильтры в строку, таблица — главный объект с одним скроллом ── */
-.journal-page {
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - 112px);
-  min-height: 560px;
-}
-.journal-page > .card,
-.journal-page > .journal-top { flex-shrink: 0; }
+/* ── Журнал: сводка, кривая на всю ширину, фильтры в строку, таблица с липкой шапкой ── */
+.journal-page { display: block; }
 
-.journal-top {
-  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 10px; margin-bottom: 10px; align-items: stretch;
-}
-@media (max-width: 1000px) { .journal-top { grid-template-columns: 1fr; } }
-
+/* горизонтальная сводка */
 .journal-summary {
-  display: flex; flex-direction: column; justify-content: center; gap: 7px;
-  margin-bottom: 0; padding: 11px 16px;
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 0;
+  margin-bottom: 12px; padding: 11px 16px;
 }
-.js-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
-.js-item + .js-item { border-top: 1px solid var(--border-soft); padding-top: 7px; }
+.js-item {
+  display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1 1 auto;
+  padding: 0 18px;
+  border-left: 1px solid var(--border-soft);
+}
+.js-item:first-child { border-left: none; padding-left: 0; }
+.js-item:last-child { justify-content: flex-end; padding-right: 0; }
+@media (max-width: 900px) {
+  .journal-summary { flex-direction: column; align-items: stretch; gap: 7px; }
+  .js-item { border-left: none; padding: 0; justify-content: space-between; }
+  .js-item + .js-item { border-top: 1px solid var(--border-soft); padding-top: 7px; }
+}
 .js-label { color: var(--muted); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
 .js-value {
-  font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums;
+  font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums;
   white-space: nowrap; text-align: right;
 }
 .js-ops { font-size: 13px; font-weight: 550; color: var(--text); white-space: normal; }
 
-.journal-chart { margin-bottom: 0; padding: 11px 16px 12px; }
-.journal-chart .curve-head { margin-bottom: 8px; }
+/* кривая профита — во всю ширину страницы */
+.journal-chart { margin-bottom: 12px; padding: 14px 18px 16px; }
+.journal-chart .curve-head { margin-bottom: 10px; }
 .journal-chart:not(.open) .curve-head { margin-bottom: 0; }
 .journal-chart-tools { display: flex; align-items: center; gap: 8px; }
 .journal-chart-toggle { width: 26px; height: 26px; border-radius: 7px; }
 .journal-chart-toggle svg { transition: transform 0.18s ease; }
 .journal-chart-toggle.open svg { transform: rotate(180deg); }
 
-/* фильтры — одна строка (на узком окне горизонтальная прокрутка) */
+/* фильтры — одна строка, без обрезки выпадающих списков: wrap вместо overflow */
 .journal-filters {
-  display: flex; gap: 10px; align-items: flex-end; flex-wrap: nowrap;
-  margin-bottom: 10px; padding: 9px 14px;
-  overflow-x: auto;
+  display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;
+  margin-bottom: 12px; padding: 9px 14px;
+  overflow: visible;
 }
 .jf-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex-shrink: 0; }
 .jf-label { font-size: 12px; font-weight: 500; color: var(--muted); }
@@ -47,7 +46,7 @@
 .jf-group .sel-box { min-height: 32px; height: 32px; padding: 0 9px; font-size: 13px; }
 .jf-type { width: 122px; }
 .jf-channel { width: 130px; }
-.jf-item { flex: 1 1 180px; min-width: 150px; }
+.jf-item { flex: 1 1 180px; min-width: 150px; max-width: 320px; }
 .jf-day-g { width: auto; }
 .jf-day { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
 .jf-day .sel-wrap { width: 132px; }
@@ -63,13 +62,9 @@
 .jf-reset.show { opacity: 1; pointer-events: auto; }
 .jf-reset:hover { color: var(--text); border-color: var(--border); }
 
-/* карточка «Все операции» — растягивается на остаток высоты */
-.journal-ops-card {
-  flex: 1 1 auto; min-height: 0;
-  display: flex; flex-direction: column;
-  margin-bottom: 0;
-}
-.journal-ops-head { align-items: center; margin-bottom: 8px; flex-shrink: 0; }
+/* карточка «Все операции» */
+.journal-ops-card { margin-bottom: 0; }
+.journal-ops-head { align-items: center; margin-bottom: 8px; }
 .journal-month { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
 .jm-label { color: var(--muted); }
 .jm-sep { width: 1px; height: 12px; background: var(--border); }
@@ -102,7 +97,7 @@
 
 /* таблица операций: один скролл внутри карточки, липкая шапка */
 .journal-tbl-wrap {
-  flex: 1 1 auto; min-height: 180px; max-height: none;
+  max-height: 520px;
   overflow: auto;
   border: 1px solid var(--border-soft); border-radius: 9px;
 }
