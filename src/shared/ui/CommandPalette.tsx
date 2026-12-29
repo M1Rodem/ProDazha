@@ -80,6 +80,7 @@ export default function CommandPalette({
   const { t } = useI18n();
   const [q, setQ] = useState('');
   const [cursor, setCursor] = useState(0);
+  const [openTick, setOpenTick] = useState(0);
   const [recentIds, setRecentIds] = useState<string[]>(() => loadRecentIds());
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -90,6 +91,7 @@ export default function CommandPalette({
     if (open) {
       setQ('');
       setCursor(0);
+      setOpenTick((v) => v + 1);
       setRecentIds(loadRecentIds());
       window.setTimeout(() => inputRef.current?.focus(), 0);
     }
@@ -315,8 +317,9 @@ export default function CommandPalette({
           {filtered.length === 0 && <div className="palette-empty">{t.palette.noMatch}</div>}
           {filtered.map((c, i) => (
             <button
-              key={c.key}
+              key={`${openTick}-${c.key}`}
               className={`palette-item ${i === cursor ? 'hl' : ''}`}
+              style={i < 8 ? { animationDelay: `${i * 14}ms` } : undefined}
               onMouseEnter={() => setCursor(i)}
               onClick={() => run(c)}
             >

@@ -14,12 +14,12 @@
   color: var(--text);
   font-size: 12.5px; line-height: 1.45; font-weight: 400;
   pointer-events: none;
-  animation: tipIn 0.12s ease;
+  animation: tipIn 0.14s cubic-bezier(0.16, 1, 0.3, 1);
   text-align: left;
   white-space: normal;
 }
-.tip.top { transform: translate(-50%, -100%); }
-.tip.bottom { transform: translate(-50%, 0); }
+.tip.top { transform: translate(-50%, -100%); animation-name: tipInTop; }
+.tip.bottom { transform: translate(-50%, 0); animation-name: tipInBottom; }
 .tip::after {
   content: '';
   position: absolute; left: var(--tip-arrow-x, 50%); width: 8px; height: 8px;
@@ -32,4 +32,11 @@
 .tip-title { color: var(--accent); font-size: 12.5px; font-weight: 700; }
 .tip-text { color: var(--muted); }
 .tip-text b { color: var(--text); font-weight: 600; }
-@keyframes tipIn { from { opacity: 0; } }
+@keyframes tipInTop {
+  from { opacity: 0; transform: translate(-50%, calc(-100% + 3px)); }
+  to { opacity: 1; transform: translate(-50%, -100%); }
+}
+@keyframes tipInBottom {
+  from { opacity: 0; transform: translate(-50%, -3px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}

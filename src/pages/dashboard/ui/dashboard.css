@@ -13,7 +13,7 @@
 .gift-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gift-row-nums { font-size: 12.5px; margin-top: 3px; color: var(--muted); }
 .mbar { height: 4px; border-radius: 4px; background: var(--border-soft); margin-top: 6px; overflow: hidden; }
-.mbar-fill { height: 100%; border-radius: 4px; }
+.mbar-fill { width: 100%; height: 100%; border-radius: 4px; transform-origin: left center; transition: transform 0.5s var(--ease-move); }
 .deal-mini { display: flex; flex-direction: column; }
 .deal-mini-row {
   display: grid; grid-template-columns: 86px 78px minmax(0, 1fr) auto;

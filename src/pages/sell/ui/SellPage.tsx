@@ -277,6 +277,8 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
       run: undoThis,
     });
     patchSell({ qty: 0, amount: 0, amountAuto: true });
+    setSuccess(true);
+    window.setTimeout(() => setSuccess(false), 700);
   }
 
   // Ctrl+Enter — записать продажу текущей позиции
@@ -286,6 +288,15 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
     : qty <= 0
       ? t.sell.needQty
       : t.sell.needAmount;
+  // успешная запись: короткий зелёный пульс «Итого» и морф кнопки в галочку
+  const [success, setSuccess] = useState(false);
+  // при переходе в disabled (после сброса формы) — однократный мягкий «шейк» кнопки
+  const [shakeTick, setShakeTick] = useState(0);
+  const wasDisabled = useRef(true);
+  useEffect(() => {
+    if (disabled && !wasDisabled.current) setShakeTick((v) => v + 1);
+    wasDisabled.current = disabled;
+  }, [disabled]);
   const submittingRef = useRef(false);
   const submitRef = useRef<() => void>(() => {});
   submitRef.current = () => {
@@ -300,12 +311,12 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   const sales = deals.filter((d) => d.kind === 'sell').slice(0, 5);
 
   // «Итого»: все суммы плавно накручиваются при изменении ввода, не только прибыль
-  const grossAnim = useCountUp(gross);
-  const commissionAnim = useCountUp(commissionValue);
-  const netAnim = useCountUp(net);
-  const costAnim = useCountUp(cost);
-  const capitalAnim = useCountUp(capitalAfter);
-  const profitAnim = useCountUp(profit);
+  const grossAnim = useCountUp(gross, 220);
+  const commissionAnim = useCountUp(commissionValue, 220);
+  const netAnim = useCountUp(net, 220);
+  const costAnim = useCountUp(cost, 220);
+  const capitalAnim = useCountUp(capitalAfter, 220);
+  const profitAnim = useCountUp(profit, 220);
 
   return (
     <div className="page">
@@ -523,7 +534,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
           </div>
         </div>
 
-        <div className="card result">
+        <div className={`card result ${success ? 'success' : ''}`}>
           <div className="card-title">{t.sell.resultTitle}</div>
           <div className="res-row">
             <span>{t.sell.buyerPays}</span>
@@ -559,9 +570,13 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               {moneyCur(profitAnim, cur)}
             </b>
           </div>
-          {disabled ? (
-            <Tooltip title={t.sell.record} text={disabledReason}>
-              <button className="btn btn-accent wide-btn" disabled>
+          {success ? (
+            <button className="btn btn-accent wide-btn sold-done" disabled>
+              <Icon name="check" size={15} /> {t.sell.record}
+            </button>
+          ) : disabled ? (
+            <Tooltip key={`dis-${shakeTick}`} title={t.sell.record} text={disabledReason}>
+              <button className={`btn btn-accent wide-btn ${shakeTick > 0 ? 'shake' : ''}`} disabled>
                 <Icon name="sell" size={15} /> {t.sell.record}
               </button>
             </Tooltip>

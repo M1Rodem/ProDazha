@@ -15,6 +15,7 @@ import { makeItem } from '@/entities/item/model/makeItem';
 import type { Settings } from '@/entities/settings/model/types';
 import { SUPPORT_LINKS } from '@/shared/lib/support';
 import { matchesSearch } from '@/shared/lib/search';
+import { scrollBehavior } from '@/shared/lib/motion';
 import { CloudTipsLogo, GitHubLogo } from '@/shared/ui/SupportIcons';
 import { appVersion } from '@/shared/lib/version';
 import { toast } from '@/shared/lib/toast';
@@ -281,7 +282,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
     setTab('about');
     setSearch('');
     window.setTimeout(() => {
-      supportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      supportRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
       supportRef.current?.classList.add('flash');
       window.setTimeout(() => supportRef.current?.classList.remove('flash'), 1800);
     }, 140);
@@ -297,7 +298,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
     window.setTimeout(() => {
       const el = itemsCardRef.current;
       if (!el) return;
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
       el.classList.add('flash');
       window.setTimeout(() => el.classList.remove('flash'), 1800);
       el.querySelector<HTMLInputElement>('.picker-input')?.focus({ preventScroll: true });

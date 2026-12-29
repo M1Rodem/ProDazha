@@ -21,9 +21,17 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
   const ref = useRef<HTMLDivElement>(null);
   useDialog(ref, visible, onClose);
   const [step, setStep] = useState(0);
+  const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
+  const goStep = (next: number): void => {
+    setDir(next < step ? 'back' : 'fwd');
+    setStep(next);
+  };
   // при повторном открытии обучение начинается с первого шага
   useEffect(() => {
-    if (open) setStep(0);
+    if (open) {
+      setStep(0);
+      setDir('fwd');
+    }
   }, [open]);
   const steps = t.onboarding.steps;
   const last = step >= steps.length - 1;
@@ -55,7 +63,7 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
         onClick={(e) => e.stopPropagation()}
       >
         <div className="ob-top">
-          <div className="ob-badge">
+          <div className={`ob-badge ${last ? 'done' : ''}`}>
             <Icon name="book" size={22} />
           </div>
           <div className="ob-top-text">
@@ -69,24 +77,26 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
           </div>
         </div>
 
-        <div className="ob-title">{current.title}</div>
-        <div className="ob-text">{current.text}</div>
+        <div key={step} className={`ob-step-body ${dir === 'back' ? 'back' : 'fwd'}`}>
+          <div className="ob-title">{current.title}</div>
+          <div className="ob-text">{current.text}</div>
 
-        {last && (
-          <div className="ob-keys">
-            {t.onboarding.hotkeys.map((h) => (
-              <div className="ob-key" key={h.key}>
-                <kbd>{h.key}</kbd>
-                <span>{h.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
+          {last && (
+            <div className="ob-keys">
+              {t.onboarding.hotkeys.map((h) => (
+                <div className="ob-key" key={h.key}>
+                  <kbd>{h.key}</kbd>
+                  <span>{h.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
         <div className="ob-actions">
           <div className="ob-actions-side">
             {step > 0 && (
-              <button className="btn" onClick={() => setStep((s) => s - 1)}>
+              <button className="btn" onClick={() => goStep(step - 1)}>
                 {t.onboarding.back}
               </button>
             )}
@@ -99,7 +109,7 @@ export default function OnboardingModal({ open, onClose, onGo }: Props): ReactEl
               <button
                 className="btn btn-accent"
                 data-autofocus
-                onClick={() => setStep((s) => s + 1)}
+                onClick={() => goStep(step + 1)}
               >
                 {t.onboarding.next}
               </button>

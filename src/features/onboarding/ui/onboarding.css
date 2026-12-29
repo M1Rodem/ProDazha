@@ -17,11 +17,32 @@
 .ob-progress { display: flex; align-items: center; gap: 5px; }
 .ob-dot {
   width: 18px; height: 4px; border-radius: 999px;
-  background: var(--border); transition: background 0.2s, width 0.2s;
+  background: var(--border);
+  transition: background 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .ob-dot.done { background: color-mix(in srgb, var(--accent) 55%, transparent); }
-.ob-dot.on { background: var(--accent); width: 30px; }
-.ob-step { margin-left: 6px; font-size: 12.5px; color: var(--muted); }
+.ob-dot.on { background: var(--accent); transform: scale(1.35); }
+.ob-step { margin-left: 6px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ob-badge.done { animation: obBadgePop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes obBadgePop { 50% { transform: scale(1.12); } }
+
+/* смена шага: направленный слайд ±14px + fade, заголовок/текст/клавиши с лёгким стаггером */
+.ob-step-body { will-change: transform, opacity; }
+.ob-step-body.fwd { animation: obStepFwd 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.ob-step-body.back { animation: obStepBack 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes obStepFwd { from { opacity: 0; transform: translateX(14px); } }
+@keyframes obStepBack { from { opacity: 0; transform: translateX(-14px); } }
+.ob-step-body > * { animation: obChildIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.ob-step-body > *:nth-child(2) { animation-delay: 0.025s; }
+.ob-step-body > *:nth-child(3) { animation-delay: 0.05s; }
+@keyframes obChildIn { from { opacity: 0; transform: translateY(4px); } }
+.ob-keys .ob-key { animation: obChildIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.ob-keys .ob-key:nth-child(1) { animation-delay: 0.04s; }
+.ob-keys .ob-key:nth-child(2) { animation-delay: 0.06s; }
+.ob-keys .ob-key:nth-child(3) { animation-delay: 0.08s; }
+.ob-keys .ob-key:nth-child(4) { animation-delay: 0.1s; }
+.ob-keys .ob-key:nth-child(5) { animation-delay: 0.12s; }
+.ob-keys .ob-key:nth-child(6) { animation-delay: 0.14s; }
 
 .ob-title {
   font-size: 19px; font-weight: 800; letter-spacing: 0.01em; color: var(--text);

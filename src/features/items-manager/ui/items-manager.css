@@ -27,7 +27,15 @@
 }
 .modal-row-main { min-height: 40px; }
 .modal-row.row-dim { opacity: 0.45; filter: grayscale(0.25); }
-.modal-row.drag-placeholder { opacity: 0; }
+/* слот, куда встанет перетаскиваемый предмет: пунктирная подсветка места вставки */
+.modal-row.drag-placeholder {
+  opacity: 1;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.modal-list > .modal-row { animation: rowIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes rowIn { from { opacity: 0; transform: translateY(4px); } }
 /* анимация удаления: ряд уезжает вправо и растворяется */
 .modal-row.removing { animation: rowOut 0.18s ease forwards; pointer-events: none; }
 @keyframes rowOut { to { opacity: 0; transform: translateX(26px); } }

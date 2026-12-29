@@ -22,7 +22,7 @@
 
 /* ── refresh: дуги прорисовываются, наконечники впрыгивают ── */
 :is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='refresh'] .ai-r-arc {
-  animation: aiDraw 0.55s ease-out;
+  animation: aiDraw 0.45s ease-out;
 }
 :is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='refresh'] .ai-r-head {
   animation: aiPop 0.3s cubic-bezier(0.34, 1.4, 0.5, 1) 0.28s backwards;
@@ -30,10 +30,10 @@
 
 /* ── gear: один оборот с разгоном и торможением, втулка пульсирует ── */
 :is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='gear'] .ai-gear-ring {
-  animation: aiGearSpin 0.7s cubic-bezier(0.45, 0, 0.35, 1);
+  animation: aiGearSpin 0.45s cubic-bezier(0.45, 0, 0.35, 1);
 }
 :is(.btn, .icon-btn, .nav-item, .stat-label):hover [data-icon='gear'] .ai-gear-hub {
-  animation: aiHubPulse 0.7s ease;
+  animation: aiHubPulse 0.45s ease;
 }
 
 /* ── globe: сфера собирается — круг, меридиан, экватор ── */
@@ -382,3 +382,10 @@
 @media (prefers-reduced-motion: reduce) {
   .icon-wrap [class*='ai-'] { animation: none !important; }
 }
+
+/* плотные списки и таблицы: иконки-действия без многочастных анимаций на hover (меньше визуального шума) */
+.tbl .icon-btn:hover [data-icon] *,
+.deal-actions .icon-btn:hover [data-icon] *,
+.stock-info-btn:hover [data-icon] *,
+.bk-actions .icon-btn:hover [data-icon] *,
+.stock-tbl .icon-btn:hover [data-icon] * { animation: none !important; }

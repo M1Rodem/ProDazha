@@ -72,7 +72,7 @@
   height: 32px; padding: 0 10px; font-size: 12.5px; font-weight: 500; border-radius: 8px;
   background: none; border: 1px solid transparent; color: var(--muted);
   opacity: 0; pointer-events: none;
-  transition: opacity 0.14s ease, color 0.12s ease, border-color 0.12s ease;
+  transition: opacity 0.14s ease, color 0.12s ease, border-color 0.12s ease, transform 0.16s var(--ease-out);
 }
 .jf-reset.show { opacity: 1; pointer-events: auto; }
 .jf-reset:hover { color: var(--text); border-color: var(--border); }
@@ -109,6 +109,13 @@
 /* подсветка строки операции при переходе с Дашборда / Скупки / Продажи */
 .journal-tbl tr.flash-row td { animation: journalFlash 1.4s ease; }
 @keyframes journalFlash { 0% { background: var(--accent-soft); } }
+/* смена фильтров: мягкий кроссфейд таблицы; строки появляются коротким стаггером */
+.journal-tbl-wrap { animation: journalFade 0.16s var(--ease-out); }
+.journal-tbl tbody tr.j-row { animation: journalRowIn 0.18s var(--ease-out) both; }
+@keyframes journalFade { from { opacity: 0; } }
+@keyframes journalRowIn { from { opacity: 0; transform: translateY(4px); } }
+.chart-fade { animation: chartFade 0.24s var(--ease-out); }
+@keyframes chartFade { from { opacity: 0; } }
 
 /* таблица операций: один скролл внутри карточки, липкая шапка */
 .journal-tbl-wrap {

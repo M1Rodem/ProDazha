@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { scrollBehavior } from '@/shared/lib/motion';
 
 interface Options {
   /** id цели; undefined — перехода нет */
@@ -23,7 +24,7 @@ export function useFocusScroll({ focusKey, onFocused, css, className, keep = fal
       onFocused?.();
       return;
     }
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
     el.classList.add(className);
     const timer = window.setTimeout(() => {
       if (!keep) el.classList.remove(className);

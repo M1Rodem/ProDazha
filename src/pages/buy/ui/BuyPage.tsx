@@ -394,7 +394,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
               <span className="total-label">{t.buy.payTo}</span>
             </Tooltip>
             <ClickNum raw={total}>
-              <span className="total-num">{money(useCountUp(total))}</span>
+              <span key={Math.round(total)} className="total-num">{money(useCountUp(total))}</span>
             </ClickNum>
             <span className="total-cur">{cur !== '—' ? cur : ''}</span>
             {filled > 0 && <span className="hint">{t.buy.positions(filled)}</span>}

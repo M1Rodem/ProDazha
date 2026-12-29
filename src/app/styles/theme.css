@@ -28,6 +28,14 @@
   --accent: #ffb02e;
   --accent-ink: #1a1204;
   --accent-soft: rgba(255, 176, 46, 0.13);
+  /* тайминги движения: 3 длительности и 3 кривые на всё приложение */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --stagger: 30ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-move: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
 }
 
 /* ── акценты (5 цветов, яркость выровнена под спокойную графитовую базу) ── */
@@ -134,3 +142,19 @@ input, select, textarea, button { font: inherit; color: inherit; }
 ::-webkit-scrollbar-thumb:hover { background: #3a4640; }
 ::-webkit-scrollbar-track { background: transparent; }
 html[data-theme='light'] ::-webkit-scrollbar-thumb { background: #c7c6be; }
+
+/* ── смена темы/акцента: мягкий кроссфейд View Transitions (Chromium) ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+  }
+}
+html[data-motion='off']::view-transition-group(*), html[data-motion='off']::view-transition-old(*), html[data-motion='off']::view-transition-new(*) {
+  animation-duration: 0.01ms !important;
+}
+

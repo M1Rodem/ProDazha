@@ -21,6 +21,8 @@ interface Props {
   valueLabel?: string;
   /** опорная линия (например, стартовый капитал) */
   baseline?: { value: number; label?: string };
+  /** длительность прорисовки линии, мс (повторные отрисовки — короче) */
+  drawMs?: number;
 }
 
 /** Интерактивная кривая: наведение на точку показывает детали */
@@ -30,6 +32,7 @@ export default function LineChart({
   currency = '',
   valueLabel,
   baseline,
+  drawMs = 1050,
 }: Props): ReactElement {
   const { t } = useI18n();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -149,6 +152,7 @@ export default function LineChart({
           pathLength={1}
           strokeDasharray="1"
           className="chart-draw"
+          style={{ animationDuration: `${drawMs}ms` }}
         />
         {data.pts.map((_, i) => {
           const { x, y } = xy(i);
@@ -174,7 +178,7 @@ export default function LineChart({
                 stroke={on ? 'var(--bg)' : 'var(--accent)'}
                 strokeWidth={on ? 2 : 1}
                 className="chart-dot"
-                style={{ animationDelay: `${(i / Math.max(1, data.pts.length - 1)) * 0.95}s` }}
+                style={{ animationDelay: `${(i / Math.max(1, data.pts.length - 1)) * (drawMs / 1050) * 0.9}s` }}
               />
             </g>
           );

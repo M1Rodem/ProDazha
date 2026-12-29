@@ -130,6 +130,10 @@ export default function DashboardPage({ go }: Props): ReactElement {
       : t.dashboard.dealsTodaySub(todayBuysCount, todaySellsCount);
 
   const recent = deals.filter((d) => d.kind !== 'other' && d.kind !== 'inventory').slice(0, 6);
+  // плавная накрутка ключевых цифр дашборда (уважает reduced-motion и «Плавные анимации»)
+  const investedAnim = useCountUp(econ.invested, 450);
+  const stockProfitAnim = useCountUp(econ.profit, 450);
+  const todayProfitAnim = useCountUp(todayProfit, 450);
   const topMargin = useMemo(
     () =>
       [...items]
@@ -185,7 +189,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                   <Icon name="warehouse" size={13} /> {t.dashboard.invested}
                 </>
               }
-              value={moneyCur(econ.invested, cur)}
+              value={moneyCur(investedAnim, cur)}
               sub={t.dashboard.investedSub(units)}
             />
           </div>
@@ -200,7 +204,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                   <Icon name="trend" size={13} /> {t.dashboard.stockProfit}
                 </>
               }
-              value={<span className={econ.profit >= 0 ? 'ok' : 'bad'}>{moneyCur(econ.profit, cur)}</span>}
+              value={<span className={econ.profit >= 0 ? 'ok' : 'bad'}>{moneyCur(stockProfitAnim, cur)}</span>}
               sub={t.dashboard.expectedSub}
             />
           </div>
@@ -215,7 +219,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                   <Icon name="book" size={13} /> {t.dashboard.dealsToday}
                 </>
               }
-              value={moneyCur(todayProfit, cur)}
+              value={moneyCur(todayProfitAnim, cur)}
               sub={todaySub}
             />
           </div>
@@ -341,7 +345,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                   <div className="mbar">
                     <div
                       className={`mbar-fill tone-bg-${tone}`}
-                      style={{ width: `${Math.max(3, Math.min(100, m * 100))}%` }}
+                      style={{ width: '100%', transform: `scaleX(${Math.max(0.03, Math.min(1, m))})` }}
                     />
                   </div>
                 </div>

@@ -574,7 +574,7 @@ function Shell(): ReactElement {
                     {goal > 0 && (
                       <div
                         className={`goal-fill ${goalDone ? 'done' : ''}`}
-                        style={{ width: `${goalPct}%` }}
+                        style={{ transform: `scaleX(${Math.max(0, Math.min(1, goalPct / 100))})` }}
                       />
                     )}
                   </div>

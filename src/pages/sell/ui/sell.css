@@ -62,6 +62,30 @@
 .sell-quick .chip-btn { padding: 0 10px; font-size: 12.5px; border-radius: 999px; }
 .warn-inline { color: var(--warn); font-weight: 600; font-size: 12.5px; }
 .hint.warn-inline { font-weight: 400; }
+
+/* успешная запись продажи: зелёный пульс карточки «Итого» и морф кнопки */
+.card.result.success {
+  border-color: color-mix(in srgb, var(--ok) 60%, var(--border));
+  animation: sellSuccess 0.7s var(--ease-out);
+}
+@keyframes sellSuccess {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 45%, transparent); }
+  100% { box-shadow: 0 0 0 14px transparent; }
+}
+.wide-btn.sold-done {
+  background: var(--ok);
+  color: #06210f;
+  border-color: transparent;
+  filter: none;
+  animation: sellDone 0.32s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+@keyframes sellDone { 50% { transform: scale(1.02); } }
+.wide-btn.shake { animation: sellShake 0.18s ease; }
+@keyframes sellShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
 /* плавное появление подсказок (безубыток, превышение склада): строка не «выскакивает» */
 .hint-anim {
   display: inline-block;

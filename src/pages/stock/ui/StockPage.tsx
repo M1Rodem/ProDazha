@@ -4,6 +4,7 @@ import { useApp } from '@/entities/app-state';
 import { avgBuyPrice, lastStockInTs, stockEconomics } from '@/shared/lib/calc';
 import { money, moneyCur, moneyDecimal } from '@/shared/lib/format';
 import { useI18n } from '@/shared/i18n';
+import { useCountUp } from '@/shared/lib/useCountUp';
 import { toast } from '@/shared/lib/toast';
 import { Icon } from '@/shared/ui/Icon';
 import ItemImg from '@/entities/item/ui/ItemImg';
@@ -92,6 +93,9 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   }, [items, stockF, nameF, sortF, deals, comm]);
 
   const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
+  // плавная накрутка ключевых сумм склада
+  const profitAnim = useCountUp(econ.profit, 500);
+  const investedAnim = useCountUp(econ.invested, 500);
   const stockedUnits = items.reduce((s, i) => s + Math.max(0, i.stock), 0);
   const activeCount = items.filter((i) => i.active).length;
   const stockedCount = items.filter((i) => i.active && i.stock > 0).length;
@@ -262,7 +266,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
             </div>
             <div className={`stat-value mono ${econ.profit >= 0 ? 'ok' : 'bad'}`}>
               {econ.profit >= 0 ? '+' : ''}
-              {moneyCur(econ.profit, cur)}
+              {moneyCur(profitAnim, cur)}
             </div>
             <div className="stat-sub">{t.stock.expectedProfitSub}</div>
           </div>
@@ -279,14 +283,14 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
             </div>
             <div className="stat mini">
               <div className="stat-label">{t.stock.invested}</div>
-              <div className="stat-value small">{moneyCur(econ.invested, cur)}</div>
+              <div className="stat-value small">{moneyCur(investedAnim, cur)}</div>
             </div>
           </div>
         </div>
       </div>
 
       {view === 'table' && rows.length > 0 && (
-        <div className="card stock-table-card">
+        <div key={view} className="card stock-table-card stock-view-anim">
           <div className="tbl-wrap scroll-y">
             <table className="tbl zebra stock-tbl">
               <thead>
@@ -356,7 +360,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                       </td>
                       <td>
                         <span className="stock-count">
-                          <b className="mono stock-num">{r.stock}</b>
+                          <b key={r.stock} className="mono stock-num">{r.stock}</b>
                           <span className="stock-count-unit">{t.stock.pcs}</span>
                           <span className="stock-adj-group">
                             <Tooltip title={t.stock.adjustIn} text={t.stock.tipAdjust}>
@@ -456,7 +460,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
       )}
 
       {view === 'cards' && (
-      <div className="price-grid big-cards" ref={gridRef}>
+      <div key={view} className="price-grid big-cards stock-view-anim" ref={gridRef}>
         {rows.map((r) => (
           <div
             className={`card stock-card ${selected.has(r.it.id) ? 'selected' : ''} ${r.it.active ? '' : 'inactive'} ${selectMode ? 'selectable' : ''}`}
@@ -542,7 +546,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
             <div className="stock-count-row">
               <span className="stock-count">
                 <span className="stock-count-label">{t.stock.stockLabel}</span>
-                <b className="mono stock-num">{r.stock}</b>
+                <b key={r.stock} className="mono stock-num">{r.stock}</b>
                 <span className="stock-count-unit">{t.stock.pcs}</span>
                 <span className="stock-adj-group">
                   <Tooltip title={t.stock.adjustIn} text={t.stock.tipAdjust}>

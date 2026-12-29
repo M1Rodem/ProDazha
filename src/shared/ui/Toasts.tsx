@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import { dismiss, subscribe, type ToastItem } from '@/shared/lib/toast';
+import { dismiss, pauseToast, resumeToast, subscribe, type ToastItem } from '@/shared/lib/toast';
 
 /** Стек уведомлений в правом верхнем углу (клик — закрыть) */
 export default function Toasts(): ReactElement {
@@ -10,7 +10,13 @@ export default function Toasts(): ReactElement {
   return (
     <div className="toast-stack" role="status" aria-live="polite">
       {items.map((t) => (
-        <div key={t.id} className={`toast ${t.closing ? 'closing' : ''}`} onClick={() => dismiss(t.id)}>
+        <div
+          key={t.id}
+          className={`toast ${t.closing ? 'closing' : ''}`}
+          onClick={() => dismiss(t.id)}
+          onMouseEnter={() => pauseToast(t.id)}
+          onMouseLeave={() => resumeToast(t.id)}
+        >
           <span className="toast-text">{t.text}</span>
           {t.action && !t.closing && (
             <button

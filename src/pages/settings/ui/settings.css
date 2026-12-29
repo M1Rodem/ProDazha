@@ -8,8 +8,11 @@
 .look-card .accent-previews { flex: 1; align-items: center; }
 @media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } }
 .settings-grid .wide { grid-column: 1 / -1; }
-.settings-grid > .card { margin-bottom: 0; animation: settingsTabIn 0.16s ease; }
-@keyframes settingsTabIn { from { opacity: 0; } }
+.settings-grid > .card { margin-bottom: 0; animation: settingsTabIn 0.2s var(--ease-out); }
+@keyframes settingsTabIn { from { opacity: 0; transform: translateY(4px); } }
+.accent-preview.active { animation: accentPick 0.2s var(--ease-out); }
+@keyframes accentPick { 50% { transform: scale(1.04); } }
+.danger-zone:hover { border-color: color-mix(in srgb, var(--bad) 50%, var(--border)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 12%, transparent); }
 
 /* ── акцент: мини-превью кнопки и бейджа ── */
 .accent-previews { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }

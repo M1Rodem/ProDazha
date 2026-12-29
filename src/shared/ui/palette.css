@@ -37,7 +37,10 @@
   display: flex; align-items: center; gap: 10px; width: 100%;
   padding: 9px 10px; border: none; border-radius: 9px;
   background: none; color: var(--text); cursor: pointer; text-align: left;
+  transition: background 0.12s ease;
+  animation: paletteItemIn 0.14s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+@keyframes paletteItemIn { from { opacity: 0; transform: translateY(3px); } }
 .palette-item.hl { background: var(--accent-soft); }
 .palette-icon { color: var(--accent); display: inline-flex; }
 .palette-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }

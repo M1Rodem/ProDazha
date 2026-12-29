@@ -3,6 +3,7 @@ import './journal.css';
 import { invoke } from '@tauri-apps/api/core';
 import { useApp } from '@/entities/app-state';
 import { useI18n, getLang } from '@/shared/i18n';
+import { useCountUp } from '@/shared/lib/useCountUp';
 import { moneyCur, dt, uid } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { backupNow } from '@/shared/lib/backups';
@@ -77,6 +78,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   // период кривой профита
   const [period, setPeriod] = useState<Period>('all');
   // график профита: состояние (свёрнут/раскрыт) сохраняется между вкладками и перезапусками
+  const chartSwitched = useRef(false);
   const [chartOpen, setChartOpen] = useState(() => {
     try {
       return localStorage.getItem(JOURNAL_CHART_KEY) !== '0';
@@ -121,6 +123,9 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const total = useMemo(() => sells.reduce((s, d) => s + d.profit, 0), [sells]);
   // комиссия сделки = цена×кол-во − чистыми (факт, по каждому каналу своя ставка)
   const commissionTotal = sells.reduce((s, d) => s + (d.price * d.qty - d.got), 0);
+  // ключевые суммы сводки журнала плавно накручиваются
+  const totalAnim = useCountUp(total, 450);
+  const commissionAnim = useCountUp(commissionTotal, 450);
   // расшифровка остальных операций: корректировки остатка и поправки капитала
   const invCount = deals.filter((d) => d.kind === 'inventory').length;
   const otherCount = deals.filter((d) => d.kind === 'other').length;
@@ -323,7 +328,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
               <span className="js-label">{t.journal.salesProfit}</span>
               <b className={`js-value ${total >= 0 ? 'ok' : 'bad'}`}>
                 {total >= 0 ? '+' : ''}
-                {moneyCur(total, cur)}
+                {moneyCur(totalAnim, cur)}
               </b>
             </div>
             <div className="js-item js-item-ops" title={t.journal.tipOperations}>
@@ -334,7 +339,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
             </div>
             <div className="js-item" title={t.journal.tipCommission}>
               <span className="js-label">{t.journal.commissionTotal}</span>
-              <b className="js-value bad">−{moneyCur(commissionTotal, cur)}</b>
+              <b className="js-value bad">−{moneyCur(commissionAnim, cur)}</b>
             </div>
           </div>
 
@@ -343,7 +348,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
             <div className="curve-head">
               <div className="card-title">{t.journal.curveTitle}</div>
               <div className="journal-chart-tools">
-                <PeriodFilter value={period} onChange={setPeriod} />
+                <PeriodFilter value={period} onChange={(p) => { chartSwitched.current = true; setPeriod(p); }} />
                 <button
                   type="button"
                   className={`icon-btn journal-chart-toggle ${chartOpen ? 'open' : ''}`}
@@ -358,13 +363,16 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
             </div>
             <div className="chart-body">
               <div className="chart-body-inner">
+                <div key={period} className="chart-fade">
                 <LineChart
                   key={period}
                   points={cumPoints}
                   currency={cur}
                   height={190}
                   valueLabel={t.journal.thProfit}
+                  drawMs={chartSwitched.current ? 520 : 1050}
                 />
+                </div>
               </div>
             </div>
           </div>
@@ -492,7 +500,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
             )}
             {filtered.length === 0 && <div className="empty">{t.journal.noMatch}</div>}
             {filtered.length > 0 && (
-              <div className="tbl-wrap scroll-y journal-tbl-wrap">
+              <div key={`${typeF}|${channelF}|${itemF}|${dayF}`} className="tbl-wrap scroll-y journal-tbl-wrap">
                 <table className="tbl zebra journal-tbl">
                   <thead>
                     <tr>
@@ -507,7 +515,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                     </tr>
                   </thead>
                   <tbody>
-                    {filtered.slice(0, visibleLimit).map((d) => {
+                    {filtered.slice(0, visibleLimit).map((d, rowIdx) => {
                       const fee = d.kind === 'sell' ? d.price * d.qty - d.got : 0;
                       const name =
                         d.kind === 'other'
@@ -520,7 +528,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                           ? t.journal.moneyTip(moneyCur(d.paid, cur), fee > 0 ? moneyCur(fee, cur) : '')
                           : undefined;
                       return (
-                        <tr key={d.id} data-deal-id={d.id}>
+                        <tr key={d.id} data-deal-id={d.id} className="j-row" style={{ animationDelay: `${Math.min(rowIdx, 10) * 16}ms` }}>
                           <td className="muted j-date">{dt(d.ts)}</td>
                           <td>
                             <div className="j-type">

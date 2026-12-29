@@ -69,6 +69,7 @@ const KEYS: string[][] = [
 export default function CalcApp(): ReactElement {
   const [expr, setExpr] = useState('');
   const [justEvaluated, setJustEvaluated] = useState(false);
+  const [eqTick, setEqTick] = useState(0);
   const [history, setHistory] = useState<CalcEntry[]>(loadHistory);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [lang, setLang] = useState<CalcLang>(readLang);
@@ -188,6 +189,7 @@ export default function CalcApp(): ReactElement {
       // результат храним как обычное число — чтобы можно было продолжать вычисления
       setExpr(String(result));
       setJustEvaluated(true);
+      setEqTick((v) => v + 1);
       return;
     }
     if (isDigit && justEvaluated) {
@@ -217,7 +219,7 @@ export default function CalcApp(): ReactElement {
           <div className="calc-expr mono">
             {expr ? (justEvaluated ? nf.format(Number(expr)) : expr) : '0'}
           </div>
-          <div className="calc-result mono">{preview === null ? '—' : nf.format(preview)}</div>
+          <div key={eqTick} className={`calc-result mono ${eqTick > 0 ? 'pop' : ''}`}>{preview === null ? '—' : nf.format(preview)}</div>
         </div>
 
         <div className="calc-pad">
