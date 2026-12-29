@@ -240,7 +240,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
     };
     const undoThis = armUndo(t.toasts.undoSell, undo, redo);
     toast(t.toasts.sold(qty, moneyCur(net, cur), money(profit)), 5200, {
-      label: t.journal.undo,
+      label: t.toasts.undoAction,
       run: undoThis,
     });
     patchSell({ qty: 0, amount: 0, amountAuto: true });
@@ -260,6 +260,14 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
   }, []);
 
   const sales = deals.filter((d) => d.kind === 'sell').slice(0, 5);
+
+  // «Итого»: все суммы плавно накручиваются при изменении ввода, не только прибыль
+  const grossAnim = useCountUp(gross);
+  const commissionAnim = useCountUp(commissionValue);
+  const netAnim = useCountUp(net);
+  const costAnim = useCountUp(cost);
+  const capitalAnim = useCountUp(capitalAfter);
+  const profitAnim = useCountUp(profit);
 
   return (
     <div className="page">
@@ -347,7 +355,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               </button>
             </div>
             {overStock && (
-              <em className="hint warn-inline">
+              <em className="hint warn-inline hint-anim">
                 {t.sell.overStockTransit(item?.stock ?? 0)}
               </em>
             )}
@@ -416,7 +424,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             )}
             {item && item.buy > 0 && qty > 0 && (
               <Tooltip text={t.sell.tipBreakEven}>
-                <em className="hint accent">
+                <em className="hint accent hint-anim">
                   {t.sell.breakEvenHint(moneyDecimal(cost), moneyDecimal(costUnit))}
                 </em>
               </Tooltip>
@@ -483,7 +491,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
           <div className="card-title">{t.sell.resultTitle}</div>
           <div className="res-row">
             <span>{t.sell.buyerPays}</span>
-            <b className="mono">{moneyCur(gross, cur)}</b>
+            <b className="mono">{moneyCur(grossAnim, cur)}</b>
           </div>
           <div
             className={`res-comm ${channel === 'auction' ? 'open' : ''}`}
@@ -492,27 +500,27 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             <div className="res-comm-clip">
               <div className="res-row">
                 <span>{t.sell.commission(Math.round(rate * 100))}</span>
-                <b className="bad mono">−{moneyCur(commissionValue, cur)}</b>
+                <b className="bad mono">−{moneyCur(commissionAnim, cur)}</b>
               </div>
             </div>
           </div>
           <div className="res-row">
             <span>{t.sell.net}</span>
-            <b className="mono">{moneyCur(net, cur)}</b>
+            <b className="mono">{moneyCur(netAnim, cur)}</b>
           </div>
           <div className="res-row">
             <span>{t.sell.cost}</span>
-            <b className="mono">{moneyCur(cost, cur)}</b>
+            <b className="mono">{moneyCur(costAnim, cur)}</b>
           </div>
           <div className="res-row">
             <span>{t.sell.capitalAfter}</span>
-            <b className="mono">{moneyCur(capitalAfter, cur)}</b>
+            <b className="mono">{moneyCur(capitalAnim, cur)}</b>
           </div>
           <div className="res-row profit-row">
             <span>{t.sell.profit}</span>
             <b className={`mono ${profit >= 0 ? 'ok' : 'bad'}`}>
               {profit >= 0 ? '+' : ''}
-              {moneyCur(useCountUp(profit), cur)}
+              {moneyCur(profitAnim, cur)}
             </b>
           </div>
           <button className="btn btn-accent wide-btn" disabled={disabled} onClick={doSell}>

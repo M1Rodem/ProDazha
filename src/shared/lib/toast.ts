@@ -39,9 +39,11 @@ export function dismiss(id: number): void {
  */
 export function toast(text: string, ttl = 2800, action?: { label: string; run(): void }): number {
   const id = ++seq;
-  items = [...items, { id, text, ttl, action }];
+  // всем тостам +20% времени жизни (и самоисчезающим, и с кнопкой действия)
+  const life = ttl > 0 ? Math.round(ttl * 1.2) : ttl;
+  items = [...items, { id, text, ttl: life, action }];
   emit();
-  if (ttl > 0) window.setTimeout(() => dismiss(id), ttl);
+  if (life > 0) window.setTimeout(() => dismiss(id), life);
   return id;
 }
 

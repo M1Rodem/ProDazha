@@ -201,7 +201,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
     };
     const undoThis = armUndo(t.toasts.undoBuy, undo, redo);
     toast(t.buy.recorded(created.length), 5200, {
-      label: t.journal.undo,
+      label: t.toasts.undoAction,
       run: undoThis,
     });
   }
@@ -433,8 +433,8 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
       <div className="card">
         <div className="card-head">
           <div className="card-title">{t.buy.recentTitle}</div>
-          <button className="linkbtn" onClick={() => go('journal')}>
-            {t.common.openInJournal}
+          <button className="btn" onClick={() => go('journal')}>
+            <Icon name="book" size={14} /> {t.common.openInJournal}
           </button>
         </div>
         {buys.length === 0 ? (

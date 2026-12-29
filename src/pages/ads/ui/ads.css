@@ -9,7 +9,20 @@
   border-radius: 10px;
   padding: 12px 14px;
 }
-.ads-chars { margin-top: 8px; text-align: right; font-variant-numeric: tabular-nums; }
+.ads-result { display: flex; flex-direction: column; gap: 8px; }
+.ads-result-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ads-result-label { font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.01em; }
+.ads-result-copy { height: 32px; padding: 0 11px; font-size: 12.5px; }
+.ads-result-field {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ads-result-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.ads-result-field .ad-text.big { border: none; background: transparent; min-height: 110px; }
+.ads-chars { margin-top: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .ads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
 .ad-card {
   background: var(--panel-2);

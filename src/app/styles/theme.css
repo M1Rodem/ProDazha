@@ -85,21 +85,21 @@ html[data-theme='emission'][data-accent='cyan']  { --accent: #5ed4f5; --accent-i
 html[data-theme='emission'][data-accent='red']   { --accent: #ff7568; --accent-ink: #2a0505; --accent-soft: rgba(255, 117, 104, 0.14); }
 html[data-theme='emission'][data-accent='pink']  { --accent: #ef86ea; --accent-ink: #250824; --accent-soft: rgba(239, 134, 234, 0.12); }
 
-/* ── тема «Зимняя изнанка» (snow): ночь, фиолетово-розовое свечение ── */
+/* ── тема «Снежная буря» (snow): ночь, сине-голубое свечение ── */
 html[data-theme='snow'] {
   color-scheme: dark;
-  --bg: #100c17;
-  --panel: #17121f;
-  --panel-2: #201729;
-  --panel-solid: #17121f;
-  --border: #35284a;
-  --border-soft: #261c36;
-  --text: #ede8f5;
-  --muted: #a99cc0;
-  --ok: #45d6a0;
-  --warn: #efbd6b;
-  --bad: #f87d91;
-  --gold: #f3c46b;
+  --bg: #0b1220;
+  --panel: #101b30;
+  --panel-2: #162540;
+  --panel-solid: #101b30;
+  --border: #24406a;
+  --border-soft: #1b2c4f;
+  --text: #dfeaff;
+  --muted: #8aa4c4;
+  --ok: #4fd1c5;
+  --warn: #f2c14e;
+  --bad: #f87171;
+  --gold: #fbbf24;
 }
 html[data-theme='snow'][data-accent='amber'] { --accent: #f7b14a; --accent-ink: #1a1204; --accent-soft: rgba(247, 177, 74, 0.13); }
 html[data-theme='snow'][data-accent='green'] { --accent: #9bea72; --accent-ink: #101c02; --accent-soft: rgba(155, 234, 114, 0.12); }

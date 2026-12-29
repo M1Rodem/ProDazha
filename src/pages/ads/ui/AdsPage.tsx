@@ -94,14 +94,7 @@ export default function Ads(): ReactElement {
               {t.ads.perItemMode}
             </button>
           </div>
-          {mode === 'line' ? (
-            <button
-              className={`btn btn-accent ${copied === '__line' ? 'pulse' : ''}`}
-              onClick={() => void copy(lineAd, '__line')}
-            >
-              <Icon name="copy" size={15} /> {copied === '__line' ? t.ads.copied : t.ads.copyLine}
-            </button>
-          ) : (
+          {mode === 'perItem' && (
             <button
               className={`btn btn-accent ${copied === '__all' ? 'pulse' : ''}`}
               onClick={() => void copy(rendered.map((r) => `- ${r.name} -\n${r.text}`).join('\n\n'), '__all')}
@@ -170,8 +163,19 @@ export default function Ads(): ReactElement {
               </div>
               <div className="hint muted">{t.ads.lineHint}</div>
             </div>
-            <div className="ads-preview">
-              <pre className="ad-text big">{lineAd}</pre>
+            <div className="ads-result">
+              <div className="ads-result-head">
+                <span className="ads-result-label">{t.ads.resultLabel}</span>
+                <button
+                  className={`btn ads-result-copy ${copied === '__line' ? 'pulse' : ''}`}
+                  onClick={() => void copy(lineAd, '__line')}
+                >
+                  <Icon name="copy" size={14} /> {copied === '__line' ? t.ads.copied : t.ads.copyAll}
+                </button>
+              </div>
+              <div className="ads-result-field">
+                <pre className="ad-text big">{lineAd}</pre>
+              </div>
               <div className="hint muted ads-chars">
                 {lineAd.length} {t.ads.chars}
               </div>

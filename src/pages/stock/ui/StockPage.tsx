@@ -331,33 +331,39 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
 
             <div className="stock-count-row">
               <span className="stock-count">
-                <span>{t.stock.stockLabel}</span>
+                <span className="stock-count-label">{t.stock.stockLabel}</span>
                 <b className="mono stock-num">{r.stock}</b>
-                <span>{t.stock.pcs}</span>
-                <Tooltip title={t.stock.adjustIn} text={t.stock.tipAdjust}>
-                  <button
-                    className="icon-btn stock-adj"
-                    title={t.stock.adjustIn}
-                    aria-label={t.stock.adjustIn}
-                    onClick={() => setAdjust({ id: r.it.id, mode: 'in' })}
-                  >
-                    <Icon name="plus" size={14} />
-                  </button>
-                </Tooltip>
-                <Tooltip title={t.stock.adjustOut} text={t.stock.tipAdjust}>
-                  <button
-                    className="icon-btn stock-adj danger"
-                    title={t.stock.adjustOut}
-                    aria-label={t.stock.adjustOut}
-                    disabled={r.stock <= 0}
-                    onClick={() => setAdjust({ id: r.it.id, mode: 'out' })}
-                  >
-                    <Icon name="minus" size={14} />
-                  </button>
-                </Tooltip>
+                <span className="stock-count-unit">{t.stock.pcs}</span>
+                <span className="stock-adj-group">
+                  <Tooltip title={t.stock.adjustIn} text={t.stock.tipAdjust}>
+                    <button
+                      className="icon-btn stock-adj"
+                      title={t.stock.adjustIn}
+                      aria-label={t.stock.adjustIn}
+                      onClick={() => setAdjust({ id: r.it.id, mode: 'in' })}
+                    >
+                      <Icon name="plus" size={13} />
+                    </button>
+                  </Tooltip>
+                  <Tooltip title={t.stock.adjustOut} text={t.stock.tipAdjust}>
+                    <button
+                      className="icon-btn stock-adj danger"
+                      title={t.stock.adjustOut}
+                      aria-label={t.stock.adjustOut}
+                      disabled={r.stock <= 0}
+                      onClick={() => setAdjust({ id: r.it.id, mode: 'out' })}
+                    >
+                      <Icon name="minus" size={13} />
+                    </button>
+                  </Tooltip>
+                </span>
               </span>
-              <span className="stock-slash">/</span>
-              <span className="stock-avg">{t.stock.avgPrice} <ClickNum raw={r.avg}>{moneyDecimal(r.avg)}</ClickNum></span>
+              <span className="stock-avg">
+                <span className="stock-avg-label">{t.stock.avgPrice}</span>
+                <ClickNum raw={r.avg}>
+                  <b className="mono">{moneyDecimal(r.avg)}</b>
+                </ClickNum>
+              </span>
             </div>
             {r.stock > 0 && r.days !== null && r.days > 0 && (
               <Tooltip title={t.stock.inStockFor(r.days)} text={t.stock.tipDays}>

@@ -72,14 +72,14 @@ function Shell(): ReactElement {
       const tt = tRef.current;
       if (kind === 'undo') {
         toast(tt.toasts.undoDone(label), 6000, {
-          label: tt.toasts.redo,
+          label: tt.toasts.redoAction,
           run: () => {
             if (!runRedo()) toast(tt.toasts.redoNone);
           },
         });
       } else {
         toast(tt.toasts.redoDone(label), 5000, {
-          label: tt.journal.undo,
+          label: tt.toasts.undoAction,
           run: () => {
             if (!runUndo()) toast(tt.toasts.undoNone);
           },

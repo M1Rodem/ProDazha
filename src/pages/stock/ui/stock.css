@@ -1,6 +1,6 @@
 .price-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
 .price-grid.big-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 12px; }
-.stock-card { margin-bottom: 0; padding: 14px 16px; }
+.stock-card { margin-bottom: 0; padding: 16px 17px; }
 .pos-head { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
 .pos-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; }
 .stock-card .pos-name { font-weight: 600; font-size: 14.5px; }
@@ -13,22 +13,33 @@
 }
 .pos-fld.row { flex-direction: row; align-items: center; gap: 10px; }
 .pos-fld.row > span { font-size: 13px; white-space: nowrap; flex-shrink: 0; }
-.pos-fld.row .in { flex: 1; min-width: 0; height: 30px; padding: 4px 8px; font-size: 14px; font-weight: 600; }
+.pos-fld.row .in { flex: 1; min-width: 0; height: 28.5px; padding: 3px 8px; font-size: 14px; font-weight: 600; }
 .pos-fld.row .money-in { flex: 1; }
 .stock-info-btn { width: 36px; height: 36px; border-radius: 8px; color: var(--muted); }
 .stock-info-btn:hover { color: var(--text); background: var(--panel-2); }
 
 .stock-count-row {
-  display: flex; align-items: baseline; gap: 0; flex-wrap: wrap;
-  margin: 4px 0 6px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+  margin: 6px 0 8px;
 }
-.stock-count { font-size: 13.5px; color: var(--muted); display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
-.stock-count .stock-adj { margin-left: 2px; align-self: center; }
+.stock-count {
+  font-size: 13px; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+}
+.stock-count-label { color: var(--muted); }
+.stock-count-unit { color: var(--muted); }
+.stock-adj-group { display: inline-flex; align-items: center; gap: 4px; margin-left: 5px; }
+.stock-count .stock-adj { margin-left: 0; }
 .stock-count-in { width: 70px; height: 32px; font-size: 14px; color: var(--text); text-align: center; padding: 0 6px; border-radius: 8px; }
 .pos-name.clickable { cursor: pointer; transition: color 0.12s ease; }
 .pos-name.clickable:hover { color: var(--accent); }
 .stock-slash { color: var(--muted); margin: 0 6px; font-size: 12.5px; opacity: 0.6; }
-.stock-avg { font-size: 12.5px; color: var(--muted); }
+.stock-avg {
+  display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap;
+  font-size: 12.5px; color: var(--muted);
+}
+.stock-avg-label { color: var(--muted); }
+.stock-avg b { font-size: 13px; font-weight: 600; color: var(--muted); }
 .stock-avg .click-copy { border-bottom: none; }
 .stock-econ {
   display: grid;
@@ -130,8 +141,14 @@
 .stock-card.selectable { cursor: pointer; }
 .stock-card.selectable:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .stock-num { font-size: 16px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
-.stock-adj { width: 26px; height: 26px; margin-left: 3px; vertical-align: middle; border-radius: 6px; }
-.stock-adj.danger:hover { color: var(--bad); }
+.stock-adj {
+  width: 24px; height: 24px; margin-left: 0; border-radius: 7px;
+  border: 1px solid var(--border-soft); background: var(--panel-2); color: var(--muted);
+  display: inline-grid; place-items: center;
+}
+.stock-adj:hover:not(:disabled) { color: var(--text); border-color: var(--border); }
+.stock-adj.danger:hover:not(:disabled) { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); }
+.stock-adj:disabled { opacity: 0.4; cursor: default; }
 .stock-days { margin: -2px 0 6px; font-size: 12.5px; }
 .stock-card.inactive { opacity: 0.78; border-style: dashed; }
 .stock-hidden-row {

@@ -629,7 +629,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                 {SUPPORT_LINKS.map((l) => (
                   <button
                     key={l.id}
-                    className={`support-card sc-${l.id} ray`}
+                    className={`support-card sc-${l.id}`}
                     onClick={() => void openUrl(l.url)}
                     title={t.settings.supportOpenIn}
                   >
@@ -648,7 +648,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                   </button>
                 ))}
                 <button
-                  className="support-card sc-github ray"
+                  className="support-card sc-github"
                   onClick={() => void openUrl('https://github.com/M1Rodem/ProDazha')}
                   title={t.settings.supportOpenIn}
                 >
@@ -707,7 +707,7 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                   <span className="hint muted">{t.settings.tipOpenData}</span>
                 </span>
               </button>
-              <button type="button" className="data-action danger ray" onClick={() => setResetOpen(true)}>
+              <button type="button" className="data-action danger" onClick={() => setResetOpen(true)}>
                 <span className="data-action-ico">
                   <Icon name="trash" size={17} />
                 </span>

@@ -2,7 +2,8 @@
 .dash-kpi .stat:first-child .stat-value { font-size: 26px; }
 .dash-kpi .stat-label.with-icon { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 1100px) { .dash-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.dash-cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.dash-cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.dash-cols > .card { display: flex; flex-direction: column; min-height: 100%; margin-bottom: 0; }
 @media (max-width: 1000px) { .dash-cols { grid-template-columns: 1fr; } }
 .stat-grid .card.stat { margin-bottom: 0; }
 .gift-rows { display: flex; flex-direction: column; gap: 10px; }

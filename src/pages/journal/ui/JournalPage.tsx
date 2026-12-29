@@ -279,7 +279,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
     };
     const undoThis = armUndo(t.toasts.undoDelete, undo, redo);
     toast(t.journal.deleted, 4200, {
-      label: t.journal.undo,
+      label: t.toasts.undoAction,
       run: undoThis,
     });
   }
@@ -600,7 +600,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                                       };
                                       const undoThis = armUndo(t.toasts.undoRepeat, undo, redo);
                                       toast(t.journal.repeated, 4200, {
-                                        label: t.journal.undo,
+                                        label: t.toasts.undoAction,
                                         run: undoThis,
                                       });
                                     }}

@@ -62,3 +62,13 @@
 .sell-quick .chip-btn { padding: 0 10px; font-size: 12.5px; border-radius: 999px; }
 .warn-inline { color: var(--warn); font-weight: 600; font-size: 12.5px; }
 .hint.warn-inline { font-weight: 400; }
+/* плавное появление подсказок (безубыток, превышение склада): строка не «выскакивает» */
+.hint-anim {
+  display: inline-block;
+  animation: hintIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top left;
+}
+@keyframes hintIn {
+  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}

@@ -24,7 +24,7 @@
 }
 
 /* отрисовка линии — один раз, с плавным замедлением (0.7s + 30% = 0.91s) */
-.chart-draw { animation: chartDraw 0.91s cubic-bezier(0.22, 1, 0.36, 1); }
+.chart-draw { animation: chartDraw 1.05s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes chartDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .chart-dot {
   animation: dotIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
