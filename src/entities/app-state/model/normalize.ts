@@ -107,6 +107,11 @@ export function normalizeState(p: Partial<AppState> & { tracked?: TrackedItem[] 
   const settings = { ...DEFAULT_SETTINGS, ...p.settings };
   // старый вариант валюты «k» убран из списка — переносим в тенге
   if (settings.currency === 'k') settings.currency = '₸';
+  // защита от кривого конфига: удалённые темы/акценты (например, New) возвращаем к базовым
+  const themes = ['dark', 'light', 'emission', 'snow'] as const;
+  const accents = ['amber', 'green', 'cyan', 'red', 'pink'] as const;
+  if (!themes.includes(settings.theme)) settings.theme = 'dark';
+  if (!accents.includes(settings.accent)) settings.accent = 'amber';
   // защита от кривого конфига: комиссия — доля 0..50%
   settings.commission = Math.min(0.5, Math.max(0, num(settings.commission, 0.05)));
   return {
