@@ -77,30 +77,26 @@ export default function ItemRow({
             iconData={item.iconData}
           />
         </span>
-        <div className="modal-fields">
-          <input
-            className="in name-in"
-            value={item.name}
-            readOnly={ghost}
-            aria-label={t.itemsManager.colItem}
-            onChange={ghost ? undefined : (e) => onRename?.(e.target.value)}
-          />
-          <input
-            className="in mono id-in"
-            placeholder={t.itemsManager.idPh}
-            value={item.auctionId}
-            readOnly={ghost}
-            aria-label={t.itemsManager.colId}
-            onChange={ghost ? undefined : (e) => onSetId?.(e.target.value.trim())}
-          />
-        </div>
-        <div className="modal-meta mono">
-          <span className="m-stock">
-            {item.stock} {t.itemsManager.pcs}
-          </span>
-          <span className="muted">{money(item.buy)}</span>
-          <span className="muted">{money(item.sell)}</span>
-        </div>
+        <input
+          className="in name-in"
+          value={item.name}
+          readOnly={ghost}
+          aria-label={t.itemsManager.colItem}
+          onChange={ghost ? undefined : (e) => onRename?.(e.target.value)}
+        />
+        <input
+          className="in mono id-in"
+          placeholder={t.itemsManager.idPh}
+          value={item.auctionId}
+          readOnly={ghost}
+          aria-label={t.itemsManager.colId}
+          onChange={ghost ? undefined : (e) => onSetId?.(e.target.value.trim())}
+        />
+        <span className="modal-meta m-stock mono">
+          {item.stock} {t.itemsManager.pcs}
+        </span>
+        <span className="modal-meta muted mono">{money(item.buy)}</span>
+        <span className="modal-meta muted mono">{money(item.sell)}</span>
         {ghost ? (
           <>
             <span className="icon-btn" />

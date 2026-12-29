@@ -359,6 +359,17 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             />
           </div>
 
+          {/* быстрый переход к добавлению предмета — как в Скупке, работает и при пустом списке */}
+          <div className="sell-add-row">
+            <button
+              type="button"
+              className="sell-add-btn"
+              onClick={() => go('settings', { addItem: true })}
+            >
+              <Icon name="plus" size={15} /> {t.buy.addItem}
+            </button>
+          </div>
+
           <div className="fld">
             <span>
               {t.sell.qty}

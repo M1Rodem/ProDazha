@@ -1,6 +1,6 @@
 .updater {
   position: relative;
-  margin-top: 16px;
+  margin-top: 0;
   background: var(--panel-2);
   border: 1px solid var(--border-soft);
   border-radius: 10px;

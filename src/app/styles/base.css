@@ -101,22 +101,32 @@
 .nav-item svg { flex-shrink: 0; }
 .nav-item:hover { background: var(--panel-2); color: var(--text); }
 .nav-item:active { transform: scale(0.97); }
-.nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; border-radius: 9px; }
-/* активная вкладка: свёрнут сайдбар — круглый фон только у иконки, развёрнут — обычная капсула вокруг иконки и текста.
-   box-sizing всегда content-box, чтобы padding не сжимал саму иконку при анимации раскрытия (без дёрганья). */
-.nav-item.active svg {
-  box-sizing: content-box;
-  padding: 0; margin: 0;
-  border-radius: 0;
-  background: transparent;
-  transition: background 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.2s ease,
-    padding 0.2s cubic-bezier(0.22, 1, 0.36, 1), margin 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.sidebar:not(:hover):not(:has(:focus-visible)) .nav-item.active { background: none; }
-.sidebar:not(:hover):not(:has(:focus-visible)) .nav-item.active svg {
-  padding: 11.5px; margin: -11.5px;
+.nav-item > * { position: relative; z-index: 1; }
+.nav-item.active { color: var(--accent); font-weight: 600; }
+.nav-item.active:hover { background: none; }
+/* Фон активной вкладки: в свёрнутом сайдбаре — круг 40px у иконки;
+   при разворачивании он не сменяется крест-фейдом, а трансформируется —
+   растягивается вправо в капсулу на всю кнопку (ease-out, 300ms). */
+.nav-item::before {
+  content: '';
+  position: absolute; z-index: 0; pointer-events: none;
+  left: 0.5px; top: 0;
+  width: 40px; height: 40px;
   border-radius: 50%;
   background: var(--accent-soft);
+  opacity: 0;
+  transition:
+    left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease;
+}
+.nav-item.active::before { opacity: 1; }
+.sidebar:hover .nav-item.active::before,
+.sidebar:has(:focus-visible) .nav-item.active::before {
+  left: 0;
+  width: 100%;
+  border-radius: 9px;
 }
 .nav-label { overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.14s ease; }
 .sidebar:hover .nav-label,

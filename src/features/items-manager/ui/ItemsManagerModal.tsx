@@ -150,11 +150,9 @@ export default function ItemsManagerModal({ open, onClose, onAddItem }: Props): 
               <span />
               <span>{t.itemsManager.colItem}</span>
               <span>{t.itemsManager.colId}</span>
-              <span className="im-head-meta">
-                <i>{t.itemsManager.colStock}</i>
-                <i>{t.itemsManager.colBuy}</i>
-                <i>{t.itemsManager.colSell}</i>
-              </span>
+              <span className="im-head-num">{t.itemsManager.colStock}</span>
+              <span className="im-head-num">{t.itemsManager.colBuy}</span>
+              <span className="im-head-num">{t.itemsManager.colSell}</span>
               <span />
               <span />
             </div>

@@ -3,17 +3,20 @@
 .im-head,
 .modal-row-main {
   display: grid;
-  grid-template-columns: 16px 16px 40px minmax(140px, 1.25fr) minmax(120px, 1fr) 168px 28px 28px;
+  grid-template-columns:
+    16px 16px 40px
+    minmax(140px, 1.35fr) minmax(120px, 1fr)
+    64px 76px 76px 28px 28px;
   gap: 10px;
   align-items: center;
 }
 .im-head {
-  padding: 0 12px 2px;
+  padding: 0 13px 2px;
   font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
   color: var(--muted);
 }
-.im-head-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: right; }
-.im-head-meta i { font-style: normal; }
+.im-head span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.im-head-num { text-align: right; }
 .modal-row {
   background: var(--panel-2);
   border: 1px solid var(--border-soft);
@@ -35,16 +38,18 @@
 .act-check { cursor: pointer; flex-shrink: 0; }
 .modal-icon { display: inline-flex; align-items: center; justify-content: center; }
 .modal-row.row-off .modal-icon,
-.modal-row.row-off .modal-fields,
+.modal-row.row-off .name-in,
+.modal-row.row-off .id-in,
 .modal-row.row-off .modal-meta { opacity: .45; }
 .modal-fields { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .modal-fields .in { width: 100%; }
-.name-in { width: 100%; padding: 5px 9px; font-weight: 600; }
-.id-in { width: 100%; padding: 5px 9px; font-size: 12.5px; }
+.name-in { width: 100%; padding: 6px 10px; font-weight: 600; }
+.id-in { width: 100%; padding: 6px 10px; font-size: 12.5px; }
 .modal-meta {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
-  text-align: right; font-size: 12.5px; line-height: 1.4; white-space: nowrap;
+  font-size: 12.5px; line-height: 1.4; white-space: nowrap;
+  text-align: right; font-variant-numeric: tabular-nums;
 }
+.modal-meta.m-stock { color: var(--text); font-weight: 600; }
 .modal-expand svg { transition: transform 0.18s ease; }
 .modal-expand.open svg { transform: rotate(180deg); }
 .modal-row-details {

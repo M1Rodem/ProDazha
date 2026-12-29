@@ -440,6 +440,15 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                     </tr>
                   );
                 })}
+                {rows.length > 0 && (
+                  <tr className="stock-tbl-add-row">
+                    <td colSpan={selectMode ? 10 : 9}>
+                      <button type="button" className="stock-tbl-add-btn" onClick={addItem}>
+                        <Icon name="plus" size={15} /> {t.stock.addItem}
+                      </button>
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

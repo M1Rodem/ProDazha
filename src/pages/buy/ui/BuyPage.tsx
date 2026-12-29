@@ -388,7 +388,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
           </table>
         </div>
 
-        <div className="buy-footer">
+        <div className="buy-footer ray">
           <div className="buy-total">
             <Tooltip title={t.buy.payTo} text={t.buy.tipTotal}>
               <span className="total-label">{t.buy.payTo}</span>

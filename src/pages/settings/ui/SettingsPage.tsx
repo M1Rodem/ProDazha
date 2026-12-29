@@ -624,6 +624,32 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                         M1Rodem
                       </a>
                     </div>
+                    <div>
+                      <span className="muted">YouTube:</span>{' '}
+                      <a
+                        className="link-accent"
+                        href="https://www.youtube.com/@M1rodem"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          void openUrl('https://www.youtube.com/@M1rodem');
+                        }}
+                      >
+                        @M1rodem
+                      </a>
+                    </div>
+                    <div>
+                      <span className="muted">Twitch:</span>{' '}
+                      <a
+                        className="link-accent"
+                        href="https://www.twitch.tv/mirodem"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          void openUrl('https://www.twitch.tv/mirodem');
+                        }}
+                      >
+                        twitch.tv/mirodem
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>

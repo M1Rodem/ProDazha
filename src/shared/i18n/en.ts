@@ -27,7 +27,7 @@ export const en: Dictionary = {
     pendingTitle: 'There is unsaved input — open the tab',
     trayPending: 'Unsaved rows are kept in Buy or Sell — saved as draft but not recorded',
     paletteHint: 'Ctrl+K',
-    tipCalculator: 'Open the calculator in a separate window (iPhone style). History and theme are shared with the main window; it closes itself when you switch back to the app.',
+    tipCalculator: 'Quick calculator: history and theme are shared with the app.',
     tipLang: 'Switch the interface language (RU / EN).',
     supportDev: 'Support the developer',
     supportDevTip: 'Open "About → Support the developer"',

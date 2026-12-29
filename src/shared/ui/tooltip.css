@@ -3,7 +3,8 @@
 
 .tip {
   position: fixed; z-index: 300;
-  max-width: 300px;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 24px));
   display: flex; flex-direction: column; gap: 3px;
   padding: 8px 11px;
   background: var(--panel-solid);
