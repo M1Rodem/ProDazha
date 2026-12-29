@@ -252,14 +252,12 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
     return () => window.removeEventListener('app-submit', onSubmit);
   }, []);
 
-  const sales = deals.filter((d) => d.kind === 'sell').slice(0, 6);
+  const sales = deals.filter((d) => d.kind === 'sell').slice(0, 5);
 
   return (
     <div className="page">
       <div className="calc-grid">
         <div className="card sell-form">
-          <div className="card-title">{t.sell.title}</div>
-
           {/* канал сделки (аукцион/прямая) + очистка формы справа */}
           <div className="sell-channel-row">
             <div className="seg channel-seg">
@@ -505,7 +503,7 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
           </div>
           <div className="res-row profit-row">
             <span>{t.sell.profit}</span>
-            <b className={`mono ${profit >= 0 ? 'accent' : 'bad'}`}>
+            <b className={`mono ${profit >= 0 ? 'ok' : 'bad'}`}>
               {profit >= 0 ? '+' : ''}
               {moneyCur(useCountUp(profit), cur)}
             </b>

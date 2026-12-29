@@ -117,7 +117,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const todayBuysCount = today.filter((d) => d.kind === 'buy').length;
   const todaySellsCount = todaySells.length;
 
-  const recent = deals.filter((d) => d.kind !== 'other' && d.kind !== 'inventory').slice(0, 7);
+  const recent = deals.filter((d) => d.kind !== 'other' && d.kind !== 'inventory').slice(0, 6);
   const topMargin = useMemo(
     () =>
       [...items]
@@ -129,7 +129,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
 
   return (
     <div className="page">
-      <div className="stat-grid">
+      <div className="stat-grid dash-kpi">
         <Tooltip title={t.dashboard.capital} text={t.dashboard.tipCapital}>
           <div className="tip-fill">
             <StatCard
@@ -188,7 +188,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                   <Icon name="trend" size={13} /> {t.dashboard.stockProfit}
                 </>
               }
-              value={<span className={econ.profit >= 0 ? 'accent' : 'bad'}>{moneyCur(econ.profit, cur)}</span>}
+              value={<span className={econ.profit >= 0 ? 'ok' : 'bad'}>{moneyCur(econ.profit, cur)}</span>}
               sub={t.dashboard.expectedSub}
             />
           </div>
@@ -283,7 +283,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
           <div className="card-title">{t.dashboard.curveTitle}</div>
           <PeriodFilter value={period} onChange={setPeriod} />
         </div>
-        <LineChart key={period} points={capPoints} currency={cur} height={280} baseline={{ value: settings.startCapital }} />
+        <LineChart key={period} points={capPoints} currency={cur} height={210} baseline={{ value: settings.startCapital }} />
       </div>
 
       <div className="dash-cols">
@@ -344,7 +344,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                   {d.kind === 'buy' ? t.dashboard.dealBuy : t.dashboard.dealSell}
                 </span>
                 <span className="gift-name">{d.itemName}</span>
-                <span className="accent">
+                <span className="profit-value">
                   {d.kind === 'buy' ? `−${moneyCur(d.paid, cur)}` : `+${moneyCur(d.got, cur)}`}
                 </span>
               </div>

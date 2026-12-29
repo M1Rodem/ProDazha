@@ -285,25 +285,6 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
 
   return (
     <div className="page">
-      {/* 1. шапка журнала — только когда есть операции */}
-      {deals.length > 0 && (
-        <div className="card journal-head">
-          <div className="card-head">
-            <div className="card-title">
-              {t.journal.title} <span className="muted">· {deals.length}</span>
-            </div>
-            <div className="btn-row" style={{ gap: 8 }}>
-              <button className="btn" onClick={() => void exportCsv()}>
-                <Icon name="save" size={15} /> {t.journal.export}
-              </button>
-              <button className="btn btn-danger-ghost" onClick={() => setClearOpen(true)}>
-                <Icon name="trash" size={15} /> {t.journal.clear}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {deals.length === 0 && (
         <div className="card">
           <div className="empty-state">
@@ -322,7 +303,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
               <div className="tip-fill">
                 <StatCard
                   label={t.journal.salesProfit}
-                  valueClass="small accent"
+                  valueClass={total >= 0 ? 'small ok' : 'small bad'}
                   value={`${total >= 0 ? '+' : ''}${moneyCur(total, cur)}`}
                 />
               </div>
@@ -353,7 +334,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
               <div className="card-title">{t.journal.curveTitle}</div>
               <PeriodFilter value={period} onChange={setPeriod} />
             </div>
-            <LineChart key={period} points={cumPoints} currency={cur} height={260} valueLabel={t.journal.thProfit} />
+            <LineChart key={period} points={cumPoints} currency={cur} height={190} valueLabel={t.journal.thProfit} />
           </div>
 
           {/* 4. фильтры */}
@@ -468,16 +449,27 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
               <div className="card-title">
                 {t.journal.allTitle} <span className="muted">· {filtered.length}</span>
               </div>
-              <div className="journal-month">
-                <span className="jm-label">{t.journal.monthLabel}</span>
-                <span className="jm-sep" />
-                <span className="jm-ops">
-                  {monthStats.ops} {t.journal.opsShort}
-                </span>
-                <b className={`jm-profit ${monthStats.profit >= 0 ? 'accent' : 'bad'}`}>
-                  {monthStats.profit >= 0 ? '+' : ''}
-                  {moneyCur(monthStats.profit, cur)}
-                </b>
+              <div className="journal-ops-tools">
+                <div className="journal-month">
+                  <span className="jm-label">{t.journal.monthLabel}</span>
+                  <span className="jm-sep" />
+                  <span className="jm-ops">
+                    {monthStats.ops} {t.journal.opsShort}
+                  </span>
+                  <b className={`jm-profit ${monthStats.profit >= 0 ? 'ok' : 'bad'}`}>
+                    {monthStats.profit >= 0 ? '+' : ''}
+                    {moneyCur(monthStats.profit, cur)}
+                  </b>
+                </div>
+                <button className="btn journal-tool-btn" onClick={() => void exportCsv()}>
+                  <Icon name="save" size={14} /> {t.journal.export}
+                </button>
+                <button
+                  className="btn btn-danger-ghost journal-tool-btn"
+                  onClick={() => setClearOpen(true)}
+                >
+                  <Icon name="trash" size={14} /> {t.journal.clear}
+                </button>
               </div>
             </div>
             {dayStats.length > 0 && (
@@ -490,7 +482,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                         {s.ops} {t.journal.opsShort}
                       </span>
                     </div>
-                    <b className={`day-card-profit ${s.profit >= 0 ? 'accent' : 'bad'}`}>
+                    <b className={`day-card-profit ${s.profit >= 0 ? 'ok' : 'bad'}`}>
                       {s.profit >= 0 ? '+' : ''}
                       {moneyCur(s.profit, cur)}
                     </b>
@@ -563,16 +555,16 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                           <td className="mono num">{d.qty !== 0 ? d.qty : '—'}</td>
                           <td className="mono num">{d.price > 0 ? moneyCur(d.price, cur) : '—'}</td>
                           <td className="mono j-money" title={moneyTitle}>
-                            {d.kind === 'sell' && <span className="accent">+{moneyCur(d.got, cur)}</span>}
+                            {d.kind === 'sell' && <span className="ok">+{moneyCur(d.got, cur)}</span>}
                             {d.kind === 'buy' && <span className="bad">−{moneyCur(d.paid, cur)}</span>}
                             {d.kind === 'other' && (
-                              <span className={d.got > 0 ? 'accent' : 'bad'}>
+                              <span className={d.got > 0 ? 'ok' : 'bad'}>
                                 {d.got > 0 ? `+${moneyCur(d.got, cur)}` : `−${moneyCur(d.paid, cur)}`}
                               </span>
                             )}
                             {d.kind === 'inventory' && <span className="muted">—</span>}
                           </td>
-                          <td className={`mono num ${d.kind === 'sell' ? (d.profit >= 0 ? 'accent' : 'bad') : 'muted'}`}>
+                          <td className={`mono num ${d.kind === 'sell' ? (d.profit >= 0 ? 'ok' : 'bad') : 'muted'}`}>
                             {d.kind === 'sell' ? `${d.profit >= 0 ? '+' : ''}${moneyCur(d.profit, cur)}` : '—'}
                           </td>
                           <td>

@@ -1,29 +1,30 @@
-.dash-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
-/* стат-карточки внутри сетки — без собственных отступов, иначе лишний зазор перед кривой */
+.dash-kpi { grid-template-columns: 1.25fr 1fr 1fr 1fr; }
+.dash-kpi .stat:first-child .stat-value { font-size: 30px; }
+.dash-kpi .stat-label.with-icon { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 1100px) { .dash-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dash-cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 1000px) { .dash-cols { grid-template-columns: 1fr; } }
 .stat-grid .card.stat { margin-bottom: 0; }
-.gift-rows { display: flex; flex-direction: column; gap: 14px; }
+.gift-rows { display: flex; flex-direction: column; gap: 10px; }
+.gift-row.clickable { cursor: pointer; border-radius: 8px; padding: 2px 4px; margin: -2px -4px; transition: background 0.12s ease; }
+.gift-row.clickable:hover { background: var(--panel-2); }
 .gift-row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .gift-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gift-row-nums { font-size: 12.5px; margin-top: 3px; }
-.mbar { height: 5px; border-radius: 4px; background: var(--border-soft); margin-top: 7px; overflow: hidden; }
+.gift-row-nums { font-size: 12px; margin-top: 3px; color: var(--muted); }
+.mbar { height: 4px; border-radius: 4px; background: var(--border-soft); margin-top: 6px; overflow: hidden; }
 .mbar-fill { height: 100%; border-radius: 4px; }
 .deal-mini { display: flex; flex-direction: column; }
 .deal-mini-row {
-  display: grid; grid-template-columns: 92px 82px 1fr auto;
-  gap: 10px; padding: 7px 2px; font-size: 12.5px;
+  display: grid; grid-template-columns: 86px 78px minmax(0, 1fr) auto;
+  gap: 8px; padding: 7px 4px; font-size: 12.5px;
   border-top: 1px solid var(--border-soft); align-items: center;
+  border-radius: 6px;
 }
-.deal-mini-row .chip { padding: 2px 8px; font-size: 11px; min-width: 72px; justify-content: center; }
-/* кликабельные ряды: топ-позиции → Склад, последние операции → Журнал */
-.gift-row.clickable { cursor: pointer; }
-.deal-mini-row.clickable { cursor: pointer; transition: background 0.15s ease; }
-.deal-mini-row.clickable:hover { background: var(--accent-soft); }
-
-/* капитал: инлайн-редактор стартового капитала */
-/* цель на день — блок справа в шапке дашборда (стили в base.css) */
-.stat-label.with-icon { display: flex; align-items: center; gap: 6px; }
-.stat.clickable { cursor: pointer; }
-.stat.clickable { cursor: pointer; }
+.deal-mini-row:first-child { border-top: none; }
+.deal-mini-row .chip { padding: 2px 7px; font-size: 11px; min-width: 66px; justify-content: center; }
+.deal-mini-row .profit-value { font-variant-numeric: tabular-nums; color: var(--muted); }
+.deal-mini-row.clickable { cursor: pointer; transition: background 0.12s ease; }
+.deal-mini-row.clickable:hover { background: var(--panel-2); }
 .stat.clickable { cursor: pointer; }
 .cap-edit { width: 18px; height: 18px; min-width: 18px; padding: 0; margin-left: auto; opacity: 0.55; border-radius: 6px; }
 .cap-edit:hover { opacity: 1; color: var(--accent); background: var(--accent-soft); }

@@ -352,7 +352,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
               <span className="stock-slash">/</span>
               <span className="stock-avg">{t.stock.avgPrice} <ClickNum raw={r.avg}>{moneyDecimal(r.avg)}</ClickNum></span>
             </div>
-            {r.stock > 0 && r.days !== null && (
+            {r.stock > 0 && r.days !== null && r.days > 0 && (
               <Tooltip title={t.stock.inStockFor(r.days)} text={t.stock.tipDays}>
                 <div className="hint stock-days">{t.stock.inStockFor(r.days)}</div>
               </Tooltip>

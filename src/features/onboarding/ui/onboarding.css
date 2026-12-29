@@ -2,20 +2,14 @@
   width: min(640px, calc(100vw - 48px));
   position: relative;
   padding: 22px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 4%, var(--panel-solid)), var(--panel-solid) 32%);
-}
-.onboarding::before {
-  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  opacity: 0.75;
+  background: var(--panel-solid);
 }
 
 .ob-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .ob-badge {
-  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
   color: var(--accent); background: var(--accent-soft);
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  box-shadow: 0 0 22px -10px var(--accent);
 }
 .ob-top-text { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .ob-kicker { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
@@ -38,7 +32,7 @@
 .ob-keys {
   display: flex; flex-direction: column; gap: 6px;
   margin-top: 14px; padding: 12px 14px;
-  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 12px;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px;
 }
 .ob-key { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text); }
 .ob-key kbd {

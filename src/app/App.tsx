@@ -498,39 +498,41 @@ function Shell(): ReactElement {
             <div className="topbar-sub">{tab.sub}</div>
           </div>
           <div className="topbar-right">
-            <Tooltip title={t.dashboard.goalTitleDay} text={t.dashboard.tipGoal}>
-              <div className={`topbar-goal ${goalDone ? 'done' : ''}`}>
-                <div className="topbar-goal-top">
-                  <span className="topbar-goal-label">{t.dashboard.goalTitleDay}</span>
-                  <button
-                    className="icon-btn topbar-goal-edit"
-                    title={t.dashboard.editGoal}
-                    aria-label={t.dashboard.editGoal}
-                    onClick={() => {
-                      setGoalInput(goal > 0 ? goal : 0);
-                      setEditGoal(true);
-                    }}
-                  >
-                    <Icon name="edit" size={12} />
-                  </button>
+            {active === 'dash' && (
+              <Tooltip title={t.dashboard.goalTitleDay} text={t.dashboard.tipGoal}>
+                <div className={`topbar-goal ${goalDone ? 'done' : ''}`}>
+                  <div className="topbar-goal-top">
+                    <span className="topbar-goal-label">{t.dashboard.goalTitleDay}</span>
+                    <button
+                      className="icon-btn topbar-goal-edit"
+                      title={t.dashboard.editGoal}
+                      aria-label={t.dashboard.editGoal}
+                      onClick={() => {
+                        setGoalInput(goal > 0 ? goal : 0);
+                        setEditGoal(true);
+                      }}
+                    >
+                      <Icon name="edit" size={12} />
+                    </button>
+                  </div>
+                  <div className="topbar-goal-nums">
+                    <b className="topbar-goal-num">{moneyCur(todayCount, cur)}</b>
+                    {goal > 0 && <span className="topbar-goal-max">/ {moneyCur(goal, cur)}</span>}
+                    {goal > 0 && (
+                      <span className={`topbar-goal-pct ${goalDone ? 'ok' : ''}`}>{goalPct}%</span>
+                    )}
+                  </div>
+                  <div className="topbar-goal-bar">
+                    {goal > 0 && (
+                      <div
+                        className={`goal-fill ${goalDone ? 'done' : ''}`}
+                        style={{ width: `${goalPct}%` }}
+                      />
+                    )}
+                  </div>
                 </div>
-                <div className="topbar-goal-nums">
-                  <b className="topbar-goal-num">{moneyCur(todayCount, cur)}</b>
-                  {goal > 0 && <span className="topbar-goal-max">/ {moneyCur(goal, cur)}</span>}
-                  {goal > 0 && (
-                    <span className={`topbar-goal-pct ${goalDone ? 'ok' : ''}`}>{goalPct}%</span>
-                  )}
-                </div>
-                <div className="topbar-goal-bar">
-                  {goal > 0 && (
-                    <div
-                      className={`goal-fill ${goalDone ? 'done' : ''}`}
-                      style={{ width: `${goalPct}%` }}
-                    />
-                  )}
-                </div>
-              </div>
-            </Tooltip>
+              </Tooltip>
+            )}
             <Tooltip title={t.common.calculator} text={t.app.tipCalculator}>
               <button
                 className="icon-btn topbar-calc"

@@ -1,26 +1,30 @@
-.tracked-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tracked-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .auction-stats { margin-top: 4px; }
-.auction-stats .stat { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 12px; }
-/* заглушка раздела в релизной сборке: что появится и что будет платным */
-.auction-soon { gap: 10px; padding: 40px 24px; }
+.auction-stats .stat { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px; }
+
+/* заглушка раздела в релизной сборке: компактная карточка */
+.auction-soon-card { max-width: 640px; margin: 12px auto 0; }
+.auction-soon { display: flex; align-items: flex-start; gap: 14px; }
+.auction-soon-ico {
+  display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0;
+  border-radius: 10px; color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+}
+.auction-soon-body { min-width: 0; flex: 1; }
+.auction-soon-title { font-size: 16px; font-weight: 650; margin-bottom: 2px; }
 .auction-features {
-  list-style: none; margin: 14px 0 4px; padding: 0;
-  display: flex; flex-direction: column; gap: 8px;
-  text-align: left; max-width: 560px; width: 100%;
+  list-style: none; margin: 12px 0;
+  display: flex; flex-direction: column; gap: 6px;
 }
 .auction-features li {
-  position: relative; padding: 10px 14px 10px 34px;
-  background: var(--panel); border: 1px solid var(--border-soft); border-radius: 10px;
-  color: var(--text); font-size: 13px;
+  position: relative; padding-left: 16px;
+  color: var(--muted); font-size: 12.5px; line-height: 1.45;
 }
 .auction-features li::before {
-  content: ''; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--accent); box-shadow: 0 0 8px var(--accent-soft);
+  content: ''; position: absolute; left: 2px; top: 7px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--muted);
 }
-.auction-note {
-  max-width: 560px; width: 100%; text-align: left; margin: 12px 0 0;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--panel-solid));
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-}
+.auction-soon-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.auction-soon-foot .hint { flex: 1 1 220px; min-width: 0; }

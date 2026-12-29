@@ -1,68 +1,64 @@
-.calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: stretch; margin-bottom: 16px; }
+.calc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 12px;
+}
 .calc-grid > .card { margin-bottom: 0; }
-.sell-form { display: flex; flex-direction: column; gap: 14px; }
+@media (max-width: 980px) { .calc-grid { grid-template-columns: 1fr; } }
+.sell-form { display: flex; flex-direction: column; gap: 12px; }
 .sell-channel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.sell-clear-btn { margin-left: auto; }
-.sell-form .fld { margin-bottom: 0; padding-top: 14px; }
+.sell-clear-btn { margin-left: auto; border-color: transparent; background: none; color: var(--muted); }
+.sell-clear-btn:hover:not(:disabled) { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, transparent); background: color-mix(in srgb, var(--bad) 6%, transparent); }
+.sell-form .fld { margin-bottom: 0; padding-top: 12px; }
 .sell-form .fld + .fld { border-top: 1px solid var(--border-soft); }
 .sell-form .fld:first-of-type { padding-top: 0; }
 .sell-form > .hint { margin: 0; }
-/* переключение канала: сегмент плавно перекрашивается, блоки плавно сворачиваются/разворачиваются */
-.channel-seg .seg-btn { transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.1s ease; }
-.channel-seg .seg-btn:active { transform: scale(0.96); }
-.channel-extra { border-top: 1px solid var(--border-soft); padding-top: 14px; }
-.channel-extra .fld { padding-top: 0; }
-.collapse {
-  display: grid; grid-template-rows: 0fr; opacity: 0;
-  transition: grid-template-rows 0.28s ease, opacity 0.2s ease;
-}
+
+.channel-seg .seg-btn { transition: background 0.12s ease, color 0.12s ease; }
+.collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.2s ease, opacity 0.14s ease; }
 .collapse.open { grid-template-rows: 1fr; opacity: 1; }
 .collapse > * { overflow: hidden; min-height: 0; }
-/* блок комиссии/подсказки прямой сделки: плавно раскрывается и сворачивается */
+
 .sell-extra { display: flex; flex-direction: column; }
-.sell-extra-item {
-  display: grid; grid-template-rows: 0fr; opacity: 0;
-  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-}
+.sell-extra-item { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.2s ease, opacity 0.14s ease; }
 .sell-extra-item.open { grid-template-rows: 1fr; opacity: 1; }
 .sell-extra-clip { overflow: hidden; min-height: 0; }
 .sell-comm-fld { border-top: 1px solid var(--border-soft); }
-.sell-form .sell-extra .sell-comm-fld { padding-top: 14px; }
-.sell-direct-hint {
-  display: block; border-top: 1px solid var(--border-soft);
-  padding-top: 14px; margin: 0;
-}
-/* строка комиссии в «Итоге»: плавное появление/исчезновение без рывка */
-.res-comm {
-  display: grid; grid-template-rows: 0fr; opacity: 0;
-  transform: translateY(-4px);
-  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.res-comm.open { grid-template-rows: 1fr; opacity: 1; transform: translateY(0); }
+.sell-form .sell-extra .sell-comm-fld { padding-top: 12px; }
+.sell-direct-hint { display: block; border-top: 1px solid var(--border-soft); padding-top: 12px; margin: 0; }
+
+.res-comm { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.2s ease, opacity 0.14s ease; }
+.res-comm.open { grid-template-rows: 1fr; opacity: 1; }
 .res-comm-clip { overflow: hidden; min-height: 0; }
-.res-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-soft); }
-.qty-line { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.res-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--border-soft); font-size: 13px; }
+.res-row > span { color: var(--muted); }
+.res-row b { font-variant-numeric: tabular-nums; }
+.result { position: sticky; top: 0; display: flex; flex-direction: column; }
+.result .card-title { margin-bottom: 4px; }
+.result .btn.wide-btn { margin-top: 12px; }
+
+.qty-line { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
 .qty-input { width: 64px; }
-.qchip { padding: 7px 12px; font-size: 12.5px; border-radius: 999px; min-width: 0; }
-.qchip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.qchip { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 999px; min-width: 0; }
+.qchip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .profit-row {
   display: flex; justify-content: space-between; align-items: center;
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  padding: 9px 12px;
+  border: 1px solid var(--border-soft);
+  background: var(--panel-2);
+  border-radius: 8px;
+  padding: 8px 10px;
   margin: 6px 0 0;
   font-weight: 600;
 }
-.profit-row b { color: var(--accent); }
-.result { display: flex; flex-direction: column; }
-.result .card-title { margin-bottom: 6px; }
-.result .btn.wide-btn { margin-top: 12px; }
+.profit-row b { color: var(--ok); font-size: 15px; }
+.profit-row b.bad { color: var(--bad); }
 
-/* режим суммы: чистыми / платит покупатель, за сделку / за штуку */
-.mode-seg { flex-wrap: wrap; gap: 4px; }
-.mode-seg .seg-btn { padding: 5px 9px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
+.mode-seg { flex-wrap: wrap; gap: 3px; }
+.mode-seg .seg-btn { height: 30px; padding: 0 9px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
 .mode-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
-.sell-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
-.sell-quick .chip-btn { padding: 5px 10px; font-size: 12px; border-radius: 999px; }
-.warn-inline { color: var(--warn); font-weight: 700; font-size: 12px; }
+.sell-quick { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+.sell-quick .chip-btn { padding: 0 10px; font-size: 12px; border-radius: 999px; }
+.warn-inline { color: var(--warn); font-weight: 600; font-size: 12px; }
 .hint.warn-inline { font-weight: 400; }

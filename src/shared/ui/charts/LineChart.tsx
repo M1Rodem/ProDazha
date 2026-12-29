@@ -174,7 +174,6 @@ export default function LineChart({
                 stroke={on ? 'var(--bg)' : 'var(--accent)'}
                 strokeWidth={on ? 2 : 1}
                 className="chart-dot"
-                style={{ animationDelay: `${(i / Math.max(1, data.pts.length - 1)) * 0.9}s` }}
               />
             </g>
           );
@@ -205,15 +204,16 @@ export default function LineChart({
         </div>
       )}
 
-      <div className="chart-axis mono muted">
+      <div className="chart-axis muted">
         {baseline && (
           <span>
             {baseline.label ? `${baseline.label}: ` : ''}
             {money(baseline.value)}
+            {currency && currency !== '—' ? ` ${currency}` : ''}
           </span>
         )}
-        <span>{t.charts.min} {money(data.min)}</span>
-        <span>{t.charts.max} {money(data.max)}</span>
+        <span>{t.charts.min} {money(data.min)}{currency && currency !== '—' ? ` ${currency}` : ''}</span>
+        <span>{t.charts.max} {money(data.max)}{currency && currency !== '—' ? ` ${currency}` : ''}</span>
       </div>
     </div>
   );

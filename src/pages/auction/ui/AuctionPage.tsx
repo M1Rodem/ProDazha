@@ -85,31 +85,34 @@ export default function AuctionPage({ go }: { go: (tab: string, focus?: NavFocus
     dispatch({ type: 'updateItem', id: current.id, patch: { sell: minBuyout } });
   }
 
-  // ── релизная сборка: вкладка в разработке ──
+  // ── релизная сборка: компактная заглушка раздела ──
   if (!isDev) {
     return (
       <div className="page">
-        <div className="card">
-          <div className="empty-state auction-soon">
-            <Icon name="globe" size={40} />
-            <div className="empty-state-title">{t.auction.soon}</div>
-            <div className="muted">{t.auction.soonText}</div>
-            <ul className="auction-features">
-              {t.auction.soonFeatures.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-            <div className="note auction-note">
-              <Icon name="warn" size={16} />
-              <span>{t.auction.soonNote}</span>
+        <div className="card auction-soon-card">
+          <div className="auction-soon">
+            <div className="auction-soon-ico">
+              <Icon name="globe" size={22} />
             </div>
-            <button
-              type="button"
-              className="btn btn-accent"
-              onClick={() => go('settings', { addItem: true })}
-            >
-              <Icon name="plus" size={15} /> {t.settings.addItem}
-            </button>
+            <div className="auction-soon-body">
+              <div className="auction-soon-title">{t.auction.soon}</div>
+              <div className="muted">{t.auction.soonText}</div>
+              <ul className="auction-features">
+                {t.auction.soonFeatures.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+              <div className="auction-soon-foot">
+                <button
+                  type="button"
+                  className="btn btn-accent"
+                  onClick={() => go('settings', { addItem: true })}
+                >
+                  <Icon name="plus" size={15} /> {t.settings.addItem}
+                </button>
+                <span className="hint muted">{t.auction.soonNote}</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

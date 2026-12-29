@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import './buy.css';
 import { useApp } from '@/entities/app-state';
-import { capitalOf, stockEconomics, marginPct } from '@/shared/lib/calc';
+import { marginPct } from '@/shared/lib/calc';
 import { money, moneyCur, dt, pct, uid } from '@/shared/lib/format';
 import { parseDealText } from '@/shared/lib/parseDealText';
 import { armUndo } from '@/shared/lib/undo';
@@ -112,8 +112,6 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
     }, 0);
   }
 
-  const capital = capitalOf(state);
-  const econ = useMemo(() => stockEconomics(items, deals, comm), [items, deals, comm]);
   const buys = useMemo(() => deals.filter((d) => d.kind === 'buy'), [deals]);
 
   const rowsAll = useMemo(() => {
@@ -216,7 +214,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
 
   return (
     <div className="page buy-page">
-      <div className="card">
+      <div className="card buy-card">
         <div className="card-head">
           <div className="head-controls buy-controls">
             <input
@@ -235,30 +233,25 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
               ]}
               onChange={(v) => setSort(v as SortKey)}
             />
-            <button className="btn" onClick={clearQty}>
+            <button className="btn buy-reset-btn" onClick={clearQty} title={t.buy.resetQty}>
               <Icon name="trash" size={14} /> {t.buy.resetQty}
             </button>
           </div>
         </div>
 
-        <div className="buy-toolbar">
-          <span className="hint muted">{t.buy.enterHint}</span>
-          <span className="hint muted">{t.buy.pasteHint}</span>
-        </div>
-
         <div className="tbl-wrap buy-tbl-wrap">
-          <table className="tbl zebra buy-tbl">
+          <table className="tbl buy-tbl">
             <thead>
               <tr>
-                <th>{t.buy.thItem}</th>
-                <th>{t.buy.thPrice}</th>
-                <th>{t.buy.thQty}</th>
-                <th>{t.buy.thSum}</th>
-                <th>
-                  <Tooltip title={t.buy.thMargin} text={t.buy.tipMargin}>
-                    <span>{t.buy.thMargin}</span>
-                  </Tooltip>
-                </th>
+                  <th>{t.buy.thItem}</th>
+                  <th>{t.buy.thPrice}</th>
+                  <th>{t.buy.thQty}</th>
+                  <th className="num">{t.buy.thSum}</th>
+                  <th className="num">
+                    <Tooltip title={t.buy.thMargin} text={t.buy.tipMargin}>
+                      <span>{t.buy.thMargin}</span>
+                    </Tooltip>
+                  </th>
               </tr>
             </thead>
             <tbody>
@@ -324,16 +317,16 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                       }}
                     />
                   </td>
-                  <td>
+                  <td className="num">
                     <ClickNum raw={sum}>{money(sum)}</ClickNum>
                   </td>
-                  <td className="mono num">
+                  <td className="num">
                     {margin === null ? (
                       <span className="muted">—</span>
                     ) : (
-                      <span className={margin >= 0 ? 'accent' : 'bad'}>
-                        ({margin >= 0 ? '+' : ''}
-                        {money(margin)} / {pct(marginPct(r.price, it.sell, comm))})
+                      <span className={margin >= 0 ? 'ok' : 'bad'}>
+                        {margin >= 0 ? '+' : ''}
+                        {money(margin)} / {pct(marginPct(r.price, it.sell, comm))}
                       </span>
                     )}
                   </td>
@@ -383,35 +376,34 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
           </table>
         </div>
 
-        <div className="total-hero">
-          <Tooltip title={t.buy.payTo} text={t.buy.tipTotal}>
-            <span className="total-label">{t.buy.payTo}</span>
-          </Tooltip>
-          <ClickNum raw={total}>
-            <span className="total-num mono">{money(useCountUp(total))}</span>
-          </ClickNum>
-          <span className="total-cur">{cur !== '—' ? cur : ''}</span>
-          {filled > 0 && <span className="hint">{t.buy.positions(filled)}</span>}
-          <button className="btn btn-accent" disabled={total <= 0} onClick={() => void copyTotal()}>
-            <Icon name="copy" size={16} /> {t.buy.copyTotal}
-          </button>
+        <div className="buy-footer">
+          <div className="buy-total">
+            <Tooltip title={t.buy.payTo} text={t.buy.tipTotal}>
+              <span className="total-label">{t.buy.payTo}</span>
+            </Tooltip>
+            <ClickNum raw={total}>
+              <span className="total-num">{money(useCountUp(total))}</span>
+            </ClickNum>
+            <span className="total-cur">{cur !== '—' ? cur : ''}</span>
+            {filled > 0 && <span className="hint">{t.buy.positions(filled)}</span>}
+          </div>
+          <div className="buy-actions">
+            <button className="btn" disabled={total <= 0} onClick={() => void copyTotal()}>
+              <Icon name="copy" size={15} /> {t.buy.copyTotal}
+            </button>
+            <Tooltip title={t.buy.record(filled)} text={t.buy.tipRecord}>
+              <button
+                className="btn btn-accent"
+                disabled={filled === 0}
+                onClick={recordBatch}
+                title={t.buy.recordTitle}
+              >
+                <Icon name="save" size={15} /> {t.buy.record(filled)}
+              </button>
+            </Tooltip>
+          </div>
         </div>
-      </div>
-
-      <div className="card">
-        <Tooltip title={t.buy.record(filled)} text={t.buy.tipRecord} block>
-          <button
-            className="btn btn-accent wide-btn"
-            disabled={filled === 0}
-            onClick={recordBatch}
-            title={t.buy.recordTitle}
-          >
-            <Icon name="save" size={15} /> {t.buy.record(filled)}
-          </button>
-        </Tooltip>
-        <div className="hint muted" style={{ marginTop: 8 }}>
-          {t.buy.recordHint}
-        </div>
+        <div className="hint muted buy-footer-hint">{t.buy.recordHint}</div>
       </div>
 
       {infoItem && (
@@ -433,41 +425,29 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
         />
       )}
 
-      <div className="stat-grid ops-strip">
-        <div className="stat mini">
-          <div className="stat-label">{t.buy.capitalNow}</div>
-          <div className="stat-value small accent">{moneyCur(useCountUp(capital), cur)}</div>
-        </div>
-        <div className="stat mini">
-          <div className="stat-label">{t.buy.invested}</div>
-          <div className="stat-value small">{moneyCur(useCountUp(econ.invested), cur)}</div>
-        </div>
-        <div className="stat mini">
-          <div className="stat-label">{t.buy.stockProfit}</div>
-          <div className={`stat-value small ${econ.profit >= 0 ? 'accent' : 'bad'}`}>
-            {moneyCur(useCountUp(econ.profit), cur)}
-          </div>
-        </div>
-      </div>
-
       <div className="card">
-        <div className="card-title">{t.buy.recentTitle}</div>
+        <div className="card-head">
+          <div className="card-title">{t.buy.recentTitle}</div>
+          <button className="linkbtn" onClick={() => go('journal')}>
+            {t.common.openInJournal}
+          </button>
+        </div>
         {buys.length === 0 ? (
           <div className="empty">{t.buy.recentEmpty}</div>
         ) : (
-          <div className="tbl-wrap scroll-y">
+          <div className="tbl-wrap">
             <table className="tbl zebra">
               <thead>
                 <tr>
                   <th>{t.buy.thDate}</th>
                   <th>{t.buy.thItemCol}</th>
-                  <th>{t.buy.thQtyCol}</th>
-                  <th>{t.buy.thPriceCol}</th>
-                  <th>{t.buy.thSumCol}</th>
+                  <th className="num">{t.buy.thQtyCol}</th>
+                  <th className="num">{t.buy.thPriceCol}</th>
+                  <th className="num">{t.buy.thSumCol}</th>
                 </tr>
               </thead>
               <tbody>
-                {buys.map((d) => (
+                {buys.slice(0, 5).map((d) => (
                   <tr
                     key={d.id}
                     data-deal-id={d.id}
@@ -477,11 +457,11 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                   >
                     <td className="muted">{dt(d.ts)}</td>
                     <td>{d.itemName}</td>
-                    <td className="mono num">
+                    <td className="num">
                       {d.qty} {t.buy.pcs}
                     </td>
-                    <td className="mono num">{moneyCur(d.price, cur)}</td>
-                    <td className="mono num">{moneyCur(d.paid, cur)}</td>
+                    <td className="num">{moneyCur(d.price, cur)}</td>
+                    <td className="num">{moneyCur(d.paid, cur)}</td>
                   </tr>
                 ))}
               </tbody>
