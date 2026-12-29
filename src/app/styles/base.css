@@ -104,12 +104,12 @@
 .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; border-radius: 9px; }
 /* активная вкладка: свёрнут сайдбар — круглая обводка только на иконке, развёрнут — овал вокруг иконки и текста */
 .nav-item.active svg {
-  transition: background 0.2s ease, box-shadow 0.2s ease, border-radius 0.2s ease, padding 0.2s ease;
+  transition: background 0.2s ease, box-shadow 0.2s ease, border-radius 0.2s ease, padding 0.2s ease, margin 0.2s ease;
 }
 .sidebar:not(:hover):not(:has(:focus-visible)) .nav-item.active { background: none; }
 .sidebar:not(:hover):not(:has(:focus-visible)) .nav-item.active svg {
   box-sizing: content-box;
-  padding: 4px; margin: -4px;
+  padding: 7px; margin: -7px;
   border-radius: 50%;
   background: var(--accent-soft);
 }
