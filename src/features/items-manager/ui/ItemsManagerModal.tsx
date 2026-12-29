@@ -170,9 +170,6 @@ export default function ItemsManagerModal({ open, onClose, onAddItem }: Props): 
               onSetId={(auctionId) =>
                 dispatch({ type: 'updateItem', id: it.id, patch: { auctionId } })
               }
-              onSetLot={(lotSize) =>
-                dispatch({ type: 'updateItem', id: it.id, patch: { lotSize } })
-              }
               onDelete={() => deleteItem(it.id)}
             />
           ))}

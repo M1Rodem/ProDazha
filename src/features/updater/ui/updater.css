@@ -10,15 +10,15 @@
 .updater-title { display: flex; align-items: baseline; gap: 10px; }
 .updater-title .card-title { margin: 0; }
 .updater-ver {
-  font-size: 11.5px; font-family: Consolas, ui-monospace, monospace;
+  font-size: 12.5px; font-family: Consolas, ui-monospace, monospace;
   color: var(--muted); background: var(--panel-solid);
   border: 1px solid var(--border-soft); border-radius: 999px;
   padding: 2px 10px;
 }
-.updater-status { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.updater-status { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .upd-available {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-  border-radius: 12px; padding: 12px 14px; font-size: 13px;
+  border-radius: 12px; padding: 12px 14px; font-size: 13.5px;
   margin-top: 14px;
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, var(--panel-solid));
@@ -29,6 +29,6 @@
   margin-top: 14px; padding-top: 12px;
   border-top: 1px dashed var(--border-soft);
   max-height: 200px; overflow-y: auto;
-  font-size: 12.5px; white-space: pre-wrap; word-break: break-word;
+  font-size: 13px; white-space: pre-wrap; word-break: break-word;
   color: var(--muted);
 }

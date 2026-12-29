@@ -557,7 +557,7 @@ export const en: Dictionary = {
     theme: 'Theme',
     themeDark: 'Dark ("Zone")',
     themeEmission: 'Emission',
-    themeSnow: 'Winter reverse',
+    themeSnow: 'Snow storm',
     themeLight: 'Light',
     accent: 'Accent',
     accentAmber: 'Amber',
@@ -714,6 +714,9 @@ export const en: Dictionary = {
     undoCapital: 'Capital change',
     undoDone: (label: string) => `Undone: ${label}`,
     undoNone: 'Nothing to undo',
+    redo: 'Restore',
+    redoDone: (label: string) => `Restored: ${label}`,
+    redoNone: 'Nothing to redo',
     calcOpenFail: 'Failed to open the calculator',
   },
   onboarding: {

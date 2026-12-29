@@ -4,7 +4,11 @@
 .buy-search { flex: 1 1 220px; width: auto; min-width: 180px; padding: 7px 10px; }
 .buy-controls .sel-wrap { flex: 0 0 190px; width: 190px; }
 .buy-reset-btn { border-color: transparent; background: none; color: var(--muted); }
-.buy-reset-btn:hover:not(:disabled) { color: var(--text); border-color: var(--border); }
+.buy-reset-btn:hover:not(:disabled) {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--border));
+  background: color-mix(in srgb, var(--bad) 8%, transparent);
+}
 
 /* таблица */
 .buy-tbl { min-width: 620px; }
@@ -37,13 +41,13 @@
   border-top: 1px solid var(--border);
 }
 .buy-total { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
-.total-label { color: var(--muted); font-size: 12px; font-weight: 500; }
+.total-label { color: var(--muted); font-size: 12.5px; font-weight: 500; }
 .total-num {
-  font-size: 26px; font-weight: 650; color: var(--accent);
+  font-size: 24px; font-weight: 650; color: var(--accent);
   font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
 }
 .total-cur { color: var(--text); font-size: 14px; font-weight: 600; opacity: 0.85; }
-.buy-total .hint { font-size: 12px; }
+.buy-total .hint { font-size: 12.5px; }
 .buy-total .click-copy { border-bottom: none; }
 .buy-total .click-copy:hover { color: var(--accent); border-bottom: none; }
 .buy-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -57,7 +61,7 @@
   width: 100%; height: 34px;
   background: none;
   border: 1px dashed var(--border); border-radius: 8px;
-  color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer;
+  color: var(--muted); font-size: 13.5px; font-weight: 500; cursor: pointer;
   transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
 }
 .buy-add-btn:hover {

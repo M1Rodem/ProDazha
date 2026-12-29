@@ -174,6 +174,7 @@ export default function LineChart({
                 stroke={on ? 'var(--bg)' : 'var(--accent)'}
                 strokeWidth={on ? 2 : 1}
                 className="chart-dot"
+                style={{ animationDelay: `${(i / Math.max(1, data.pts.length - 1)) * 0.8}s` }}
               />
             </g>
           );

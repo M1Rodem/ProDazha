@@ -32,7 +32,7 @@
 .res-comm { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.2s ease, opacity 0.14s ease; }
 .res-comm.open { grid-template-rows: 1fr; opacity: 1; }
 .res-comm-clip { overflow: hidden; min-height: 0; }
-.res-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--border-soft); font-size: 13px; }
+.res-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--border-soft); font-size: 13.5px; }
 .res-row > span { color: var(--muted); }
 .res-row b { font-variant-numeric: tabular-nums; }
 .result { position: sticky; top: 0; display: flex; flex-direction: column; }
@@ -41,7 +41,7 @@
 
 .qty-line { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
 .qty-input { width: 64px; }
-.qchip { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 999px; min-width: 0; }
+.qchip { height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 999px; min-width: 0; }
 .qchip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .profit-row {
   display: flex; justify-content: space-between; align-items: center;
@@ -56,9 +56,9 @@
 .profit-row b.bad { color: var(--bad); }
 
 .mode-seg { flex-wrap: wrap; gap: 3px; }
-.mode-seg .seg-btn { height: 30px; padding: 0 9px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
+.mode-seg .seg-btn { height: 30px; padding: 0 9px; font-size: 12.5px; border-radius: 7px; white-space: nowrap; }
 .mode-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
 .sell-quick { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
-.sell-quick .chip-btn { padding: 0 10px; font-size: 12px; border-radius: 999px; }
-.warn-inline { color: var(--warn); font-weight: 600; font-size: 12px; }
+.sell-quick .chip-btn { padding: 0 10px; font-size: 12.5px; border-radius: 999px; }
+.warn-inline { color: var(--warn); font-weight: 600; font-size: 12.5px; }
 .hint.warn-inline { font-weight: 400; }

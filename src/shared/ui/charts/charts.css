@@ -1,6 +1,6 @@
 .spark-empty {
   display: grid; place-items: center;
-  color: var(--muted); font-size: 12px;
+  color: var(--muted); font-size: 12.5px;
   background: var(--panel-2);
   border: 1px solid var(--border-soft); border-radius: 8px;
 }
@@ -9,7 +9,7 @@
 .chart-tip {
   position: absolute; z-index: 20; transform: translateX(-50%);
   background: var(--panel-solid); border: 1px solid var(--border); border-radius: 8px;
-  padding: 7px 10px; font-size: 12px; pointer-events: none;
+  padding: 7px 10px; font-size: 12.5px; pointer-events: none;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
   white-space: nowrap;
   transition: left 0.12s ease, top 0.12s ease;
@@ -20,14 +20,14 @@
 .chart-axis {
   position: absolute; left: 4px; right: 4px; bottom: 2px;
   display: flex; justify-content: space-between; gap: 10px;
-  font-size: 11px; pointer-events: none; font-variant-numeric: tabular-nums;
+  font-size: 12px; pointer-events: none; font-variant-numeric: tabular-nums;
 }
 
-/* отрисовка линии — один раз, с плавным замедлением */
-.chart-draw { animation: chartDraw 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+/* отрисовка линии — один раз, с плавным замедлением (0.7s + 30% = 0.91s) */
+.chart-draw { animation: chartDraw 0.91s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes chartDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .chart-dot {
-  animation: dotIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation: dotIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
   transform-box: fill-box; transform-origin: center;
   transition: r 0.16s ease, fill 0.16s ease, stroke 0.16s ease, stroke-width 0.16s ease;
 }

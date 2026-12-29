@@ -19,7 +19,7 @@ import { I18nProvider, useI18n } from '@/shared/i18n';
 import { moneyCur } from '@/shared/lib/format';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { toast } from '@/shared/lib/toast';
-import { runUndo } from '@/shared/lib/undo';
+import { runRedo, runUndo, setUndoNotifier } from '@/shared/lib/undo';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import CommandPalette from '@/shared/ui/CommandPalette';
@@ -65,6 +65,29 @@ function Shell(): ReactElement {
   stateRef.current = state;
   const tRef = useRef(t);
   tRef.current = t;
+
+  // уведомления об отмене/повторе: в тосте есть кнопка обратного действия
+  useEffect(() => {
+    setUndoNotifier((kind, label) => {
+      const tt = tRef.current;
+      if (kind === 'undo') {
+        toast(tt.toasts.undoDone(label), 6000, {
+          label: tt.toasts.redo,
+          run: () => {
+            if (!runRedo()) toast(tt.toasts.redoNone);
+          },
+        });
+      } else {
+        toast(tt.toasts.redoDone(label), 5000, {
+          label: tt.journal.undo,
+          run: () => {
+            if (!runUndo()) toast(tt.toasts.undoNone);
+          },
+        });
+      }
+    });
+    return () => setUndoNotifier(null);
+  }, []);
 
   // первый запуск после установки/обновления: если бэкапов ещё нет — создать
   // сразу, не дожидаясь первого автобэкапа через 10 минут (защита при миграции)
@@ -186,7 +209,7 @@ function Shell(): ReactElement {
       lastEvent = null;
       if (!e) return;
       const el = (e.target as HTMLElement | null)?.closest?.(
-        '.card, .stat, .topbar-goal, .ii-avg, .ii-stats, .ray',
+        '.card, .stat, .topbar-goal, .ii-avg, .ii-stats, .ray, .ad-card, .day-card, .data-action, .bk-row',
       ) as HTMLElement | null;
       if (!el) return;
       const hit = cache.get(el);
@@ -361,8 +384,17 @@ function Shell(): ReactElement {
       }
       if (mod && !e.shiftKey && (e.code === 'KeyZ' || e.key.toLowerCase() === 'z') && !typing) {
         e.preventDefault();
-        const label = runUndo();
-        toast(label ? tRef.current.toasts.undoDone(label) : tRef.current.toasts.undoNone);
+        if (!runUndo()) toast(tRef.current.toasts.undoNone);
+        return;
+      }
+      if (
+        mod &&
+        e.shiftKey &&
+        (e.code === 'KeyZ' || e.key.toLowerCase() === 'z' || e.code === 'KeyY' || e.key.toLowerCase() === 'y') &&
+        !typing
+      ) {
+        e.preventDefault();
+        if (!runRedo()) toast(tRef.current.toasts.redoNone);
         return;
       }
       if (e.altKey && /^[1-8]$/.test(e.key)) {
@@ -566,8 +598,7 @@ function Shell(): ReactElement {
         onGoSellItem={(id) => go('sell', { sellItem: id })}
         onOpenCalculator={() => void openCalculator()}
         onUndo={() => {
-          const label = runUndo();
-          toast(label ? t.toasts.undoDone(label) : t.toasts.undoNone);
+          if (!runUndo()) toast(t.toasts.undoNone);
         }}
         onSupport={() => {
           setActive('settings');

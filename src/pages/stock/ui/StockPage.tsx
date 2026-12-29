@@ -130,6 +130,9 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   }
 
   const bulkOpen = selectMode && selected.size > 0;
+  // какие действия применимы к выделенным: скрыть можно только активные, вернуть — только скрытые
+  const canHide = items.some((i) => selected.has(i.id) && i.active);
+  const canRestore = items.some((i) => selected.has(i.id) && !i.active);
 
   return (
     <div className="page">
@@ -149,13 +152,17 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
             <b className="stock-bulk-num">{selected.size}</b>
           </div>
           <div className="stock-bulk-actions">
-            <button className="btn stock-bulk-btn" onClick={() => setBulkActive(true)}>
-              <Icon name="eye" size={15} /> {t.stock.bulkEnable}
-            </button>
-            <button className="btn stock-bulk-btn" onClick={() => setBulkActive(false)}>
-              <Icon name="eyeOff" size={15} /> {t.stock.bulkDisable}
-            </button>
-            <span className="stock-bulk-sep" />
+            {canRestore && (
+              <button className="btn stock-bulk-btn" onClick={() => setBulkActive(true)}>
+                <Icon name="eye" size={15} /> {t.stock.bulkEnable}
+              </button>
+            )}
+            {canHide && (
+              <button className="btn stock-bulk-btn" onClick={() => setBulkActive(false)}>
+                <Icon name="eyeOff" size={15} /> {t.stock.bulkDisable}
+              </button>
+            )}
+            {(canRestore || canHide) && <span className="stock-bulk-sep" />}
             <button className="stock-bulk-clear" onClick={() => setSelected(new Set())}>
               <Icon name="close" size={14} /> {t.stock.clearSel}
             </button>
@@ -282,7 +289,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                   aria-label={t.stock.openInSell}
                   onClick={() => go('sell', { sellItem: r.it.id })}
                 >
-                  <Icon name="sell" size={19} />
+                  <Icon name="sell" size={21} />
                 </button>
               </Tooltip>
               <Tooltip title={t.stock.addShortcut} text={t.stock.tipBuy}>
@@ -292,7 +299,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                   aria-label={t.stock.addShortcut}
                   onClick={() => go('buy', { buyItem: r.it.id })}
                 >
-                  <Icon name="cart" size={19} />
+                  <Icon name="cart" size={21} />
                 </button>
               </Tooltip>
               <Tooltip title={t.stock.tipHistory} text={t.itemInfo.openTitle}>
@@ -305,7 +312,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                     setInfoOpen(true);
                   }}
                 >
-                  <Icon name="trend" size={20} />
+                  <Icon name="trend" size={22} />
                 </button>
               </Tooltip>
             </div>
@@ -324,9 +331,9 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
 
             <div className="stock-count-row">
               <span className="stock-count">
-                {t.stock.stockLabel}{' '}
-                <b className="mono stock-num">{r.stock}</b>{' '}
-                {t.stock.pcs}
+                <span>{t.stock.stockLabel}</span>
+                <b className="mono stock-num">{r.stock}</b>
+                <span>{t.stock.pcs}</span>
                 <Tooltip title={t.stock.adjustIn} text={t.stock.tipAdjust}>
                   <button
                     className="icon-btn stock-adj"
@@ -369,11 +376,12 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
               </label>
             </div>
 
-            <div className="stock-econ mono">
-              <div className="econ-col">
+            <div className="stock-econ">
+              <div className="econ-col econ-left">
                 <span className="econ-label muted">{t.stock.investedAll} <ClickNum raw={r.invested}>{money(r.invested)}</ClickNum></span>
               </div>
-              <div className="econ-col">
+              <span className="econ-sep" aria-hidden="true">|</span>
+              <div className="econ-col econ-right">
                 <span className="econ-label muted">{t.stock.netAll} <ClickNum raw={r.netAll}>{money(r.netAll)}</ClickNum></span>
               </div>
             </div>

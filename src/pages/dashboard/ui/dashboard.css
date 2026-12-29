@@ -1,5 +1,5 @@
 .dash-kpi { grid-template-columns: 1.25fr 1fr 1fr 1fr; }
-.dash-kpi .stat:first-child .stat-value { font-size: 30px; }
+.dash-kpi .stat:first-child .stat-value { font-size: 26px; }
 .dash-kpi .stat-label.with-icon { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 1100px) { .dash-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dash-cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -10,18 +10,18 @@
 .gift-row.clickable:hover { background: var(--panel-2); }
 .gift-row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .gift-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gift-row-nums { font-size: 12px; margin-top: 3px; color: var(--muted); }
+.gift-row-nums { font-size: 12.5px; margin-top: 3px; color: var(--muted); }
 .mbar { height: 4px; border-radius: 4px; background: var(--border-soft); margin-top: 6px; overflow: hidden; }
 .mbar-fill { height: 100%; border-radius: 4px; }
 .deal-mini { display: flex; flex-direction: column; }
 .deal-mini-row {
   display: grid; grid-template-columns: 86px 78px minmax(0, 1fr) auto;
-  gap: 8px; padding: 7px 4px; font-size: 12.5px;
+  gap: 8px; padding: 7px 4px; font-size: 13px;
   border-top: 1px solid var(--border-soft); align-items: center;
   border-radius: 6px;
 }
 .deal-mini-row:first-child { border-top: none; }
-.deal-mini-row .chip { padding: 2px 7px; font-size: 11px; min-width: 66px; justify-content: center; }
+.deal-mini-row .chip { padding: 2px 7px; font-size: 12px; min-width: 66px; justify-content: center; }
 .deal-mini-row .profit-value { font-variant-numeric: tabular-nums; color: var(--muted); }
 .deal-mini-row.clickable { cursor: pointer; transition: background 0.12s ease; }
 .deal-mini-row.clickable:hover { background: var(--panel-2); }

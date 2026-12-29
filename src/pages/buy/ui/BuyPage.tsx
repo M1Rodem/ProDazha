@@ -164,7 +164,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
       submittingRef.current = false;
     }, 400);
     const now = Date.now();
-    const created: { id: string; itemId: string; qty: number; prevStock: number; prevBuy: number }[] = [];
+    const created: { id: string; itemId: string; qty: number; prevStock: number; prevBuy: number; deal: Deal; price: number }[] = [];
     for (const { it, r } of filledRows) {
       const id = uid();
       const deal: Deal = {
@@ -181,7 +181,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
         profit: 0,
         stockDelta: r.qty,
       };
-      created.push({ id, itemId: it.id, qty: r.qty, prevStock: it.stock, prevBuy: it.buy });
+      created.push({ id, itemId: it.id, qty: r.qty, prevStock: it.stock, prevBuy: it.buy, deal, price: r.price });
       dispatch({ type: 'addDeal', deal });
       dispatch({ type: 'updateItem', id: it.id, patch: { stock: it.stock + r.qty, buy: r.price } });
     }
@@ -192,13 +192,18 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
         dispatch({ type: 'removeDeal', id: c.id });
         dispatch({ type: 'updateItem', id: c.itemId, patch: { buy: c.prevBuy } });
       }
-      toast(t.buy.undone);
     };
+    const redo = (): void => {
+      for (const c of created) {
+        dispatch({ type: 'addDeal', deal: c.deal });
+        dispatch({ type: 'updateItem', id: c.itemId, patch: { stock: c.prevStock + c.qty, buy: c.price } });
+      }
+    };
+    const undoThis = armUndo(t.toasts.undoBuy, undo, redo);
     toast(t.buy.recorded(created.length), 5200, {
       label: t.journal.undo,
-      run: undo,
+      run: undoThis,
     });
-    armUndo(t.toasts.undoBuy, undo);
   }
 
   // Ctrl+Enter — записать закупку, не уходя с экрана

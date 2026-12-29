@@ -245,9 +245,15 @@ export default function DashboardPage({ go }: Props): ReactElement {
           onConfirm={() => {
             const undoDelta = fixDelta;
             dispatch({ type: 'addOther', delta: fixDelta });
-            armUndo(t.toasts.undoCapital, () => {
-              dispatch({ type: 'addOther', delta: -undoDelta, note: t.toasts.undoCapital });
-            });
+            armUndo(
+              t.toasts.undoCapital,
+              () => {
+                dispatch({ type: 'addOther', delta: -undoDelta, note: t.toasts.undoCapital });
+              },
+              () => {
+                dispatch({ type: 'addOther', delta: undoDelta });
+              },
+            );
             setCapFixOpen(false);
             setEditCap(false);
           }}
@@ -266,11 +272,18 @@ export default function DashboardPage({ go }: Props): ReactElement {
             void backupNow(state);
             const prevDeals = [...deals];
             const prevStart = settings.startCapital;
-            dispatch({ type: 'applyCapital', value: Math.max(0, capInput) });
-            armUndo(t.toasts.undoCapital, () => {
-              dispatch({ type: 'updateSettings', patch: { startCapital: prevStart } });
-              for (const d of [...prevDeals].reverse()) dispatch({ type: 'addDeal', deal: d });
-            });
+            const nextStart = Math.max(0, capInput);
+            dispatch({ type: 'applyCapital', value: nextStart });
+            armUndo(
+              t.toasts.undoCapital,
+              () => {
+                dispatch({ type: 'updateSettings', patch: { startCapital: prevStart } });
+                for (const d of [...prevDeals].reverse()) dispatch({ type: 'addDeal', deal: d });
+              },
+              () => {
+                dispatch({ type: 'applyCapital', value: nextStart });
+              },
+            );
             setCapConfirm(false);
             setEditCap(false);
           }}

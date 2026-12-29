@@ -274,11 +274,14 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
         dispatch({ type: 'updateItem', id: it.id, patch: { stock: prevStock } });
       }
     };
+    const redo = (): void => {
+      dispatch({ type: 'removeDeal', id: d.id });
+    };
+    const undoThis = armUndo(t.toasts.undoDelete, undo, redo);
     toast(t.journal.deleted, 4200, {
       label: t.journal.undo,
-      run: undo,
+      run: undoThis,
     });
-    armUndo(t.toasts.undoDelete, undo);
   }
 
   const isDefaultFilters = typeF === 'all' && channelF === 'all' && !itemF && !dayF;
@@ -592,11 +595,14 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                                       const undo = (): void => {
                                         dispatch({ type: 'removeDeal', id: newId });
                                       };
+                                      const redo = (): void => {
+                                        dispatch({ type: 'repeatDeal', id: d.id, newId });
+                                      };
+                                      const undoThis = armUndo(t.toasts.undoRepeat, undo, redo);
                                       toast(t.journal.repeated, 4200, {
                                         label: t.journal.undo,
-                                        run: undo,
+                                        run: undoThis,
                                       });
-                                      armUndo(t.toasts.undoRepeat, undo);
                                     }}
                                   >
                                     <Icon name="swap" size={14} />
@@ -645,9 +651,15 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
           dispatch({ type: 'clearDeals' });
           setClearOpen(false);
           toast(t.journal.clearedToast);
-          armUndo(t.toasts.undoClear, () => {
-            for (const d of [...prev].reverse()) dispatch({ type: 'addDeal', deal: d });
-          });
+          armUndo(
+            t.toasts.undoClear,
+            () => {
+              for (const d of [...prev].reverse()) dispatch({ type: 'addDeal', deal: d });
+            },
+            () => {
+              dispatch({ type: 'clearDeals' });
+            },
+          );
         }}
         onCancel={() => setClearOpen(false)}
       />

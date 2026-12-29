@@ -12,7 +12,7 @@
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
 .ob-top-text { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.ob-kicker { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+.ob-kicker { font-size: 12.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
 
 .ob-progress { display: flex; align-items: center; gap: 5px; }
 .ob-dot {
@@ -21,7 +21,7 @@
 }
 .ob-dot.done { background: color-mix(in srgb, var(--accent) 55%, transparent); }
 .ob-dot.on { background: var(--accent); width: 30px; }
-.ob-step { margin-left: 6px; font-size: 11.5px; color: var(--muted); }
+.ob-step { margin-left: 6px; font-size: 12.5px; color: var(--muted); }
 
 .ob-title {
   font-size: 19px; font-weight: 800; letter-spacing: 0.01em; color: var(--text);
@@ -34,12 +34,12 @@
   margin-top: 14px; padding: 12px 14px;
   background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px;
 }
-.ob-key { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text); }
+.ob-key { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text); }
 .ob-key kbd {
   flex: 0 0 92px; text-align: center;
   padding: 2px 6px; border-radius: 6px;
   border: 1px solid var(--border); background: var(--panel-solid);
-  font-family: Consolas, ui-monospace, monospace; font-size: 11.5px; color: var(--accent);
+  font-family: Consolas, ui-monospace, monospace; font-size: 12.5px; color: var(--accent);
 }
 .ob-key span { color: var(--muted); }
 

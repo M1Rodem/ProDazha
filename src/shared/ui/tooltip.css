@@ -11,7 +11,7 @@
   border-radius: 10px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
   color: var(--text);
-  font-size: 12px; line-height: 1.45; font-weight: 400;
+  font-size: 12.5px; line-height: 1.45; font-weight: 400;
   pointer-events: none;
   animation: tipIn 0.12s ease;
   text-align: left;
@@ -28,7 +28,7 @@
 }
 .tip.top::after { bottom: -5px; border-top: none; border-left: none; }
 .tip.bottom::after { top: -5px; border-bottom: none; border-right: none; }
-.tip-title { color: var(--accent); font-size: 12px; font-weight: 700; }
+.tip-title { color: var(--accent); font-size: 12.5px; font-weight: 700; }
 .tip-text { color: var(--muted); }
 .tip-text b { color: var(--text); font-weight: 600; }
 @keyframes tipIn { from { opacity: 0; } }

@@ -61,10 +61,17 @@ export default function StockAdjustModal({
     };
     dispatch({ type: 'addDeal', deal });
     dispatch({ type: 'updateItem', id: itemId, patch: { stock: nextStock } });
-    armUndo(t.toasts.undoStock, () => {
-      // removeDeal сам откатывает остаток по stockDelta
-      dispatch({ type: 'removeDeal', id: deal.id });
-    });
+    armUndo(
+      t.toasts.undoStock,
+      () => {
+        // removeDeal сам откатывает остаток по stockDelta
+        dispatch({ type: 'removeDeal', id: deal.id });
+      },
+      () => {
+        dispatch({ type: 'addDeal', deal });
+        dispatch({ type: 'updateItem', id: itemId, patch: { stock: nextStock } });
+      },
+    );
     toast(t.stock.adjustDone(itemName, applied));
     onClose();
   }

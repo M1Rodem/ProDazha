@@ -19,24 +19,24 @@
   margin-bottom: 0;
 }
 .ad-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-.ad-card-name { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ad-copy-btn { height: 30px; padding: 0 10px; font-size: 12px; }
+.ad-card-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-copy-btn { height: 30px; padding: 0 10px; font-size: 12.5px; }
 .ad-text {
   margin: 0; white-space: pre-wrap; overflow-wrap: anywhere;
-  font-size: 13px; line-height: 1.55;
+  font-size: 13.5px; line-height: 1.55;
   background: var(--bg);
   border: 1px solid var(--border-soft); border-radius: 8px; padding: 12px;
   user-select: text;
   font-family: 'Onest', 'Segoe UI', system-ui, sans-serif;
 }
 .ad-text.big {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.7;
   min-height: 96px;
   max-height: 340px;
   overflow-y: auto;
 }
-.placeholders { font-size: 12px; margin-bottom: 10px; color: var(--muted); }
+.placeholders { font-size: 12.5px; margin-bottom: 10px; color: var(--muted); }
 .placeholders code { background: var(--panel-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; color: var(--text); }
 .two-flds { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
 

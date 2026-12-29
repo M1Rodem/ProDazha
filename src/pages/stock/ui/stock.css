@@ -6,54 +6,64 @@
 .stock-card .pos-name { font-weight: 600; font-size: 14.5px; }
 .pos-inputs { display: grid; grid-template-columns: 1fr; gap: 8px 10px; margin-bottom: 8px; }
 .pos-fld { display: flex; flex-direction: column; gap: 4px; }
-.pos-fld > span { color: var(--muted); font-size: 12px; }
+.pos-fld > span { color: var(--muted); font-size: 12.5px; }
 .pos-fld > span.pos-fld-label {
-  color: var(--muted); font-size: 12.5px; font-weight: 500;
+  color: var(--muted); font-size: 13px; font-weight: 500;
   white-space: nowrap; flex-shrink: 0;
 }
 .pos-fld.row { flex-direction: row; align-items: center; gap: 10px; }
-.pos-fld.row > span { font-size: 12.5px; white-space: nowrap; flex-shrink: 0; }
-.pos-fld.row .in { flex: 1; min-width: 0; height: 34px; font-size: 15px; font-weight: 600; }
+.pos-fld.row > span { font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+.pos-fld.row .in { flex: 1; min-width: 0; height: 30px; padding: 4px 8px; font-size: 14px; font-weight: 600; }
 .pos-fld.row .money-in { flex: 1; }
-.stock-info-btn { width: 32px; height: 32px; border-radius: 7px; color: var(--muted); }
+.stock-info-btn { width: 36px; height: 36px; border-radius: 8px; color: var(--muted); }
 .stock-info-btn:hover { color: var(--text); background: var(--panel-2); }
 
 .stock-count-row {
   display: flex; align-items: baseline; gap: 0; flex-wrap: wrap;
   margin: 4px 0 6px;
 }
-.stock-count { font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.stock-count { font-size: 13.5px; color: var(--muted); display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.stock-count .stock-adj { margin-left: 2px; align-self: center; }
 .stock-count-in { width: 70px; height: 32px; font-size: 14px; color: var(--text); text-align: center; padding: 0 6px; border-radius: 8px; }
 .pos-name.clickable { cursor: pointer; transition: color 0.12s ease; }
 .pos-name.clickable:hover { color: var(--accent); }
-.stock-slash { color: var(--muted); margin: 0 6px; font-size: 12px; opacity: 0.6; }
-.stock-avg { font-size: 12px; color: var(--muted); }
+.stock-slash { color: var(--muted); margin: 0 6px; font-size: 12.5px; opacity: 0.6; }
+.stock-avg { font-size: 12.5px; color: var(--muted); }
 .stock-avg .click-copy { border-bottom: none; }
 .stock-econ {
-  display: flex;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
   padding: 0 0 8px;
   margin-bottom: 0;
-  font-size: 12px;
+  font-size: 13px;
   overflow: hidden;
-  flex-wrap: wrap;
 }
-.stock-econ .econ-col { min-width: 0; }
-.stock-econ .econ-col + .econ-col { padding-left: 16px; border-left: 1px solid var(--border-soft); }
-.stock-econ .econ-label { font-size: 12px; }
-.stock-econ b { font-size: 13px; font-weight: 600; }
+.stock-econ .econ-col { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stock-econ .econ-left { text-align: left; }
+.stock-econ .econ-right { text-align: right; }
+.stock-econ .econ-sep { color: var(--border); font-size: 13.5px; line-height: 1; user-select: none; }
+.stock-econ .econ-label { font-size: 13px; }
+.stock-econ .click-copy { border-bottom: none; }
+.stock-econ b { font-size: 13.5px; font-weight: 600; }
 .stock-profit {
   display: flex; justify-content: space-between; align-items: center;
-  border: 1px solid var(--border-soft);
-  background: var(--panel-2);
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--border));
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel-2));
   border-radius: 8px;
   padding: 7px 10px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--muted);
 }
-.stock-profit b { color: var(--ok); font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.stock-profit-label { color: var(--accent); }
+.stock-profit b { color: var(--ok); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .stock-profit b.bad { color: var(--bad); }
-.stock-profit.neg { border-color: color-mix(in srgb, var(--bad) 30%, var(--border-soft)); }
+.stock-profit.neg {
+  border-color: color-mix(in srgb, var(--bad) 36%, var(--border));
+  background: color-mix(in srgb, var(--bad) 6%, var(--panel-2));
+}
+.stock-profit.neg .stock-profit-label { color: var(--bad); }
 
 /* поиск и сортировка */
 .head-controls .in.stock-search { flex: 1 1 220px; width: auto; min-width: 180px; padding: 7px 10px; }
@@ -88,7 +98,7 @@
 }
 .stock-bulk-count {
   display: inline-flex; align-items: center; gap: 8px;
-  font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap;
+  font-size: 13.5px; font-weight: 600; color: var(--text); white-space: nowrap;
 }
 .stock-bulk-check {
   display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px;
@@ -98,7 +108,7 @@
 .stock-bulk-num { font-size: 14px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
 .stock-bulk-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .stock-bulk-btn {
-  height: 32px; padding: 0 11px; font-size: 12.5px; font-weight: 500; border-radius: 8px;
+  height: 32px; padding: 0 11px; font-size: 13px; font-weight: 500; border-radius: 8px;
   background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
 }
 .stock-bulk-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
@@ -106,7 +116,7 @@
 .stock-bulk-clear {
   display: inline-flex; align-items: center; gap: 5px;
   height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid transparent;
-  background: none; color: var(--muted); font-size: 12.5px; font-weight: 500;
+  background: none; color: var(--muted); font-size: 13px; font-weight: 500;
   cursor: pointer; white-space: nowrap;
   transition: color 0.12s ease, background 0.12s ease;
 }
@@ -119,13 +129,13 @@
 }
 .stock-card.selectable { cursor: pointer; }
 .stock-card.selectable:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-.stock-num { font-size: 17px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
+.stock-num { font-size: 16px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
 .stock-adj { width: 26px; height: 26px; margin-left: 3px; vertical-align: middle; border-radius: 6px; }
 .stock-adj.danger:hover { color: var(--bad); }
-.stock-days { margin: -2px 0 6px; font-size: 11.5px; }
+.stock-days { margin: -2px 0 6px; font-size: 12.5px; }
 .stock-card.inactive { opacity: 0.78; border-style: dashed; }
 .stock-hidden-row {
-  display: flex; align-items: center; gap: 10px; margin-top: 6px; margin-bottom: 6px; font-size: 12px; color: var(--muted);
+  display: flex; align-items: center; gap: 10px; margin-top: 6px; margin-bottom: 6px; font-size: 12.5px; color: var(--muted);
 }
 /* карточка «Добавить предмет» в конце списка склада */
 .stock-add-card {

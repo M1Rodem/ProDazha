@@ -45,14 +45,21 @@ export default function DealEditModal({ deal, onClose }: Props): ReactElement {
 
   function save(): void {
     const before = { qty: deal.qty, price: deal.price, got: deal.got, note: deal.note };
+    const after = { qty, price, got: isSell ? got : deal.got, note: note.trim() || undefined };
     dispatch({
       type: 'updateDeal',
       id: deal.id,
-      patch: { qty, price, got: isSell ? got : deal.got, note: note.trim() || undefined },
+      patch: after,
     });
-    armUndo(t.toasts.undoEdit, () => {
-      dispatch({ type: 'updateDeal', id: deal.id, patch: before });
-    });
+    armUndo(
+      t.toasts.undoEdit,
+      () => {
+        dispatch({ type: 'updateDeal', id: deal.id, patch: before });
+      },
+      () => {
+        dispatch({ type: 'updateDeal', id: deal.id, patch: after });
+      },
+    );
     onClose();
   }
 

@@ -574,7 +574,7 @@ export const ru = {
     theme: 'Тема',
     themeDark: 'Тёмная («Зона»)',
     themeEmission: 'Выброс',
-    themeSnow: 'Зимняя изнанка',
+    themeSnow: 'Зимняя буря',
     themeLight: 'Светлая',
     accent: 'Акцент',
     accentAmber: 'Янтарь',
@@ -731,6 +731,9 @@ export const ru = {
     undoCapital: 'Смена капитала',
     undoDone: (label: string) => `Отменено: ${label}`,
     undoNone: 'Нечего отменять',
+    redo: 'Вернуть',
+    redoDone: (label: string) => `Возвращено: ${label}`,
+    redoNone: 'Нечего вернуть',
     calcOpenFail: 'Не удалось открыть калькулятор',
   },
   onboarding: {

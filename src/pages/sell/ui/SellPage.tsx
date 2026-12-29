@@ -229,13 +229,20 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
     const undo = (): void => {
       // removeDeal сам вернёт на склад проданные единицы (по stockDelta)
       dispatch({ type: 'removeDeal', id: deal.id });
-      toast(t.sell.undone);
     };
+    const redo = (): void => {
+      dispatch({ type: 'addDeal', deal });
+      dispatch({
+        type: 'updateItem',
+        id: deal.itemId ?? '',
+        patch: { stock: Math.max(0, prevStock - costQty) },
+      });
+    };
+    const undoThis = armUndo(t.toasts.undoSell, undo, redo);
     toast(t.toasts.sold(qty, moneyCur(net, cur), money(profit)), 5200, {
       label: t.journal.undo,
-      run: undo,
+      run: undoThis,
     });
-    armUndo(t.toasts.undoSell, undo);
     patchSell({ qty: 0, amount: 0, amountAuto: true });
   }
 

@@ -37,7 +37,7 @@ export interface MoneyInputProps {
 export default function MoneyInput({
   value,
   onChange,
-  commitOn = 'blur',
+  commitOn = 'live',
   min,
   max,
   integer = true,
@@ -76,7 +76,8 @@ export default function MoneyInput({
 
   function commit(): void {
     if (draft === null) return;
-    const parsed = parseMoneyInput(draft);
+    // пустое поле = 0 (стёр число → значение очищается, а не откатывается к старому)
+    const parsed = draft.trim() === '' ? 0 : parseMoneyInput(draft);
     setDraft(null);
     setInvalid(false);
     if (parsed === null) return; // откат к прежнему значению
@@ -85,6 +86,12 @@ export default function MoneyInput({
   }
 
   function live(text: string): void {
+    if (text.trim() === '') {
+      setInvalid(false);
+      const next = clampValue(0);
+      if (next !== value) onChange(next);
+      return;
+    }
     const parsed = parseMoneyInput(text);
     if (parsed === null) {
       setInvalid(text.trim().length > 0);
