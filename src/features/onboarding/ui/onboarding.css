@@ -27,7 +27,6 @@
 @keyframes obBadgePop { 50% { transform: scale(1.12); } }
 
 /* смена шага: направленный слайд ±14px + fade, заголовок/текст/клавиши с лёгким стаггером */
-.ob-step-body { will-change: transform, opacity; }
 .ob-step-body.fwd { animation: obStepFwd 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .ob-step-body.back { animation: obStepBack 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes obStepFwd { from { opacity: 0; transform: translateX(14px); } }

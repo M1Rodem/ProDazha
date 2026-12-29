@@ -109,12 +109,10 @@
 /* подсветка строки операции при переходе с Дашборда / Скупки / Продажи */
 .journal-tbl tr.flash-row td { animation: journalFlash 1.4s ease; }
 @keyframes journalFlash { 0% { background: var(--accent-soft); } }
-/* смена фильтров: мягкий кроссфейд таблицы; строки появляются коротким стаггером */
+/* смена фильтров: лёгкий фейд таблицы (без анимации каждой строки — иначе лагает на больших журналах) */
 .journal-tbl-wrap { animation: journalFade 0.16s var(--ease-out); }
-.journal-tbl tbody tr.j-row { animation: journalRowIn 0.18s var(--ease-out) both; }
 @keyframes journalFade { from { opacity: 0; } }
-@keyframes journalRowIn { from { opacity: 0; transform: translateY(4px); } }
-.chart-fade { animation: chartFade 0.24s var(--ease-out); }
+.chart-fade { animation: chartFade 0.22s var(--ease-out); }
 @keyframes chartFade { from { opacity: 0; } }
 
 /* таблица операций: один скролл внутри карточки, липкая шапка */

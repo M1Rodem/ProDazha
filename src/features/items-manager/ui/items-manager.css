@@ -34,8 +34,8 @@
   border-style: dashed;
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
-.modal-list > .modal-row { animation: rowIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-@keyframes rowIn { from { opacity: 0; transform: translateY(4px); } }
+.modal-list > .modal-row { animation: rowIn 0.18s var(--ease-out) backwards; }
+@keyframes rowIn { from { opacity: 0; } }
 /* анимация удаления: ряд уезжает вправо и растворяется */
 .modal-row.removing { animation: rowOut 0.18s ease forwards; pointer-events: none; }
 @keyframes rowOut { to { opacity: 0; transform: translateX(26px); } }

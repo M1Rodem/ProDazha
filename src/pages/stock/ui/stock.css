@@ -140,14 +140,10 @@
 }
 .stock-card.selectable { cursor: pointer; }
 .stock-card.selectable:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-.stock-num { font-size: 18px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; animation: numPop 0.15s var(--ease-out); }
-@keyframes numPop { from { opacity: 0.55; transform: scale(0.9); } }
-/* переключение «Карточки ↔ Таблица»: мягкий слайд-фейд */
-.stock-view-anim { animation: stockViewIn 0.18s var(--ease-out); }
-@keyframes stockViewIn { from { opacity: 0; transform: translateY(4px); } }
-/* при выборе чекбоксом карточка чуть «ужимается» */
-.price-grid .stock-card { transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, transform 0.12s var(--ease-out); }
-.price-grid .stock-card.selected { transform: scale(0.985); }
+.stock-num { font-size: 18px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; }
+/* переключение «Карточки ↔ Таблица»: только opacity — без transform-слоёв и размытия текста */
+.stock-view-anim { animation: stockViewIn 0.16s var(--ease-out); }
+@keyframes stockViewIn { from { opacity: 0; } }
 .stock-adj {
   width: 24px; height: 24px; margin-left: 0; padding: 0; border-radius: 7px;
   border: 1px solid var(--border-soft); background: var(--panel-2); color: var(--muted);

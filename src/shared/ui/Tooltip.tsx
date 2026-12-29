@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import './tooltip.css';
 
@@ -29,18 +29,8 @@ export default function Tooltip({ title, text, children, side, block }: Props): 
   const ref = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLSpanElement>(null);
   const [pos, setPos] = useState<Pos | null>(null);
-  const openTimer = useRef<number | null>(null);
-  const closeTimer = useRef<number | null>(null);
 
-  function clearTimers(): void {
-    if (openTimer.current) window.clearTimeout(openTimer.current);
-    if (closeTimer.current) window.clearTimeout(closeTimer.current);
-    openTimer.current = null;
-    closeTimer.current = null;
-  }
-  useEffect(() => clearTimers, []);
-
-  function showNow(): void {
+  function show(): void {
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -54,36 +44,7 @@ export default function Tooltip({ title, text, children, side, block }: Props): 
     });
   }
 
-  // hover-intent: ждём 130ms перед показом, чтобы тултипы не мигали при проносе курсора
-  function show(): void {
-    clearTimers();
-    openTimer.current = window.setTimeout(() => {
-      openTimer.current = null;
-      showNow();
-    }, 130);
-  }
-
-  // короткая задержка закрытия (80ms) — можно перевести курсор на соседний элемент без мигания
   function hide(): void {
-    if (openTimer.current) {
-      window.clearTimeout(openTimer.current);
-      openTimer.current = null;
-    }
-    if (!pos) return;
-    if (closeTimer.current) return;
-    closeTimer.current = window.setTimeout(() => {
-      closeTimer.current = null;
-      setPos(null);
-    }, 80);
-  }
-
-  function showFocus(): void {
-    clearTimers();
-    showNow();
-  }
-
-  function hideFocus(): void {
-    clearTimers();
     setPos(null);
   }
 
@@ -119,8 +80,8 @@ export default function Tooltip({ title, text, children, side, block }: Props): 
       ref={ref}
       onMouseEnter={show}
       onMouseLeave={hide}
-      onFocusCapture={showFocus}
-      onBlurCapture={hideFocus}
+      onFocusCapture={show}
+      onBlurCapture={hide}
     >
       {children}
       {pos &&

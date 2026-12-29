@@ -3,7 +3,6 @@ import './journal.css';
 import { invoke } from '@tauri-apps/api/core';
 import { useApp } from '@/entities/app-state';
 import { useI18n, getLang } from '@/shared/i18n';
-import { useCountUp } from '@/shared/lib/useCountUp';
 import { moneyCur, dt, uid } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { backupNow } from '@/shared/lib/backups';
@@ -123,9 +122,6 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const total = useMemo(() => sells.reduce((s, d) => s + d.profit, 0), [sells]);
   // комиссия сделки = цена×кол-во − чистыми (факт, по каждому каналу своя ставка)
   const commissionTotal = sells.reduce((s, d) => s + (d.price * d.qty - d.got), 0);
-  // ключевые суммы сводки журнала плавно накручиваются
-  const totalAnim = useCountUp(total, 450);
-  const commissionAnim = useCountUp(commissionTotal, 450);
   // расшифровка остальных операций: корректировки остатка и поправки капитала
   const invCount = deals.filter((d) => d.kind === 'inventory').length;
   const otherCount = deals.filter((d) => d.kind === 'other').length;
@@ -328,7 +324,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
               <span className="js-label">{t.journal.salesProfit}</span>
               <b className={`js-value ${total >= 0 ? 'ok' : 'bad'}`}>
                 {total >= 0 ? '+' : ''}
-                {moneyCur(totalAnim, cur)}
+                {moneyCur(total, cur)}
               </b>
             </div>
             <div className="js-item js-item-ops" title={t.journal.tipOperations}>
@@ -339,7 +335,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
             </div>
             <div className="js-item" title={t.journal.tipCommission}>
               <span className="js-label">{t.journal.commissionTotal}</span>
-              <b className="js-value bad">−{moneyCur(commissionAnim, cur)}</b>
+              <b className="js-value bad">−{moneyCur(commissionTotal, cur)}</b>
             </div>
           </div>
 
@@ -515,7 +511,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                     </tr>
                   </thead>
                   <tbody>
-                    {filtered.slice(0, visibleLimit).map((d, rowIdx) => {
+                    {filtered.slice(0, visibleLimit).map((d) => {
                       const fee = d.kind === 'sell' ? d.price * d.qty - d.got : 0;
                       const name =
                         d.kind === 'other'
@@ -528,7 +524,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                           ? t.journal.moneyTip(moneyCur(d.paid, cur), fee > 0 ? moneyCur(fee, cur) : '')
                           : undefined;
                       return (
-                        <tr key={d.id} data-deal-id={d.id} className="j-row" style={{ animationDelay: `${Math.min(rowIdx, 10) * 16}ms` }}>
+                        <tr key={d.id} data-deal-id={d.id}>
                           <td className="muted j-date">{dt(d.ts)}</td>
                           <td>
                             <div className="j-type">
