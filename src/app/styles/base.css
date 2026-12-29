@@ -6,7 +6,8 @@
   height: 100vh;
 }
 
-/* ── сайдбар: узкий rail 64px, выдвигается поверх контента по наведению/фокусу ── */
+/* ── сайдбар: rail 64px; панель 232px выезжает поверх контента.
+   Анимируется только clip-path (без пересчёта ширины/лейаута) — без лагов. ── */
 .sidebar {
   grid-column: 1;
   grid-row: 1;
@@ -14,29 +15,45 @@
   z-index: 40;
   width: 64px;
   min-height: 0;
+}
+.sidebar::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 64px;
+  width: 24px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.28), transparent);
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+.sidebar:hover::after,
+.sidebar:focus-within::after { opacity: 1; }
+.sidebar-inner {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 232px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: var(--panel);
   border-right: 1px solid var(--border);
   padding: 14px 10px;
-  transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+  -webkit-clip-path: inset(0 calc(100% - 64px) 0 0);
+  clip-path: inset(0 calc(100% - 64px) 0 0);
+  transition: -webkit-clip-path 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: clip-path;
 }
-.sidebar:hover,
-.sidebar:focus-within {
-  width: 232px;
-  box-shadow: 28px 0 48px -28px rgba(0, 0, 0, 0.55);
-}
-html[data-theme='light'] .sidebar:hover,
-html[data-theme='light'] .sidebar:focus-within {
-  box-shadow: 28px 0 48px -28px rgba(0, 0, 0, 0.22);
+.sidebar:hover .sidebar-inner,
+.sidebar:focus-within .sidebar-inner {
+  -webkit-clip-path: inset(0 0 0 0);
+  clip-path: inset(0 0 0 0);
 }
 
-.logo { display: flex; gap: 12px; align-items: center; padding: 4px 8px 18px; min-height: 64px; }
-.sidebar:not(:hover):not(:focus-within) .logo { padding: 4px 3px 18px; justify-content: center; }
-.logo-text { display: none; min-width: 0; }
+.logo { display: flex; gap: 12px; align-items: center; padding: 4px 3px 18px; min-height: 64px; }
+.logo-text { min-width: 0; opacity: 0; transition: opacity 0.14s ease; }
 .sidebar:hover .logo-text,
-.sidebar:focus-within .logo-text { display: block; }
+.sidebar:focus-within .logo-text { opacity: 1; transition-delay: 0.06s; }
 .logo-mark {
   width: 40px; height: 40px; flex-shrink: 0;
   display: grid; place-items: center;
@@ -44,7 +61,9 @@ html[data-theme='light'] .sidebar:focus-within {
   background: var(--accent-soft);
   border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
   border-radius: 10px;
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
+.sidebar:hover .logo-mark { border-color: var(--accent); }
 .logo-title { font-weight: 700; letter-spacing: 0.1em; font-size: 14px; }
 .logo-sub { color: var(--muted); font-size: 11px; letter-spacing: 0.04em; margin-top: 1px; white-space: nowrap; }
 
@@ -61,15 +80,15 @@ html[data-theme='light'] .sidebar:focus-within {
   cursor: pointer;
   text-align: left;
   white-space: nowrap;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
-.sidebar:not(:hover):not(:focus-within) .nav-item { justify-content: center; padding: 0; }
 .nav-item svg { flex-shrink: 0; }
 .nav-item:hover { background: var(--panel-2); color: var(--text); }
+.nav-item:active { transform: scale(0.97); }
 .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.nav-label { display: none; overflow: hidden; text-overflow: ellipsis; }
+.nav-label { overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.14s ease; }
 .sidebar:hover .nav-label,
-.sidebar:focus-within .nav-label { display: inline; }
+.sidebar:focus-within .nav-label { opacity: 1; transition-delay: 0.07s; }
 .nav-dot { display: none; }
 
 .nav-badge {
@@ -78,21 +97,24 @@ html[data-theme='light'] .sidebar:focus-within {
   background: var(--accent); color: var(--accent-ink);
   font-size: 11px; font-weight: 700; font-style: normal;
   display: grid; place-items: center;
-  animation: badgePop 0.16s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+  animation: badgePop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+  transition: right 0.16s ease, top 0.16s ease, transform 0.16s ease;
 }
 .sidebar:not(:hover):not(:focus-within) .nav-badge {
-  right: 5px; top: 5px; transform: none;
+  right: auto; left: 34px; top: 5px; transform: none;
   min-width: 14px; height: 14px; padding: 0 3px; font-size: 9px;
 }
-.nav-badge.closing { animation: badgeOut 0.16s ease forwards; }
-@keyframes badgePop { from { opacity: 0; transform: translateY(-50%) scale(0.6); } }
-@keyframes badgeOut { to { opacity: 0; transform: translateY(-50%) scale(0.6); } }
+.nav-badge.closing { animation: badgeOut 0.18s ease forwards; }
+@keyframes badgePop { from { opacity: 0; transform: scale(0.5); } }
+@keyframes badgeOut { to { opacity: 0; transform: scale(0.5); } }
 
 /* сегмент-переключатели */
 .seg { display: inline-flex; gap: 4px; }
-.seg-btn { border: 1px solid transparent; background: none; transition: background 0.12s ease, color 0.12s ease; }
+.seg-btn { border: 1px solid transparent; background: none; transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease; }
+.seg-btn:hover { color: var(--text); }
+.seg-btn:active { transform: scale(0.97); }
 .seg-btn.active { background: var(--accent-soft); color: var(--accent); }
-.ads-mode { animation: fadeUp 0.16s ease; }
+.ads-mode { animation: fadeUp 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
 
 .sidebar-tail {
   margin-top: auto;
@@ -105,37 +127,37 @@ html[data-theme='light'] .sidebar:focus-within {
 .sidebar-support {
   width: 100%;
   height: 36px;
-  display: flex; align-items: center; justify-content: center; gap: 9px;
+  display: flex; align-items: center; justify-content: flex-start; gap: 9px;
   background: none; border: 1px solid transparent; border-radius: 9px;
   color: var(--muted); cursor: pointer;
   font-size: 12.5px;
   white-space: nowrap;
-  transition: color 0.12s, border-color 0.12s, background 0.12s;
-  padding: 0;
+  transition: color 0.16s, border-color 0.16s, background 0.16s, transform 0.12s;
+  padding: 0 12px;
 }
+.sidebar-tut:active,
+.sidebar-support:active { transform: scale(0.98); }
 .sidebar-tut span,
-.sidebar-support span { display: none; }
-.sidebar:hover .sidebar-tut,
-.sidebar:hover .sidebar-support,
-.sidebar:focus-within .sidebar-tut,
-.sidebar:focus-within .sidebar-support { justify-content: flex-start; padding: 0 12px; }
+.sidebar-support span { opacity: 0; transition: opacity 0.14s ease; }
 .sidebar:hover .sidebar-tut span,
 .sidebar:hover .sidebar-support span,
 .sidebar:focus-within .sidebar-tut span,
-.sidebar:focus-within .sidebar-support span { display: inline; }
+.sidebar:focus-within .sidebar-support span { opacity: 1; transition-delay: 0.07s; }
 .sidebar-tut:hover { color: var(--text); background: var(--panel-2); }
 .sidebar-support { color: var(--muted); }
 .sidebar-support:hover { color: var(--text); background: var(--panel-2); }
 .sidebar-support svg { color: #d9779e; }
 
 .sidebar-foot {
-  display: none;
+  display: flex;
+  opacity: 0;
   color: var(--muted); font-size: 11.5px;
   padding: 8px 8px 2px;
   align-items: center; justify-content: space-between; gap: 8px;
+  transition: opacity 0.14s ease;
 }
 .sidebar:hover .sidebar-foot,
-.sidebar:focus-within .sidebar-foot { display: flex; }
+.sidebar:focus-within .sidebar-foot { opacity: 1; transition-delay: 0.07s; }
 
 /* ── переключатель языка ── */
 .lang-switch { position: relative; }
@@ -607,3 +629,133 @@ html[data-motion='off'] *, html[data-motion='off'] *::before, html[data-motion='
 .sel-search { margin: 5px; width: calc(100% - 10px); padding: 6px 9px; font-size: 13px; }
 .sel-empty { padding: 10px 12px; color: var(--muted); font-size: 12.5px; }
 .fld.row .sel-wrap { flex: 0 0 auto; width: 200px; }
+
+/* ─── движение: живые, но короткие и осмысленные переходы ─── */
+
+.page { animation: pageIn 0.26s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } }
+
+/* каскадное появление карточек страницы */
+.page > .card,
+.page > .stat-grid { animation: cardIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.page > .card:nth-child(1), .page > .stat-grid:nth-child(1) { animation-delay: 0.02s; }
+.page > .card:nth-child(2), .page > .stat-grid:nth-child(2) { animation-delay: 0.06s; }
+.page > .card:nth-child(3) { animation-delay: 0.1s; }
+.page > .card:nth-child(4) { animation-delay: 0.14s; }
+.page > .card:nth-child(5) { animation-delay: 0.18s; }
+.page > .card:nth-child(6) { animation-delay: 0.22s; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(12px) scale(0.995); } }
+
+/* карточки и плитки: подъём при наведении */
+.card {
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+}
+.card.clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.55);
+}
+.stat {
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+}
+.stat:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--border));
+  box-shadow: 0 12px 24px -18px rgba(0, 0, 0, 0.6);
+}
+.stat.mini:hover { transform: translateY(-1px); }
+
+/* кнопки: лёгкий подъём и нажатие */
+.btn {
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease,
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.12s ease;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.97); }
+.btn-accent:hover:not(:disabled) { box-shadow: 0 6px 16px -8px var(--accent); }
+.icon-btn {
+  transition: color 0.16s ease, background 0.16s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.icon-btn:hover { color: var(--text); background: var(--panel-2); transform: translateY(-1px); }
+.icon-btn:active { transform: scale(0.92); }
+[data-icon] { transition: transform 0.2s ease; }
+.btn:hover [data-icon],
+.icon-btn:hover [data-icon],
+.nav-item:hover [data-icon],
+.stat-label:hover [data-icon] { transform: scale(1.12); }
+
+/* иконки-части: анимации из animated-icons.css запускаются на hover */
+.nav-item:hover svg { transform: scale(1.08); }
+.nav-item svg { transition: transform 0.18s ease; }
+
+/* мелкие элементы */
+.period-chip, .chip-btn, .qchip {
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+.period-chip:active, .chip-btn:active, .qchip:active { transform: scale(0.95); }
+.mbar-fill { transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.goal-fill { transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.tbl tbody tr { transition: background 0.14s ease; }
+.money-in .in { transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease; }
+
+/* списки и карточки сущностей */
+.stock-card {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.stock-card:hover:not(.stock-add-card) {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+  box-shadow: 0 12px 26px -18px rgba(0, 0, 0, 0.55);
+}
+.stock-card:active:not(.stock-add-card) { transform: translateY(0); }
+
+/* мягкое каскадное появление карточек склада, объявлений и дней журнала */
+.price-grid .stock-card,
+.ads-grid .ad-card,
+.day-stats .day-card,
+.dash-kpi .stat { animation: cardIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.price-grid .stock-card:nth-child(2), .ads-grid .ad-card:nth-child(2), .day-stats .day-card:nth-child(2), .dash-kpi .stat:nth-child(2) { animation-delay: 0.03s; }
+.price-grid .stock-card:nth-child(3), .ads-grid .ad-card:nth-child(3), .day-stats .day-card:nth-child(3), .dash-kpi .stat:nth-child(3) { animation-delay: 0.06s; }
+.price-grid .stock-card:nth-child(4), .ads-grid .ad-card:nth-child(4), .day-stats .day-card:nth-child(4), .dash-kpi .stat:nth-child(4) { animation-delay: 0.09s; }
+.price-grid .stock-card:nth-child(5), .ads-grid .ad-card:nth-child(5), .day-stats .day-card:nth-child(5) { animation-delay: 0.12s; }
+.price-grid .stock-card:nth-child(6), .ads-grid .ad-card:nth-child(6), .day-stats .day-card:nth-child(6) { animation-delay: 0.15s; }
+.price-grid .stock-card:nth-child(7), .ads-grid .ad-card:nth-child(7) { animation-delay: 0.18s; }
+.price-grid .stock-card:nth-child(8), .ads-grid .ad-card:nth-child(8) { animation-delay: 0.21s; }
+.price-grid .stock-card:nth-child(n + 9), .ads-grid .ad-card:nth-child(n + 9), .day-stats .day-card:nth-child(n + 7) { animation-delay: 0.24s; }
+.data-action, .support-card, .bk-row, .day-card, .ad-card, .gift-row.clickable, .deal-mini-row.clickable {
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease, color 0.16s ease;
+}
+.data-action:hover, .support-card:hover { transform: translateY(-1px); }
+.day-card:hover, .ad-card:hover, .bk-row:hover, .gift-row.clickable:hover { border-color: color-mix(in srgb, var(--accent) 32%, var(--border)); }
+.gift-row.clickable:hover, .deal-mini-row.clickable:hover { transform: translateX(2px); }
+
+/* модалки, палитра, меню, тосты, тултипы */
+.modal { animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.modal-overlay { animation: overlayIn 0.16s ease; }
+.palette { animation: paletteIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.palette-overlay { animation: paletteFade 0.16s ease; }
+.sel-menu, .lang-menu, .picker-list { animation: menuIn 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+.toast { animation: toastIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+.tip { animation: tipIn 0.14s ease; }
+.jf-reset { transform: translateY(4px) scale(0.97); }
+.jf-reset.show { transform: none; }
+
+/* смена вкладок настроек */
+.settings-grid > .card { animation: settingsTabIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes settingsTabIn { from { opacity: 0; transform: translateY(8px); } }
+
+/* запасной скелетон: мягкая пульсация */
+.stock-add-card:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+
+/* уважение reduced-motion поверх всего */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+html[data-motion='off'] *, html[data-motion='off'] *::before, html[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

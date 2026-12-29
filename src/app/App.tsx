@@ -413,81 +413,83 @@ function Shell(): ReactElement {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="logo">
-          <div className="logo-mark">
-            <LogoTrefoil size={26} />
+        <div className="sidebar-inner">
+          <div className="logo">
+            <div className="logo-mark">
+              <LogoTrefoil size={26} />
+            </div>
+            <div className="logo-text">
+              <div className="logo-title">{t.app.title}</div>
+              <div className="logo-sub">{t.app.subtitle}</div>
+            </div>
           </div>
-          <div className="logo-text">
-            <div className="logo-title">{t.app.title}</div>
-            <div className="logo-sub">{t.app.subtitle}</div>
-          </div>
-        </div>
-        <nav className="nav">
-          {TABS.map((x) => (
-            <button
-              key={x.id}
-              className={`nav-item ${active === x.id ? 'active' : ''}`}
-              onClick={() => setActive(x.id)}
-              title={x.title}
-            >
-              <Icon name={x.icon} size={17} />
-              <span className="nav-label">{x.title}</span>
-              {settings.showBadges && x.id === 'buy' && buyBadge.n > 0 && (
-                <i
-                  key={buyBadge.closing ? 'closing' : buyBadge.n}
-                  className={`nav-badge ${buyBadge.closing ? 'closing' : ''}`}
-                >
-                  {buyBadge.n}
-                </i>
-              )}
-              {settings.showBadges && x.id === 'sell' && sellBadge.n > 0 && (
-                <i
-                  key={sellBadge.closing ? 'closing' : sellBadge.n}
-                  className={`nav-badge ${sellBadge.closing ? 'closing' : ''}`}
-                >
-                  {sellBadge.n}
-                </i>
-              )}
-              {active === x.id && <i className="nav-dot" />}
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-tail">
-          {!settings.hideSupportSidebar && (
-            <Tooltip title={t.app.supportDev} text={t.app.supportDevTip}>
+          <nav className="nav">
+            {TABS.map((x) => (
               <button
-                className="sidebar-support"
-                onClick={() => {
-                  setActive('settings');
-                  setSupportFocus(true);
-                }}
-                title={t.app.supportDev}
+                key={x.id}
+                className={`nav-item ${active === x.id ? 'active' : ''}`}
+                onClick={() => setActive(x.id)}
+                title={x.title}
               >
-                <Icon name="heart" size={15} />
-                <span>{t.app.supportDev}</span>
+                <Icon name={x.icon} size={17} />
+                <span className="nav-label">{x.title}</span>
+                {settings.showBadges && x.id === 'buy' && buyBadge.n > 0 && (
+                  <i
+                    key={buyBadge.closing ? 'closing' : buyBadge.n}
+                    className={`nav-badge ${buyBadge.closing ? 'closing' : ''}`}
+                  >
+                    {buyBadge.n}
+                  </i>
+                )}
+                {settings.showBadges && x.id === 'sell' && sellBadge.n > 0 && (
+                  <i
+                    key={sellBadge.closing ? 'closing' : sellBadge.n}
+                    className={`nav-badge ${sellBadge.closing ? 'closing' : ''}`}
+                  >
+                    {sellBadge.n}
+                  </i>
+                )}
+                {active === x.id && <i className="nav-dot" />}
               </button>
-            </Tooltip>
-          )}
-          <button
-            className="sidebar-tut"
-            title={t.palette.hint}
-            aria-label={`${t.app.paletteHint} — ${t.palette.hint}`}
-            onClick={() => setPaletteOpen(true)}
-          >
-            <Icon name="search" size={14} />
-            <span>{t.app.paletteHint}</span>
-          </button>
-          <button
-            className="sidebar-tut"
-            title={t.onboarding.reopen}
-            aria-label={t.onboarding.reopen}
-            onClick={() => window.dispatchEvent(new Event('open-onboarding'))}
-          >
-            <Icon name="book" size={14} />
-            <span>{t.onboarding.reopen}</span>
-          </button>
-          <div className="sidebar-foot mono">
-            v{ver || '-'} <LangSwitch />
+            ))}
+          </nav>
+          <div className="sidebar-tail">
+            {!settings.hideSupportSidebar && (
+              <Tooltip title={t.app.supportDev} text={t.app.supportDevTip}>
+                <button
+                  className="sidebar-support"
+                  onClick={() => {
+                    setActive('settings');
+                    setSupportFocus(true);
+                  }}
+                  title={t.app.supportDev}
+                >
+                  <Icon name="heart" size={15} />
+                  <span>{t.app.supportDev}</span>
+                </button>
+              </Tooltip>
+            )}
+            <button
+              className="sidebar-tut"
+              title={t.palette.hint}
+              aria-label={`${t.app.paletteHint} — ${t.palette.hint}`}
+              onClick={() => setPaletteOpen(true)}
+            >
+              <Icon name="search" size={14} />
+              <span>{t.app.paletteHint}</span>
+            </button>
+            <button
+              className="sidebar-tut"
+              title={t.onboarding.reopen}
+              aria-label={t.onboarding.reopen}
+              onClick={() => window.dispatchEvent(new Event('open-onboarding'))}
+            >
+              <Icon name="book" size={14} />
+              <span>{t.onboarding.reopen}</span>
+            </button>
+            <div className="sidebar-foot mono">
+              v{ver || '-'} <LangSwitch />
+            </div>
           </div>
         </div>
       </aside>
