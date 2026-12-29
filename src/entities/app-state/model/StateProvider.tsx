@@ -342,7 +342,10 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, deals: [deal, ...state.deals] };
     }
     case 'setBuyRow': {
-      const prev = state.draft.buyRows[action.id] ?? { price: 0, qty: 0 };
+      // новая строка наследует сохранённую цену закупки: ввод количества
+      // не должен обнулять цену (и цену в объявлениях)
+      const item = state.items.find((i) => i.id === action.id);
+      const prev = state.draft.buyRows[action.id] ?? { price: item?.buy ?? 0, qty: 0 };
       const next = { ...prev, ...action.patch };
       next.price = Math.max(0, next.price);
       next.qty = Math.max(0, Math.floor(next.qty));

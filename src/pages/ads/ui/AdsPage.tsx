@@ -12,7 +12,8 @@ import Select from '@/shared/ui/Select';
 
 export default function Ads(): ReactElement {
   const { state, dispatch } = useApp();
-  const { items, settings } = state;
+  const { items, settings, draft } = state;
+  const buyRows = draft.buyRows;
   const cur = settings.currency;
   const { t } = useI18n();
   const comm = settings.commission;
@@ -36,40 +37,43 @@ export default function Ads(): ReactElement {
   const lineAd = useMemo(() => {
     const src: AdsSource = settings.adsSource;
     const round: AdsRound = settings.adsRound;
+    // цена закупки — то, что сейчас введено в Скупке (черновик), иначе сохранённый прайс
+    const priceOf = (i: (typeof items)[number]): number =>
+      src === 'buy'
+        ? (buyRows[i.id]?.price ?? i.buy)
+        : src === 'sell'
+          ? i.sell
+          : netPerUnit(i.sell, comm);
     const prices = items
       .filter((i) => i.active)
-      // цена берётся из выбранного источника; позиции без неё в строку не попадают
-      .filter((i) => (src === 'buy' ? i.buy > 0 : i.sell > 0))
-      .sort((a, b) =>
-        src === 'buy' ? b.buy - a.buy : src === 'sell' ? b.sell - a.sell : netPerUnit(b.sell, comm) - netPerUnit(a.sell, comm),
-      )
-      .map((i) => {
-        const raw =
-          src === 'buy' ? i.buy : src === 'sell' ? i.sell : netPerUnit(i.sell, comm);
-        return dot(roundForAds(raw, round));
-      });
+      // позиции без цены в строку не попадают
+      .filter((i) => priceOf(i) > 0)
+      .sort((a, b) => priceOf(b) - priceOf(a))
+      .map((i) => dot(roundForAds(priceOf(i), round)));
     const line = prices.join('|');
     const rep = Math.max(1, Math.min(10, settings.adsRepeats));
     return `${header}   ${Array(rep).fill(line).join('   ')}`;
-  }, [items, header, settings.adsRepeats, settings.adsSource, settings.adsRound, comm]);
+  }, [items, buyRows, header, settings.adsRepeats, settings.adsSource, settings.adsRound, comm]);
 
   // ── по-предметный режим ──
   const rendered = useMemo(
     () =>
       items
-        .filter((i) => i.active && (i.buy > 0 || i.sell > 0))
-        .map((i) => ({
-        id: i.id,
-        name: i.name,
-        text: template
-          .replaceAll('{name}', i.name)
-          .replaceAll('{buy}', money(i.buy))
-          .replaceAll('{sell}', money(i.sell))
-          .replaceAll('{lot}', String(i.lotSize))
-          .replaceAll('{net}', money(netPerUnit(i.sell, comm)))
-          .replaceAll('{cur}', curSuffix(cur).trim()),
-      })),
-    [items, template, comm, cur],
+        .filter((i) => i.active)
+        .map((i) => ({ i, buy: buyRows[i.id]?.price ?? i.buy }))
+        .filter(({ i, buy }) => buy > 0 || i.sell > 0)
+        .map(({ i, buy }) => ({
+          id: i.id,
+          name: i.name,
+          text: template
+            .replaceAll('{name}', i.name)
+            .replaceAll('{buy}', money(buy))
+            .replaceAll('{sell}', money(i.sell))
+            .replaceAll('{lot}', String(i.lotSize))
+            .replaceAll('{net}', money(netPerUnit(i.sell, comm)))
+            .replaceAll('{cur}', curSuffix(cur).trim()),
+        })),
+    [items, buyRows, template, comm, cur],
   );
 
   return (

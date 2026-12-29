@@ -509,7 +509,7 @@ export const en: Dictionary = {
     roundHundred: 'To hundreds (16.500)',
     roundExact: 'Exact (16.500)',
     repeats: 'Line repeats',
-    lineHint: 'Prices are sorted from expensive to cheap. Filled from your stock automatically.',
+    lineHint: 'Prices are sorted from expensive to cheap. Buying prices come from Buying, including unrecorded ones.',
     template: 'Per-item template',
     defaultHeader: 'BUYING [Join my squad]',
     defaultTemplate:

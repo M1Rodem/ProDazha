@@ -9,11 +9,34 @@
 mod commands;
 mod domain;
 mod infra;
+mod migration;
 mod services;
 
 use tauri::{AppHandle, Manager};
 
 use sysinfo::System;
+
+/// Осиротевший WebView2-процесс ProDazha (старый или новый путь данных)
+fn is_our_webview(proc: &sysinfo::Process) -> bool {
+    let name = proc.name().to_string_lossy().to_lowercase();
+    if !name.contains("msedgewebview2") {
+        return false;
+    }
+    let cmd = proc
+        .cmd()
+        .iter()
+        .map(|a| a.to_string_lossy())
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase();
+    // профиль WebView2 старого (`com.staro.prodazhnik`) и нового (`ProDazha`)
+    // пути данных; именно `\EBWebView`, чтобы не задеть установочную папку
+    // и профили других приложений
+    cmd.contains("com.staro.prodazhnik\\ebwebview")
+        || cmd.contains("com.staro.prodazhnik/ebwebview")
+        || cmd.contains("\\prodazha\\ebwebview")
+        || cmd.contains("/prodazha/ebwebview")
+}
 
 /// Убить осиротевшие WebView2-процессы предыдущего запуска:
 /// при жёстком убийстве приложения msedgewebview2 остаются висеть и держат
@@ -22,17 +45,24 @@ use sysinfo::System;
 fn kill_orphaned_webviews() {
     let mut sys = System::new();
     sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
-    for (pid, proc) in sys.processes() {
-        let name = proc.name().to_string_lossy().to_lowercase();
-        let cmd = proc
-            .cmd()
-            .iter()
-            .map(|a| a.to_string_lossy())
-            .collect::<Vec<_>>()
-            .join(" ");
-        if name.contains("msedgewebview2") && cmd.contains("com.staro.prodazhnik") {
-            let _ = proc.kill();
-            let _ = pid; // для отладки при необходимости
+
+    let mut killed = false;
+    for proc in sys.processes().values() {
+        if is_our_webview(proc) && proc.kill() {
+            killed = true;
+        }
+    }
+    if !killed {
+        return;
+    }
+
+    // TerminateProcess асинхронен — ждём, пока процессы реально завершатся
+    // и отпустят файлы EBWebView (иначе миграция данных может не найти файлы свободными).
+    for _ in 0..40 {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+        if !sys.processes().values().any(is_our_webview) {
+            break;
         }
     }
 }
@@ -120,6 +150,23 @@ fn show_and_focus(app: &tauri::AppHandle) {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     kill_orphaned_webviews();
+
+    // Одноразовый перенос данных со старого identifier (`com.staro.prodazhnik`)
+    // в новый (`ProDazha`) при обновлении до 1.1.1. Выполняется до создания
+    // WebView2, чтобы приложение сразу открылось на новом пути со старыми данными.
+    if let Err(e) = migration::migrate_legacy_data() {
+        // Не запускаемся с пустым профилем, иначе старые данные потеряются:
+        // просим закрыть старую версию и повторить запуск.
+        rfd::MessageDialog::new()
+            .set_level(rfd::MessageLevel::Error)
+            .set_title("ProDazha")
+            .set_description(format!(
+                "Не удалось перенести данные из старой папки в новую:\n\n{e}\n\nЗакройте старую версию ProDazha и запустите приложение снова."
+            ))
+            .show();
+        std::process::exit(1);
+    }
+    migration::migrate_roaming_cache();
 
     // хэндл приложения для single-instance: повторный запуск показывает окно
     // (актуально, когда окно спрятано в трее)
