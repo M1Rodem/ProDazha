@@ -1,5 +1,5 @@
-export type Theme = 'dark' | 'light' | 'emission' | 'snow';
-export type Accent = 'amber' | 'green' | 'cyan' | 'red' | 'pink';
+export type Theme = 'dark' | 'light' | 'emission' | 'snow' | 'darkNew' | 'lightNew' | 'emissionNew' | 'snowNew';
+export type Accent = 'amber' | 'green' | 'cyan' | 'red' | 'pink' | 'amberNew' | 'greenNew' | 'cyanNew' | 'redNew' | 'pinkNew';
 export type AdsSource = 'buy' | 'sell' | 'net';
 export type AdsRound = 'exact' | 'hundred' | 'thousand';
 

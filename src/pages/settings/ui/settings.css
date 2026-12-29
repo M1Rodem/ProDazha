@@ -13,7 +13,7 @@
 
 /* ── акцент: мини-превью кнопки и бейджа ── */
 .accent-previews { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-@media (max-width: 1200px) { .accent-previews { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1200px) { .accent-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .accent-preview {
   display: flex; flex-direction: column; gap: 6px; align-items: stretch;
   padding: 8px; border-radius: 11px; cursor: pointer; text-align: center;
@@ -51,6 +51,27 @@ html[data-theme='snow'] .ap-green { --ap: #9bea72; }
 html[data-theme='snow'] .ap-cyan { --ap: #67d7f2; }
 html[data-theme='snow'] .ap-red { --ap: #ff7a8c; }
 html[data-theme='snow'] .ap-pink { --ap: #f08be6; }
+/* акценты New: превью под каждую тему New */
+.ap-amberNew { --ap: #ffb02e; }
+.ap-greenNew { --ap: #a6f56a; }
+.ap-cyanNew { --ap: #6ed9f0; }
+.ap-redNew { --ap: #ff7a72; }
+.ap-pinkNew { --ap: #ea8ae0; }
+html[data-theme='lightNew'] .ap-amberNew { --ap: #8e5c00; }
+html[data-theme='lightNew'] .ap-greenNew { --ap: #3c7600; }
+html[data-theme='lightNew'] .ap-cyanNew { --ap: #08738f; }
+html[data-theme='lightNew'] .ap-redNew { --ap: #b4241c; }
+html[data-theme='lightNew'] .ap-pinkNew { --ap: #a826a4; }
+html[data-theme='emissionNew'] .ap-amberNew { --ap: #ff9f2e; }
+html[data-theme='emissionNew'] .ap-greenNew { --ap: #96e570; }
+html[data-theme='emissionNew'] .ap-cyanNew { --ap: #63d6f6; }
+html[data-theme='emissionNew'] .ap-redNew { --ap: #ff7b6e; }
+html[data-theme='emissionNew'] .ap-pinkNew { --ap: #f08ced; }
+html[data-theme='snowNew'] .ap-amberNew { --ap: #f7b14a; }
+html[data-theme='snowNew'] .ap-greenNew { --ap: #a0eb76; }
+html[data-theme='snowNew'] .ap-cyanNew { --ap: #6dd8f3; }
+html[data-theme='snowNew'] .ap-redNew { --ap: #ff8092; }
+html[data-theme='snowNew'] .ap-pinkNew { --ap: #f191e7; }
 
 .swatches { display: flex; gap: 8px; }
 .swatch {
@@ -101,6 +122,48 @@ html[data-theme='light'] .sw-green, html[data-theme='snow'] .sw-green { backgrou
 html[data-theme='light'] .sw-cyan, html[data-theme='snow'] .sw-cyan { background: #0b7c99; }
 html[data-theme='light'] .sw-red, html[data-theme='snow'] .sw-red { background: #b4241c; }
 html[data-theme='light'] .sw-pink, html[data-theme='snow'] .sw-pink { background: #a826a4; }
+
+/* образцы New: подписи и заливки под каждую тему New */
+.sw-amberNew::after { color: #ffb02e; border-color: color-mix(in srgb, #ffb02e 55%, var(--border)); }
+.sw-greenNew::after { color: #a6f56a; border-color: color-mix(in srgb, #a6f56a 55%, var(--border)); }
+.sw-cyanNew::after { color: #6ed9f0; border-color: color-mix(in srgb, #6ed9f0 55%, var(--border)); }
+.sw-redNew::after { color: #ff7a72; border-color: color-mix(in srgb, #ff7a72 55%, var(--border)); }
+.sw-pinkNew::after { color: #ea8ae0; border-color: color-mix(in srgb, #ea8ae0 55%, var(--border)); }
+.sw-amberNew { background: #ffb02e; }
+.sw-greenNew { background: #a6f56a; }
+.sw-cyanNew { background: #6ed9f0; }
+.sw-redNew { background: #ff7a72; }
+.sw-pinkNew { background: #ea8ae0; }
+html[data-theme='lightNew'] .sw-amberNew::after { color: #8e5c00; border-color: color-mix(in srgb, #8e5c00 55%, var(--border)); }
+html[data-theme='lightNew'] .sw-greenNew::after { color: #3c7600; border-color: color-mix(in srgb, #3c7600 55%, var(--border)); }
+html[data-theme='lightNew'] .sw-cyanNew::after { color: #08738f; border-color: color-mix(in srgb, #08738f 55%, var(--border)); }
+html[data-theme='lightNew'] .sw-redNew::after { color: #b4241c; border-color: color-mix(in srgb, #b4241c 55%, var(--border)); }
+html[data-theme='lightNew'] .sw-pinkNew::after { color: #a826a4; border-color: color-mix(in srgb, #a826a4 55%, var(--border)); }
+html[data-theme='lightNew'] .sw-amberNew { background: #8e5c00; }
+html[data-theme='lightNew'] .sw-greenNew { background: #3c7600; }
+html[data-theme='lightNew'] .sw-cyanNew { background: #08738f; }
+html[data-theme='lightNew'] .sw-redNew { background: #b4241c; }
+html[data-theme='lightNew'] .sw-pinkNew { background: #a826a4; }
+html[data-theme='emissionNew'] .sw-amberNew::after { color: #ff9f2e; border-color: color-mix(in srgb, #ff9f2e 55%, var(--border)); }
+html[data-theme='emissionNew'] .sw-greenNew::after { color: #96e570; border-color: color-mix(in srgb, #96e570 55%, var(--border)); }
+html[data-theme='emissionNew'] .sw-cyanNew::after { color: #63d6f6; border-color: color-mix(in srgb, #63d6f6 55%, var(--border)); }
+html[data-theme='emissionNew'] .sw-redNew::after { color: #ff7b6e; border-color: color-mix(in srgb, #ff7b6e 55%, var(--border)); }
+html[data-theme='emissionNew'] .sw-pinkNew::after { color: #f08ced; border-color: color-mix(in srgb, #f08ced 55%, var(--border)); }
+html[data-theme='emissionNew'] .sw-amberNew { background: #ff9f2e; }
+html[data-theme='emissionNew'] .sw-greenNew { background: #96e570; }
+html[data-theme='emissionNew'] .sw-cyanNew { background: #63d6f6; }
+html[data-theme='emissionNew'] .sw-redNew { background: #ff7b6e; }
+html[data-theme='emissionNew'] .sw-pinkNew { background: #f08ced; }
+html[data-theme='snowNew'] .sw-amberNew::after { color: #f7b14a; border-color: color-mix(in srgb, #f7b14a 55%, var(--border)); }
+html[data-theme='snowNew'] .sw-greenNew::after { color: #a0eb76; border-color: color-mix(in srgb, #a0eb76 55%, var(--border)); }
+html[data-theme='snowNew'] .sw-cyanNew::after { color: #6dd8f3; border-color: color-mix(in srgb, #6dd8f3 55%, var(--border)); }
+html[data-theme='snowNew'] .sw-redNew::after { color: #ff8092; border-color: color-mix(in srgb, #ff8092 55%, var(--border)); }
+html[data-theme='snowNew'] .sw-pinkNew::after { color: #f191e7; border-color: color-mix(in srgb, #f191e7 55%, var(--border)); }
+html[data-theme='snowNew'] .sw-amberNew { background: #f7b14a; }
+html[data-theme='snowNew'] .sw-greenNew { background: #a0eb76; }
+html[data-theme='snowNew'] .sw-cyanNew { background: #6dd8f3; }
+html[data-theme='snowNew'] .sw-redNew { background: #ff8092; }
+html[data-theme='snowNew'] .sw-pinkNew { background: #f191e7; }
 
 /* ── товары: блок добавления предмета ── */
 .items-card.flash { border-color: var(--accent); }

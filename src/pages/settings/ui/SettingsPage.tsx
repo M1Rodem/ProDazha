@@ -33,13 +33,27 @@ import './settings.css';
 
 const ACCENT_NAMES: Record<
   Settings['accent'],
-  'accentAmber' | 'accentGreen' | 'accentCyan' | 'accentRed' | 'accentPink'
+  | 'accentAmber'
+  | 'accentGreen'
+  | 'accentCyan'
+  | 'accentRed'
+  | 'accentPink'
+  | 'accentAmberNew'
+  | 'accentGreenNew'
+  | 'accentCyanNew'
+  | 'accentRedNew'
+  | 'accentPinkNew'
 > = {
   amber: 'accentAmber',
   green: 'accentGreen',
   cyan: 'accentCyan',
   red: 'accentRed',
   pink: 'accentPink',
+  amberNew: 'accentAmberNew',
+  greenNew: 'accentGreenNew',
+  cyanNew: 'accentCyanNew',
+  redNew: 'accentRedNew',
+  pinkNew: 'accentPinkNew',
 };
 
 type SettingsTab = 'items' | 'app' | 'look' | 'data' | 'about';
@@ -553,9 +567,13 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                   value={settings.theme}
                   options={[
                     { value: 'dark', label: t.settings.themeDark },
+                    { value: 'darkNew', label: t.settings.themeDarkNew },
                     { value: 'emission', label: t.settings.themeEmission },
+                    { value: 'emissionNew', label: t.settings.themeEmissionNew },
                     { value: 'snow', label: t.settings.themeSnow },
+                    { value: 'snowNew', label: t.settings.themeSnowNew },
                     { value: 'light', label: t.settings.themeLight },
+                    { value: 'lightNew', label: t.settings.themeLightNew },
                   ]}
                   onChange={(v) => upd({ theme: v as typeof settings.theme })}
                 />
@@ -564,7 +582,20 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
             <div className="card look-card">
               <div className="card-title">{t.settings.accent}</div>
               <div className="accent-previews">
-                {(['amber', 'green', 'cyan', 'red', 'pink'] as const).map((a) => (
+                {(
+                  [
+                    'amber',
+                    'amberNew',
+                    'green',
+                    'greenNew',
+                    'cyan',
+                    'cyanNew',
+                    'red',
+                    'redNew',
+                    'pink',
+                    'pinkNew',
+                  ] as const
+                ).map((a) => (
                   <button
                     key={a}
                     type="button"
