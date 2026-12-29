@@ -110,13 +110,14 @@ fn backup_info(path: &std::path::Path) -> Option<BackupInfo> {
         return None;
     }
     let (d, t) = (&stamp[..8], &stamp[9..]);
+    // stamp = YYYYMMDD-HHMMSS: часы t[0..2], минуты t[2..4] (раньше ошибочно брались t[3..5] — «минуты+секунды»)
     let created = format!(
         "{}.{}.{} {}:{}",
         &d[6..8],
         &d[4..6],
         &d[0..4],
         &t[0..2],
-        &t[3..5]
+        &t[2..4]
     );
     let content = std::fs::read_to_string(path).ok()?;
     let (deals, items) = match serde_json::from_str::<Value>(&content) {

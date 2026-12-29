@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { SiBoosty } from 'react-icons/si';
 import { useApp, normalizeState } from '@/entities/app-state';
-import { useI18n, getLang, type Dictionary } from '@/shared/i18n';
+import { useI18n, getLang } from '@/shared/i18n';
 
 interface BackupInfo {
   file: string;
@@ -31,7 +31,10 @@ import UpdaterCard from '@/features/updater/ui/UpdaterCard';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import './settings.css';
 
-const ACCENT_NAMES: Record<Settings['accent'], keyof Dictionary['settings']> = {
+const ACCENT_NAMES: Record<
+  Settings['accent'],
+  'accentAmber' | 'accentGreen' | 'accentCyan' | 'accentRed' | 'accentPink'
+> = {
   amber: 'accentAmber',
   green: 'accentGreen',
   cyan: 'accentCyan',
@@ -530,92 +533,104 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
         )}
 
         {show('look') && (
-          <div className="card wide">
-            <div className="card-title">{t.settings.lookTitle}</div>
-            <div className="fld row">
-              <span>{t.settings.currency}</span>
-              <Select
-                value={settings.currency}
-                options={['₽', '$', '€', '₴', '₸', '—'].map((c) => ({
-                  value: c,
-                  label: c === '—' ? t.settings.noSign : c,
-                }))}
-                onChange={(v) => upd({ currency: v })}
-              />
+          <>
+            <div className="card">
+              <div className="card-title">{t.settings.lookTitle}</div>
+              <div className="fld row">
+                <span>{t.settings.currency}</span>
+                <Select
+                  value={settings.currency}
+                  options={['₽', '$', '€', '₴', '₸', '—'].map((c) => ({
+                    value: c,
+                    label: c === '—' ? t.settings.noSign : c,
+                  }))}
+                  onChange={(v) => upd({ currency: v })}
+                />
+              </div>
+              <div className="fld row">
+                <span>{t.settings.theme}</span>
+                <Select
+                  value={settings.theme}
+                  options={[
+                    { value: 'dark', label: t.settings.themeDark },
+                    { value: 'emission', label: t.settings.themeEmission },
+                    { value: 'snow', label: t.settings.themeSnow },
+                    { value: 'light', label: t.settings.themeLight },
+                  ]}
+                  onChange={(v) => upd({ theme: v as typeof settings.theme })}
+                />
+              </div>
             </div>
-            <div className="fld row">
-              <span>{t.settings.theme}</span>
-              <Select
-                value={settings.theme}
-                options={[
-                  { value: 'dark', label: t.settings.themeDark },
-                  { value: 'emission', label: t.settings.themeEmission },
-                  { value: 'snow', label: t.settings.themeSnow },
-                  { value: 'light', label: t.settings.themeLight },
-                ]}
-                onChange={(v) => upd({ theme: v as typeof settings.theme })}
-              />
-            </div>
-            <div className="fld row">
-              <span>{t.settings.accent}</span>
-              <div className="swatches">
+            <div className="card">
+              <div className="card-title">{t.settings.accent}</div>
+              <div className="accent-previews">
                 {(['amber', 'green', 'cyan', 'red', 'pink'] as const).map((a) => (
                   <button
                     key={a}
-                    className={`swatch sw-${a} ${settings.accent === a ? 'active' : ''}`}
-                    data-name={t.settings[ACCENT_NAMES[a]]}
+                    type="button"
+                    className={`accent-preview ap-${a} ${settings.accent === a ? 'active' : ''}`}
                     onClick={() => upd({ accent: a })}
-                  />
+                    aria-pressed={settings.accent === a}
+                    title={t.settings[ACCENT_NAMES[a]]}
+                  >
+                    <span className="ap-preview">
+                      <span className="ap-btn">ProDazha</span>
+                      <span className="ap-dot" />
+                    </span>
+                    <span className="ap-name">{t.settings[ACCENT_NAMES[a]]}</span>
+                  </button>
                 ))}
               </div>
             </div>
-          </div>
+          </>
         )}
 
         {show('about') && (
-          <div className="card wide">
-            <div className="card-title">{t.settings.aboutTitle}</div>
-            <div className="about">
-              <div className="about-logo">
-                <LogoTrefoil size={64} />
-              </div>
-              <div className="about-body">
-                <div className="about-name">
-                  ProDazha <span className="chip tone-ok">v{ver}</span>
+          <>
+            <div className="card">
+              <div className="card-title">{t.settings.aboutTitle}</div>
+              <div className="about">
+                <div className="about-logo">
+                  <LogoTrefoil size={64} />
                 </div>
-                <div className="muted">{t.settings.aboutTagline}</div>
-                <div className="about-grid">
-                  <div>
-                    <span className="muted">{t.settings.engine}</span> Tauri 2 + React 19
+                <div className="about-body">
+                  <div className="about-name">
+                    ProDazha <span className="chip tone-ok">v{ver}</span>
                   </div>
-                  <div>
-                    <span className="muted">{t.settings.marketData}</span> STALZONE
-                  </div>
-                  <div>
-                    <span className="muted">{t.settings.catalogSource}</span> EXBO-Studio/stalzone-database
-                  </div>
-                  <div>
-                    <span className="muted">{t.settings.storage}</span> {t.settings.storageValue}
-                  </div>
-                  <div>
-                    <span className="muted">GitHub:</span>{' '}
-                    <a
-                      className="link-accent"
-                      href="https://github.com/M1Rodem"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        void openUrl('https://github.com/M1Rodem');
-                      }}
-                    >
-                      M1Rodem
-                    </a>
+                  <div className="muted">{t.settings.aboutTagline}</div>
+                  <div className="about-grid">
+                    <div>
+                      <span className="muted">{t.settings.engine}</span> Tauri 2 + React 19
+                    </div>
+                    <div>
+                      <span className="muted">{t.settings.marketData}</span> STALZONE
+                    </div>
+                    <div>
+                      <span className="muted">{t.settings.catalogSource}</span> EXBO-Studio/stalzone-database
+                    </div>
+                    <div>
+                      <span className="muted">{t.settings.storage}</span> {t.settings.storageValue}
+                    </div>
+                    <div>
+                      <span className="muted">GitHub:</span>{' '}
+                      <a
+                        className="link-accent"
+                        href="https://github.com/M1Rodem"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          void openUrl('https://github.com/M1Rodem');
+                        }}
+                      >
+                        M1Rodem
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* поддержать разработчика: карточки сервисов */}
-            <div className="support-block" ref={supportRef}>
+            {/* поддержать разработчика: карточки сервисов; обводка блока реагирует на мышку (ray) */}
+            <div className="card support-block ray" ref={supportRef}>
               <div className="support-head">
                 <div className="support-heart">
                   <Icon name="heart" size={18} />
@@ -666,60 +681,55 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
               </div>
             </div>
 
-            <UpdaterCard />
-          </div>
+            <div className="wide">
+              <UpdaterCard />
+            </div>
+          </>
         )}
 
         {show('data') && (
-          <div className="card wide">
-            <div className="card-head">
-              <div className="card-title">{t.settings.dataTitle}</div>
-              <div className="hint muted">
-                {t.settings.dataHint(items.length, items.filter((i) => i.auctionId).length, deals.length)}
+          <>
+            <div className="card">
+              <div className="card-head">
+                <div className="card-title">{t.settings.dataTitle}</div>
+                <div className="hint muted">
+                  {t.settings.dataHint(items.length, items.filter((i) => i.auctionId).length, deals.length)}
+                </div>
+              </div>
+
+              <div className="data-actions">
+                <button type="button" className="data-action ray" onClick={() => void saveConfig()}>
+                  <span className="data-action-ico">
+                    <Icon name="save" size={17} />
+                  </span>
+                  <span className="data-action-body">
+                    <b>{t.settings.saveConfig}</b>
+                    <span className="hint muted">{t.settings.tipSaveConfig}</span>
+                  </span>
+                </button>
+                <button type="button" className="data-action ray" onClick={() => void loadConfig()}>
+                  <span className="data-action-ico">
+                    <Icon name="open" size={17} />
+                  </span>
+                  <span className="data-action-body">
+                    <b>{t.settings.loadConfig}</b>
+                    <span className="hint muted">{t.settings.tipLoadConfig}</span>
+                  </span>
+                </button>
+                <button type="button" className="data-action ray" onClick={() => void openDataFolder()}>
+                  <span className="data-action-ico">
+                    <Icon name="folder" size={17} />
+                  </span>
+                  <span className="data-action-body">
+                    <b>{t.settings.openDataPath}</b>
+                    <span className="hint muted">{t.settings.tipOpenData}</span>
+                  </span>
+                </button>
               </div>
             </div>
 
-            <div className="data-actions">
-              <button type="button" className="data-action ray" onClick={() => void saveConfig()}>
-                <span className="data-action-ico">
-                  <Icon name="save" size={17} />
-                </span>
-                <span className="data-action-body">
-                  <b>{t.settings.saveConfig}</b>
-                  <span className="hint muted">{t.settings.tipSaveConfig}</span>
-                </span>
-              </button>
-              <button type="button" className="data-action ray" onClick={() => void loadConfig()}>
-                <span className="data-action-ico">
-                  <Icon name="open" size={17} />
-                </span>
-                <span className="data-action-body">
-                  <b>{t.settings.loadConfig}</b>
-                  <span className="hint muted">{t.settings.tipLoadConfig}</span>
-                </span>
-              </button>
-              <button type="button" className="data-action ray" onClick={() => void openDataFolder()}>
-                <span className="data-action-ico">
-                  <Icon name="folder" size={17} />
-                </span>
-                <span className="data-action-body">
-                  <b>{t.settings.openDataPath}</b>
-                  <span className="hint muted">{t.settings.tipOpenData}</span>
-                </span>
-              </button>
-              <button type="button" className="data-action danger" onClick={() => setResetOpen(true)}>
-                <span className="data-action-ico">
-                  <Icon name="trash" size={17} />
-                </span>
-                <span className="data-action-body">
-                  <b>{t.settings.reset}</b>
-                  <span className="hint muted">{t.settings.tipReset}</span>
-                </span>
-              </button>
-            </div>
-
             {/* автобэкапы: список, восстановление, ручное создание */}
-            <div className="bk-block ray">
+            <div className="card bk-card ray">
               <div className="bk-head">
                 <div className="bk-head-text">
                   <span className="bk-title">{t.settings.backupsTitle}</span>
@@ -771,7 +781,20 @@ export default function SettingsPage({ focusSupport, focusAddItem, onFocused }: 
                 </div>
               )}
             </div>
-          </div>
+
+            {/* опасная зона: полный сброс отдельно от обычных действий с данными */}
+            <div className="card danger-zone wide">
+              <div className="card-title danger-title">
+                <Icon name="trash" size={16} /> {t.settings.dangerTitle}
+              </div>
+              <div className="danger-body">
+                <span className="hint muted">{t.settings.dangerText}</span>
+                <button type="button" className="btn btn-danger" onClick={() => setResetOpen(true)}>
+                  <Icon name="trash" size={15} /> {t.settings.reset}
+                </button>
+              </div>
+            </div>
+          </>
         )}
       </div>
 

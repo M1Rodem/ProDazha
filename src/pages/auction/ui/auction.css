@@ -2,8 +2,28 @@
 .auction-stats { margin-top: 4px; }
 .auction-stats .stat { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px; }
 
-/* заглушка раздела в релизной сборке: компактная карточка */
-.auction-soon-card { max-width: 640px; margin: 12px auto 0; }
+/* заглушка раздела в релизной сборке: карточка по центру + блок отслеживания */
+.page.auction-soon-page {
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: calc(100vh - 150px);
+  padding-bottom: 40px;
+}
+.auction-soon-card { max-width: 780px; width: 100%; margin: 0 auto; }
+.auction-tracked {
+  margin: 4px 0 14px; padding: 10px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+}
+.auction-tracked-title { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.auction-tracked-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.auction-tracked-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 5px; border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--border-soft);
+  font-size: 12.5px; color: var(--text); white-space: nowrap;
+}
 .auction-soon { display: flex; align-items: flex-start; gap: 14px; }
 .auction-soon-ico {
   display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0;

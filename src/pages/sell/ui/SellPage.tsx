@@ -281,6 +281,11 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
 
   // Ctrl+Enter — записать продажу текущей позиции
   const disabled = !item || qty <= 0 || net <= 0;
+  const disabledReason = !item
+    ? t.sell.needPosition
+    : qty <= 0
+      ? t.sell.needQty
+      : t.sell.needAmount;
   const submittingRef = useRef(false);
   const submitRef = useRef<() => void>(() => {});
   submitRef.current = () => {
@@ -554,9 +559,17 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
               {moneyCur(profitAnim, cur)}
             </b>
           </div>
-          <button className="btn btn-accent wide-btn" disabled={disabled} onClick={doSell}>
-            <Icon name="sell" size={15} /> {t.sell.record}
-          </button>
+          {disabled ? (
+            <Tooltip title={t.sell.record} text={disabledReason}>
+              <button className="btn btn-accent wide-btn" disabled>
+                <Icon name="sell" size={15} /> {t.sell.record}
+              </button>
+            </Tooltip>
+          ) : (
+            <button className="btn btn-accent wide-btn" onClick={doSell}>
+              <Icon name="sell" size={15} /> {t.sell.record}
+            </button>
+          )}
         </div>
       </div>
 

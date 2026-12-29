@@ -88,7 +88,7 @@ export default function AuctionPage({ go }: { go: (tab: string, focus?: NavFocus
   // ── релизная сборка: компактная заглушка раздела ──
   if (!isDev) {
     return (
-      <div className="page">
+      <div className="page auction-soon-page">
         <div className="card auction-soon-card">
           <div className="auction-soon">
             <div className="auction-soon-ico">
@@ -102,13 +102,34 @@ export default function AuctionPage({ go }: { go: (tab: string, focus?: NavFocus
                   <li key={f}>{f}</li>
                 ))}
               </ul>
+              <div className="auction-tracked">
+                <div className="auction-tracked-title">{t.auction.trackedTitle}</div>
+                {tracked.length > 0 ? (
+                  <div className="auction-tracked-list">
+                    {tracked.map((tr) => (
+                      <span className="auction-tracked-chip" key={tr.id}>
+                        <ItemImg
+                          auctionId={tr.auctionId}
+                          category={tr.category}
+                          name={tr.name}
+                          size={20}
+                          iconData={tr.iconData}
+                        />
+                        {tr.name}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="hint muted">{t.auction.trackedEmpty}</div>
+                )}
+              </div>
               <div className="auction-soon-foot">
                 <button
                   type="button"
                   className="btn btn-accent"
                   onClick={() => go('settings', { addItem: true })}
                 >
-                  <Icon name="plus" size={15} /> {t.settings.addItem}
+                  <Icon name="plus" size={15} /> {t.auction.trackedAdd}
                 </button>
                 <span className="hint muted">{t.auction.soonNote}</span>
               </div>

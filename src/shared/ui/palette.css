@@ -45,3 +45,18 @@
 .palette-text .muted { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .palette-group { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; flex-shrink: 0; }
 .palette-empty { padding: 18px; text-align: center; color: var(--muted); }
+.palette-foot {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-soft);
+  color: var(--muted); font-size: 12px;
+  background: color-mix(in srgb, var(--panel-2) 45%, transparent);
+}
+.palette-foot span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.palette-foot kbd {
+  font-family: Consolas, ui-monospace, monospace;
+  font-size: 11px; padding: 1px 5px; border-radius: 5px;
+  border: 1px solid var(--border); color: var(--muted);
+  background: var(--panel);
+}
+.palette-foot kbd + kbd { margin-left: -1px; }

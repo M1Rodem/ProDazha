@@ -149,7 +149,53 @@
 .stock-adj:hover:not(:disabled) { color: var(--text); border-color: var(--border); }
 .stock-adj.danger:hover:not(:disabled) { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); }
 .stock-adj:disabled { opacity: 0.4; cursor: default; }
-.stock-days { margin: -2px 0 6px; font-size: 12.5px; }
+.stock-days {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin: 0 0 8px; padding: 2px 9px;
+  font-size: 12px; color: var(--muted);
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 999px;
+}
+
+/* сводка склада: карточка «Ожидаемый профит за всё» + компактные мини-статы */
+.stock-summary {
+  display: grid; grid-template-columns: minmax(240px, 1.15fr) minmax(0, 2fr);
+  gap: 12px; align-items: stretch;
+}
+@media (max-width: 900px) { .stock-summary { grid-template-columns: 1fr; } }
+.stock-profit-hero {
+  background: color-mix(in srgb, var(--ok) 6%, var(--panel-2));
+  border: 1px solid color-mix(in srgb, var(--ok) 30%, var(--border-soft));
+  border-radius: 10px; padding: 12px 14px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.stock-profit-hero.neg {
+  background: color-mix(in srgb, var(--bad) 6%, var(--panel-2));
+  border-color: color-mix(in srgb, var(--bad) 32%, var(--border-soft));
+}
+.stock-profit-hero .stat-label { display: flex; align-items: center; gap: 6px; }
+.stock-profit-hero .stat-value { font-size: 26px; margin-top: 4px; }
+.stock-profit-hero .stat-sub { margin-top: 2px; }
+.stock-mini-stats { margin-bottom: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .stock-mini-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .stock-mini-stats { grid-template-columns: 1fr; } }
+.stock-view-seg .seg-btn { height: 36px; padding: 0 12px; font-size: 13px; }
+
+/* табличный вид склада */
+.stock-table-card { margin-bottom: 12px; padding: 0; overflow: hidden; }
+.stock-table-card .tbl-wrap { max-height: calc(100vh - 300px); overflow: auto; }
+.stock-tbl { min-width: 980px; }
+.stock-tbl thead th { position: sticky; top: 0; z-index: 2; }
+.stock-tbl td { vertical-align: middle; padding: 8px 10px; }
+.stock-tbl tr.selected td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.stock-tbl tr.row-off td { opacity: 0.6; }
+.stock-tbl tr.row-selectable { cursor: pointer; }
+.stock-tbl-item { display: flex; align-items: center; gap: 9px; min-width: 180px; }
+.stock-tbl-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stock-tbl-name { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stock-tbl-age { font-size: 11.5px; padding: 0; border: none; background: none; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stock-tbl .stock-adj-group { margin-left: 2px; }
+.stock-tbl-price { width: 108px; }
+.stock-tbl-profit { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stock-card.inactive { opacity: 0.78; border-style: dashed; }
 .stock-hidden-row {
   display: flex; align-items: center; gap: 10px; margin-top: 6px; margin-bottom: 6px; font-size: 12.5px; color: var(--muted);

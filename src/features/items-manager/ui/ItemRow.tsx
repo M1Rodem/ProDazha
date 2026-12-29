@@ -1,4 +1,5 @@
-import type { ReactElement, CSSProperties, MouseEvent as ReactMouseEvent } from 'react';import type { Item } from '@/entities/item/model/types';
+import type { ReactElement, CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
+import type { Item } from '@/entities/item/model/types';
 import { money } from '@/shared/lib/format';
 import { useI18n } from '@/shared/i18n';
 import { Icon } from '@/shared/ui/Icon';
@@ -11,6 +12,9 @@ interface Props {
   /** доп. классы list-ряда (row-off / drag-placeholder / row-dim / removing) */
   className?: string;
   style?: CSSProperties;
+  /** раскрыта ли панель подробностей (иконка, удаление) */
+  expanded?: boolean;
+  onToggleDetails?(): void;
   onGripDown?(e: ReactMouseEvent): void;
   onToggle?(): void;
   onPickIcon?(): void;
@@ -20,13 +24,16 @@ interface Props {
   onDelete?(): void;
 }
 
-/** Ряд «Все предметы»: grip, активность, иконка с кнопками, имя/ID, метаданные, удаление.
- *  Один компонент и для списка, и для карточки-призрака — вид карточки всегда одинаковый. */
+/** Ряд «Все предметы»: компактная строка-таблица (перетаскивание, активность, иконка, имя, ID, сводка)
+ *  + раскрывающаяся панель подробностей (своя иконка и удаление).
+ *  Один компонент и для списка, и для карточки-призрака. */
 export default function ItemRow({
   item,
   variant = 'list',
   className,
   style,
+  expanded = false,
+  onToggleDetails,
   onGripDown,
   onToggle,
   onPickIcon,
@@ -44,88 +51,99 @@ export default function ItemRow({
       style={style}
       data-id={ghost ? undefined : item.id}
     >
-      <span
-        className="row-grip"
-        title={ghost ? undefined : t.itemsManager.dragHint}
-        onMouseDown={ghost ? undefined : onGripDown}
-      >
-        <Icon name="grip" size={14} />
-      </span>
-      <input
-        type="checkbox"
-        className="act-check"
-        checked={item.active}
-        readOnly={ghost}
-        aria-label={ghost ? undefined : `${t.itemsManager.activeHint}: ${item.name}`}
-        title={ghost ? undefined : t.itemsManager.activeHint}
-        onChange={ghost ? undefined : onToggle}
-      />
-      <div className="modal-icon">
-        <ItemImg
-          auctionId={item.auctionId}
-          category={item.category}
-          name={item.name}
-          size={44}
-          iconData={item.iconData}
+      <div className="modal-row-main">
+        <span
+          className="row-grip"
+          title={ghost ? undefined : t.itemsManager.dragHint}
+          onMouseDown={ghost ? undefined : onGripDown}
+        >
+          <Icon name="grip" size={14} />
+        </span>
+        <input
+          type="checkbox"
+          className="act-check"
+          checked={item.active}
+          readOnly={ghost}
+          aria-label={ghost ? undefined : `${t.itemsManager.activeHint}: ${item.name}`}
+          title={ghost ? undefined : t.itemsManager.activeHint}
+          onChange={ghost ? undefined : onToggle}
         />
-        <div className="modal-icon-btns">
-          {ghost ? (
+        <span className="modal-icon">
+          <ItemImg
+            auctionId={item.auctionId}
+            category={item.category}
+            name={item.name}
+            size={40}
+            iconData={item.iconData}
+          />
+        </span>
+        <div className="modal-fields">
+          <input
+            className="in name-in"
+            value={item.name}
+            readOnly={ghost}
+            aria-label={t.itemsManager.colItem}
+            onChange={ghost ? undefined : (e) => onRename?.(e.target.value)}
+          />
+          <input
+            className="in mono id-in"
+            placeholder={t.itemsManager.idPh}
+            value={item.auctionId}
+            readOnly={ghost}
+            aria-label={t.itemsManager.colId}
+            onChange={ghost ? undefined : (e) => onSetId?.(e.target.value.trim())}
+          />
+        </div>
+        <div className="modal-meta mono">
+          <span className="m-stock">
+            {item.stock} {t.itemsManager.pcs}
+          </span>
+          <span className="muted">{money(item.buy)}</span>
+          <span className="muted">{money(item.sell)}</span>
+        </div>
+        {ghost ? (
+          <>
+            <span className="icon-btn" />
             <span className="icon-btn">
-              <Icon name="image" size={14} />
+              <Icon name="trash" size={16} />
             </span>
-          ) : (
-            <>
-              <button className="icon-btn" title={t.itemsManager.uploadIcon} aria-label={t.itemsManager.uploadIcon} onClick={onPickIcon}>
-                <Icon name="image" size={14} />
-              </button>
-              {item.iconData && (
-                <button
-                  className="icon-btn"
-                  title={t.itemsManager.removeIcon}
-                  aria-label={t.itemsManager.removeIcon}
-                  onClick={onRemoveIcon}
-                >
-                  <Icon name="imageOff" size={14} />
-                </button>
-              )}
-            </>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className={`icon-btn modal-expand ${expanded ? 'open' : ''}`}
+              title={expanded ? t.itemsManager.detailsHide : t.itemsManager.detailsShow}
+              aria-label={expanded ? t.itemsManager.detailsHide : t.itemsManager.detailsShow}
+              aria-expanded={expanded}
+              onClick={onToggleDetails}
+            >
+              <Icon name="down" size={14} />
+            </button>
+            <button
+              type="button"
+              className="icon-btn danger"
+              title={t.itemsManager.deleteItem}
+              aria-label={t.itemsManager.deleteItem}
+              onClick={onDelete}
+            >
+              <Icon name="trash" size={16} />
+            </button>
+          </>
+        )}
+      </div>
+
+      {!ghost && expanded && (
+        <div className="modal-row-details">
+          <button type="button" className="btn modal-detail-btn" onClick={onPickIcon}>
+            <Icon name="image" size={14} /> {t.itemsManager.uploadIcon}
+          </button>
+          {item.iconData && (
+            <button type="button" className="btn modal-detail-btn" onClick={onRemoveIcon}>
+              <Icon name="imageOff" size={14} /> {t.itemsManager.removeIcon}
+            </button>
           )}
         </div>
-      </div>
-      <div className="modal-fields">
-        <input
-          className="in name-in"
-          value={item.name}
-          readOnly={ghost}
-          onChange={ghost ? undefined : (e) => onRename?.(e.target.value)}
-        />
-        <input
-          className="in mono id-in"
-          placeholder={t.itemsManager.idPh}
-          value={item.auctionId}
-          readOnly={ghost}
-          onChange={ghost ? undefined : (e) => onSetId?.(e.target.value.trim())}
-        />
-      </div>
-      <div className="modal-meta mono">
-        <div>
-          {t.itemsManager.stock} <b>{item.stock}</b> {t.itemsManager.pcs}
-        </div>
-        <div className="muted">
-          {t.itemsManager.buy} {money(item.buy)}
-        </div>
-        <div className="muted">
-          {t.itemsManager.sell} {money(item.sell)}
-        </div>
-      </div>
-      {ghost ? (
-        <span className="icon-btn">
-          <Icon name="trash" size={16} />
-        </span>
-      ) : (
-        <button className="icon-btn" title={t.itemsManager.deleteItem} aria-label={t.itemsManager.deleteItem} onClick={onDelete}>
-          <Icon name="trash" size={16} />
-        </button>
       )}
     </div>
   );

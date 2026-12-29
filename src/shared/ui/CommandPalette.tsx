@@ -2,8 +2,20 @@ import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { useI18n } from '@/shared/i18n';
 import { matchesSearch } from '@/shared/lib/search';
 import { useDialog } from '@/shared/lib/useDialog';
+import { RECENT_ITEMS_KEY } from '@/shared/lib/storage-keys';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import './palette.css';
+
+/** недавние предметы (id), которые открывали на Складе или Продаже */
+function loadRecentIds(): string[] {
+  try {
+    const raw = localStorage.getItem(RECENT_ITEMS_KEY);
+    const arr: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 export interface PaletteTab {
   id: string;
@@ -68,6 +80,7 @@ export default function CommandPalette({
   const { t } = useI18n();
   const [q, setQ] = useState('');
   const [cursor, setCursor] = useState(0);
+  const [recentIds, setRecentIds] = useState<string[]>(() => loadRecentIds());
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -77,6 +90,7 @@ export default function CommandPalette({
     if (open) {
       setQ('');
       setCursor(0);
+      setRecentIds(loadRecentIds());
       window.setTimeout(() => inputRef.current?.focus(), 0);
     }
   }, [open]);
@@ -201,16 +215,46 @@ export default function CommandPalette({
     onCollapseTray,
   ]);
 
+  const recentCmds = useMemo<Cmd[]>(() => {
+    const out: Cmd[] = [];
+    for (const id of recentIds) {
+      const item = items.find((i) => i.id === id);
+      if (!item) continue;
+      out.push(
+        {
+          key: `recent-stock-${id}`,
+          group: t.palette.recent,
+          icon: 'warehouse',
+          title: item.name,
+          sub: t.palette.itemStock,
+          run: () => onGoStockItem(id),
+        },
+        {
+          key: `recent-sell-${id}`,
+          group: t.palette.recent,
+          icon: 'trend',
+          title: item.name,
+          sub: t.palette.itemSell,
+          run: () => onGoSellItem(id),
+        },
+      );
+    }
+    return out.slice(0, 6);
+  }, [recentIds, items, t, onGoStockItem, onGoSellItem]);
+
   const filtered = useMemo(() => {
     const needle = q.trim();
     if (!needle)
-      return commands.filter(
-        (c) => c.group === t.palette.tabs || c.group === t.palette.actions,
-      );
+      return [
+        ...recentCmds,
+        ...commands.filter(
+          (c) => c.group === t.palette.tabs || c.group === t.palette.actions,
+        ),
+      ];
     return commands.filter((c) =>
       matchesSearch(`${c.title} ${c.sub ?? ''} ${c.kw ?? ''} ${c.group}`, needle),
     );
-  }, [commands, q, t]);
+  }, [commands, q, t, recentCmds]);
 
   useEffect(() => {
     setCursor(0);
@@ -286,6 +330,18 @@ export default function CommandPalette({
               <span className="palette-group muted">{c.group}</span>
             </button>
           ))}
+        </div>
+        <div className="palette-foot">
+          <span>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd> {t.palette.hintSelect}
+          </span>
+          <span>
+            <kbd>Enter</kbd> {t.palette.hintOpen}
+          </span>
+          <span>
+            <kbd>Esc</kbd> {t.palette.hintClose}
+          </span>
         </div>
       </div>
     </div>

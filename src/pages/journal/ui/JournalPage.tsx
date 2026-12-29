@@ -13,7 +13,6 @@ import { consumeJournalExport } from '@/shared/lib/journalExport';
 import LineChart from '@/shared/ui/charts/LineChart';
 import ConfirmModal from '@/shared/ui/ConfirmModal';
 import Select from '@/shared/ui/Select';
-import StatCard from '@/shared/ui/StatCard';
 import PeriodFilter, { periodStart, type Period } from '@/shared/ui/PeriodFilter';
 import { Icon } from '@/shared/ui/Icon';
 import Tooltip from '@/shared/ui/Tooltip';
@@ -77,6 +76,8 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const [clearOpen, setClearOpen] = useState(false);
   // период кривой профита
   const [period, setPeriod] = useState<Period>('all');
+  // график профита: компактный, сворачивается кнопкой
+  const [chartOpen, setChartOpen] = useState(true);
   // фильтры журнала (запоминаются между запусками)
   const [filters, setFilters] = useState<Filters>(loadFilters);
   const { typeF, channelF, itemF, dayF } = filters;
@@ -107,6 +108,9 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const total = useMemo(() => sells.reduce((s, d) => s + d.profit, 0), [sells]);
   // комиссия сделки = цена×кол-во − чистыми (факт, по каждому каналу своя ставка)
   const commissionTotal = sells.reduce((s, d) => s + (d.price * d.qty - d.got), 0);
+  // расшифровка остальных операций: корректировки остатка и поправки капитала
+  const invCount = deals.filter((d) => d.kind === 'inventory').length;
+  const otherCount = deals.filter((d) => d.kind === 'other').length;
 
   // подытоги по дням: только продажи — поправки и корректировки не прибыль
   const dayStats = useMemo(() => {
@@ -287,7 +291,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const isDefaultFilters = typeF === 'all' && channelF === 'all' && !itemF && !dayF;
 
   return (
-    <div className="page">
+    <div className="page journal-page">
       {deals.length === 0 && (
         <div className="card">
           <div className="empty-state">
@@ -300,107 +304,86 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
 
       {deals.length > 0 && (
         <>
-          {/* 2. профит + операции + комиссии, в ряд */}
-          <div className="journal-cols">
-            <Tooltip title={t.journal.salesProfit} text={t.journal.tipSalesProfit}>
-              <div className="tip-fill">
-                <StatCard
-                  label={t.journal.salesProfit}
-                  valueClass={total >= 0 ? 'small ok' : 'small bad'}
-                  value={`${total >= 0 ? '+' : ''}${moneyCur(total, cur)}`}
-                />
+          {/* 2. компактная сводка + сворачиваемый график профита */}
+          <div className="journal-top">
+            <div className="card journal-summary">
+              <div className="js-item" title={t.journal.tipSalesProfit}>
+                <span className="js-label">{t.journal.salesProfit}</span>
+                <b className={`js-value ${total >= 0 ? 'ok' : 'bad'}`}>
+                  {total >= 0 ? '+' : ''}
+                  {moneyCur(total, cur)}
+                </b>
               </div>
-            </Tooltip>
-            <Tooltip title={t.journal.operations} text={t.journal.tipOperations}>
-              <div className="tip-fill">
-                <StatCard
-                  label={t.journal.operations}
-                  valueClass="small"
-                  value={t.journal.opsCount(buys.length, sells.length)}
-                />
+              <div className="js-item js-item-ops" title={t.journal.tipOperations}>
+                <span className="js-label">{t.journal.operations}</span>
+                <b className="js-value js-ops">
+                  {t.journal.opsCount(buys.length, sells.length, otherCount, invCount)}
+                </b>
               </div>
-            </Tooltip>
-            <Tooltip title={t.journal.commissionTotal} text={t.journal.tipCommission}>
-              <div>
-                <StatCard
-                  label={t.journal.commissionTotal}
-                  valueClass="small bad"
-                  value={`−${moneyCur(commissionTotal, cur)}`}
-                />
+              <div className="js-item" title={t.journal.tipCommission}>
+                <span className="js-label">{t.journal.commissionTotal}</span>
+                <b className="js-value bad">−{moneyCur(commissionTotal, cur)}</b>
               </div>
-            </Tooltip>
-          </div>
-
-          {/* 3. кривая профита */}
-          <div className="card">
-            <div className="curve-head">
-              <div className="card-title">{t.journal.curveTitle}</div>
-              <PeriodFilter value={period} onChange={setPeriod} />
             </div>
-            <LineChart key={period} points={cumPoints} currency={cur} height={190} valueLabel={t.journal.thProfit} />
+
+            <div className={`card journal-chart ${chartOpen ? 'open' : ''}`}>
+              <div className="curve-head">
+                <div className="card-title">{t.journal.curveTitle}</div>
+                <div className="journal-chart-tools">
+                  <PeriodFilter value={period} onChange={setPeriod} />
+                  <button
+                    type="button"
+                    className={`icon-btn journal-chart-toggle ${chartOpen ? 'open' : ''}`}
+                    onClick={() => setChartOpen((v) => !v)}
+                    aria-expanded={chartOpen}
+                    aria-label={t.journal.curveTitle}
+                    title={t.journal.curveTitle}
+                  >
+                    <Icon name="down" size={14} />
+                  </button>
+                </div>
+              </div>
+              {chartOpen && (
+                <LineChart
+                  key={period}
+                  points={cumPoints}
+                  currency={cur}
+                  height={128}
+                  valueLabel={t.journal.thProfit}
+                />
+              )}
+            </div>
           </div>
 
-          {/* 4. фильтры */}
+          {/* 3. фильтры — в одну строку */}
           <div className="card journal-filters">
-            <div className="jf-group">
+            <div className="jf-group jf-type">
               <span className="jf-label">{t.journal.fType}</span>
-              <div className="seg">
-                <button
-                  className={`btn seg-btn ${typeF === 'all' ? 'active' : ''}`}
-                  onClick={() => patchF({ typeF: 'all' })}
-                >
-                  {t.journal.fAll}
-                </button>
-                <button
-                  className={`btn seg-btn ${typeF === 'buy' ? 'active' : ''}`}
-                  onClick={() => patchF({ typeF: 'buy' })}
-                >
-                  {t.journal.fBuy}
-                </button>
-                <button
-                  className={`btn seg-btn ${typeF === 'sell' ? 'active' : ''}`}
-                  onClick={() => patchF({ typeF: 'sell' })}
-                >
-                  {t.journal.fSell}
-                </button>
-                <button
-                  className={`btn seg-btn ${typeF === 'other' ? 'active' : ''}`}
-                  onClick={() => patchF({ typeF: 'other' })}
-                >
-                  {t.journal.fOther}
-                </button>
-                <button
-                  className={`btn seg-btn ${typeF === 'inventory' ? 'active' : ''}`}
-                  onClick={() => patchF({ typeF: 'inventory' })}
-                >
-                  {t.journal.fInventory}
-                </button>
-              </div>
+              <Select
+                value={typeF}
+                options={[
+                  { value: 'all', label: t.journal.fAll },
+                  { value: 'buy', label: t.journal.fBuy },
+                  { value: 'sell', label: t.journal.fSell },
+                  { value: 'inventory', label: t.journal.fInventory },
+                  { value: 'other', label: t.journal.fOther },
+                ]}
+                onChange={(v) => patchF({ typeF: v as TypeFilter })}
+              />
             </div>
-            <div className="jf-group">
+            <div className="jf-group jf-channel">
               <span className="jf-label">{t.journal.fChannel}</span>
-              <div className="seg">
-                <button
-                  className={`btn seg-btn ${channelF === 'all' ? 'active' : ''}`}
-                  onClick={() => patchF({ channelF: 'all' })}
-                >
-                  {t.journal.cAll}
-                </button>
-                <button
-                  className={`btn seg-btn ${channelF === 'auction' ? 'active' : ''}`}
-                  onClick={() => patchF({ channelF: 'auction' })}
-                >
-                  {t.journal.cAuction}
-                </button>
-                <button
-                  className={`btn seg-btn ${channelF === 'direct' ? 'active' : ''}`}
-                  onClick={() => patchF({ channelF: 'direct' })}
-                >
-                  {t.journal.cDirect}
-                </button>
-              </div>
+              <Select
+                value={channelF}
+                options={[
+                  { value: 'all', label: t.journal.cAll },
+                  { value: 'auction', label: t.journal.cAuction },
+                  { value: 'direct', label: t.journal.cDirect },
+                ]}
+                onChange={(v) => patchF({ channelF: v as ChannelFilter })}
+              />
             </div>
-            <div className="jf-group">
+            <div className="jf-group jf-item">
               <span className="jf-label">{t.journal.fItem}</span>
               <Select
                 value={itemF}
@@ -411,7 +394,7 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                 onChange={(v) => patchF({ itemF: v })}
               />
             </div>
-            <div className="jf-group">
+            <div className="jf-group jf-day-g">
               <span className="jf-label">{t.journal.fDay}</span>
               <div className="jf-day">
                 <Select

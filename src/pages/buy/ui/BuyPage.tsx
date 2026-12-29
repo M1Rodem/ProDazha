@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import './buy.css';
 import { useApp } from '@/entities/app-state';
-import { marginPct } from '@/shared/lib/calc';
+import { lastStockInTs, marginPct } from '@/shared/lib/calc';
 import { money, moneyCur, dt, pct, uid } from '@/shared/lib/format';
 import { parseDealText } from '@/shared/lib/parseDealText';
 import { armUndo } from '@/shared/lib/undo';
@@ -123,10 +123,12 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
         const unitProfit = it.sell > 0 ? it.sell * (1 - comm) - r.price : null;
         const margin = it.sell > 0 && r.price > 0 ? it.sell * (1 - comm) - r.price : null;
         const marginRatio = it.sell > 0 && r.price > 0 ? marginPct(r.price, it.sell, comm) : -Infinity;
-        return { it, r, sum, unitProfit, margin, marginRatio };
+        const lastIn = lastStockInTs(deals, it.id);
+        const age = lastIn !== null ? Math.floor((Date.now() - lastIn) / 86_400_000) : null;
+        return { it, r, sum, unitProfit, margin, marginRatio, age };
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, comm, buyRows]);
+  }, [items, comm, buyRows, deals]);
 
   const rowsData = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -260,7 +262,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
               </tr>
             </thead>
             <tbody>
-              {rowsData.map(({ it, r, sum, margin }, row) => (
+              {rowsData.map(({ it, r, sum, margin, age }, row) => (
                 <tr key={it.id} data-item-id={it.id}>
                   <td>
                     <div className="item-cell">
@@ -282,6 +284,11 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                         >
                           {it.name}
                         </div>
+                        {it.stock > 0 && age !== null && (
+                          <div className="hint muted buy-age" title={t.stock.tipDays}>
+                            {t.stock.inStockFor(age)}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </td>
@@ -452,7 +459,7 @@ export default function BuyPage({ go, focusItem, onFocused }: { go(tab: string, 
                 </tr>
               </thead>
               <tbody>
-                {buys.slice(0, 5).map((d) => (
+                {buys.slice(0, 3).map((d) => (
                   <tr
                     key={d.id}
                     data-deal-id={d.id}

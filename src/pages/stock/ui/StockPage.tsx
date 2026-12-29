@@ -14,6 +14,7 @@ import ItemInfoModal from '@/features/items-manager/ui/ItemInfoModal';
 import StockAdjustModal from '@/features/items-manager/ui/StockAdjustModal';
 import Select from '@/shared/ui/Select';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
+import { STOCK_VIEW_KEY } from '@/shared/lib/storage-keys';
 import type { NavFocus } from '@/shared/lib/nav';
 
 interface Props {
@@ -46,6 +47,22 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   // массовые действия по выделенным позициям
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // вид склада: карточки / таблица (запоминается между запусками)
+  const [view, setView] = useState<'cards' | 'table'>(() => {
+    try {
+      return localStorage.getItem(STOCK_VIEW_KEY) === 'table' ? 'table' : 'cards';
+    } catch {
+      return 'cards';
+    }
+  });
+  function switchView(v: 'cards' | 'table'): void {
+    setView(v);
+    try {
+      localStorage.setItem(STOCK_VIEW_KEY, v);
+    } catch {
+      // хранилище недоступно — вид живёт в сессии
+    }
+  }
   // карточка «Добавить предмет» должна быть ровно такого же размера, как обычные карточки
   const gridRef = useRef<HTMLDivElement>(null);
   const [addCardH, setAddCardH] = useState(0);
@@ -82,7 +99,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
   // высота первой карточки → высота карточки «Добавить предмет» (1:1 с остальными)
   useLayoutEffect(() => {
     const grid = gridRef.current;
-    if (!grid || rows.length === 0) return;
+    if (!grid || view !== 'cards' || rows.length === 0) return;
     const first = grid.querySelector<HTMLElement>('.stock-card:not(.stock-add-card)');
     if (!first) return;
     const apply = (): void => setAddCardH(first.offsetHeight);
@@ -90,7 +107,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
     const ro = new ResizeObserver(apply);
     ro.observe(first);
     return () => ro.disconnect();
-  }, [rows]);
+  }, [rows, view]);
 
   // переход с другой вкладки: скролл к карточке предмета и подсветка.
   // keep: класс не снимаем — снятие вернуло бы cardIn-анимацию и карточка мигнула бы заново
@@ -210,6 +227,22 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 }}
               />
             </div>
+            <div className="seg stock-view-seg">
+              <button
+                type="button"
+                className={`btn seg-btn ${view === 'cards' ? 'active' : ''}`}
+                onClick={() => switchView('cards')}
+              >
+                {t.stock.viewCards}
+              </button>
+              <button
+                type="button"
+                className={`btn seg-btn ${view === 'table' ? 'active' : ''}`}
+                onClick={() => switchView('table')}
+              >
+                {t.stock.viewTable}
+              </button>
+            </div>
             <button
               className={`btn stock-select-btn ${selectMode ? 'active' : ''}`}
               onClick={() => {
@@ -222,30 +255,198 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
           </div>
         </div>
 
-        <div className="stat-grid kpi">
-          <div className="stat mini">
-            <div className="stat-label">{t.stock.positionsStocked}</div>
-            <div className="stat-value small">
-              {stockedCount} / {activeCount}
+        <div className="stock-summary">
+          <div className={`stat stock-profit-hero ${econ.profit >= 0 ? '' : 'neg'}`}>
+            <div className="stat-label with-icon">
+              <Icon name="trend" size={13} /> {t.stock.expectedProfit}
             </div>
-          </div>
-          <div className="stat mini">
-            <div className="stat-label">{t.stock.totalUnits}</div>
-            <div className="stat-value small">{stockedUnits}</div>
-          </div>
-          <div className="stat mini">
-            <div className="stat-label">{t.stock.invested}</div>
-            <div className="stat-value small">{moneyCur(econ.invested, cur)}</div>
-          </div>
-          <div className="stat mini">
-            <div className="stat-label">{t.stock.expectedProfit}</div>
-            <div className={`stat-value small ${econ.profit >= 0 ? 'accent' : 'bad'}`}>
+            <div className={`stat-value mono ${econ.profit >= 0 ? 'ok' : 'bad'}`}>
+              {econ.profit >= 0 ? '+' : ''}
               {moneyCur(econ.profit, cur)}
+            </div>
+            <div className="stat-sub">{t.stock.expectedProfitSub}</div>
+          </div>
+          <div className="stat-grid kpi stock-mini-stats">
+            <div className="stat mini">
+              <div className="stat-label">{t.stock.positionsStocked}</div>
+              <div className="stat-value small">
+                {stockedCount} / {activeCount}
+              </div>
+            </div>
+            <div className="stat mini">
+              <div className="stat-label">{t.stock.totalUnits}</div>
+              <div className="stat-value small">{stockedUnits}</div>
+            </div>
+            <div className="stat mini">
+              <div className="stat-label">{t.stock.invested}</div>
+              <div className="stat-value small">{moneyCur(econ.invested, cur)}</div>
             </div>
           </div>
         </div>
       </div>
 
+      {view === 'table' && rows.length > 0 && (
+        <div className="card stock-table-card">
+          <div className="tbl-wrap scroll-y">
+            <table className="tbl zebra stock-tbl">
+              <thead>
+                <tr>
+                  {selectMode && <th aria-label={t.stock.bulkMode} />}
+                  <th>{t.stock.thItem}</th>
+                  <th>{t.stock.thStock}</th>
+                  <th className="num">{t.stock.thAvg}</th>
+                  <th className="num">{t.stock.thSell}</th>
+                  <th className="num">{t.stock.thInvested}</th>
+                  <th className="num">{t.stock.thNet}</th>
+                  <th className="num">{t.stock.thProfit}</th>
+                  <th>{t.stock.thActions}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => {
+                  const age =
+                    r.stock > 0 && r.days !== null ? (
+                      <div className="hint muted stock-tbl-age">
+                        {t.stock.inStockFor(r.days)}
+                      </div>
+                    ) : null;
+                  return (
+                    <tr
+                      key={r.it.id}
+                      data-id={r.it.id}
+                      className={`${selected.has(r.it.id) ? 'selected' : ''} ${r.it.active ? '' : 'row-off'} ${selectMode ? 'row-selectable' : ''}`}
+                      onClick={
+                        selectMode
+                          ? (e) => {
+                              if ((e.target as HTMLElement).closest('input, button, label, a')) return;
+                              toggleSelected(r.it.id);
+                            }
+                          : undefined
+                      }
+                    >
+                      {selectMode && (
+                        <td>
+                          <input
+                            type="checkbox"
+                            className="act-check"
+                            checked={selected.has(r.it.id)}
+                            aria-label={r.it.name}
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={() => toggleSelected(r.it.id)}
+                          />
+                        </td>
+                      )}
+                      <td>
+                        <div className="stock-tbl-item">
+                          <ItemImg
+                            auctionId={r.it.auctionId}
+                            category={r.it.category}
+                            name={r.it.name}
+                            size={32}
+                            iconData={r.it.iconData}
+                          />
+                          <div className="stock-tbl-text">
+                            <span className="stock-tbl-name">
+                              {r.it.name}
+                              {!r.it.active && <i className="chip tone-warn">{t.stock.hiddenBadge}</i>}
+                            </span>
+                            {age}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className="stock-count">
+                          <b className="mono stock-num">{r.stock}</b>
+                          <span className="stock-count-unit">{t.stock.pcs}</span>
+                          <span className="stock-adj-group">
+                            <Tooltip title={t.stock.adjustIn} text={t.stock.tipAdjust}>
+                              <button
+                                className="icon-btn stock-adj"
+                                title={t.stock.adjustIn}
+                                aria-label={t.stock.adjustIn}
+                                onClick={() => setAdjust({ id: r.it.id, mode: 'in' })}
+                              >
+                                <Icon name="plus" size={13} />
+                              </button>
+                            </Tooltip>
+                            <Tooltip title={t.stock.adjustOut} text={t.stock.tipAdjust}>
+                              <button
+                                className="icon-btn stock-adj danger"
+                                title={t.stock.adjustOut}
+                                aria-label={t.stock.adjustOut}
+                                disabled={r.stock <= 0}
+                                onClick={() => setAdjust({ id: r.it.id, mode: 'out' })}
+                              >
+                                <Icon name="minus" size={13} />
+                              </button>
+                            </Tooltip>
+                          </span>
+                        </span>
+                      </td>
+                      <td className="num mono muted">{moneyDecimal(r.avg)}</td>
+                      <td className="num">
+                        <MoneyInput
+                          className="cell-in stock-tbl-price"
+                          value={r.it.sell}
+                          onChange={(v) => dispatch({ type: 'updateItem', id: r.it.id, patch: { sell: v } })}
+                          min={0}
+                        />
+                      </td>
+                      <td className="num mono">{money(r.invested)}</td>
+                      <td className="num mono">{money(r.netAll)}</td>
+                      <td className={`num mono ${r.profit >= 0 ? 'ok' : 'bad'} stock-tbl-profit`}>
+                        <ClickNum raw={r.profit}>
+                          {r.profit >= 0 ? '+' : ''}
+                          {money(r.profit)}
+                        </ClickNum>
+                      </td>
+                      <td>
+                        <div className="deal-actions">
+                          <Tooltip title={t.stock.openInSell} text={t.stock.tipSell}>
+                            <button
+                              className="icon-btn"
+                              title={t.stock.openInSell}
+                              aria-label={t.stock.openInSell}
+                              onClick={() => go('sell', { sellItem: r.it.id })}
+                            >
+                              <Icon name="sell" size={16} />
+                            </button>
+                          </Tooltip>
+                          <Tooltip title={t.stock.addShortcut} text={t.stock.tipBuy}>
+                            <button
+                              className="icon-btn"
+                              title={t.stock.addShortcut}
+                              aria-label={t.stock.addShortcut}
+                              onClick={() => go('buy', { buyItem: r.it.id })}
+                            >
+                              <Icon name="cart" size={16} />
+                            </button>
+                          </Tooltip>
+                          <Tooltip title={t.stock.tipHistory} text={t.itemInfo.openTitle}>
+                            <button
+                              className="icon-btn"
+                              title={t.itemInfo.openTitle}
+                              aria-label={t.itemInfo.openTitle}
+                              onClick={() => {
+                                setInfoId(r.it.id);
+                                setInfoOpen(true);
+                              }}
+                            >
+                              <Icon name="trend" size={16} />
+                            </button>
+                          </Tooltip>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {view === 'cards' && (
       <div className="price-grid big-cards" ref={gridRef}>
         {rows.map((r) => (
           <div
@@ -366,7 +567,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                 </ClickNum>
               </span>
             </div>
-            {r.stock > 0 && r.days !== null && r.days > 0 && (
+            {r.stock > 0 && r.days !== null && (
               <Tooltip title={t.stock.inStockFor(r.days)} text={t.stock.tipDays}>
                 <div className="hint stock-days">{t.stock.inStockFor(r.days)}</div>
               </Tooltip>
@@ -435,6 +636,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
           </div>
         )}
       </div>
+      )}
 
       {items.length === 0 && (
         <div className="card">

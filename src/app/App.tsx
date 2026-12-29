@@ -20,6 +20,7 @@ import { moneyCur } from '@/shared/lib/format';
 import { useCountUp } from '@/shared/lib/useCountUp';
 import { toast } from '@/shared/lib/toast';
 import { runRedo, runUndo, setUndoNotifier } from '@/shared/lib/undo';
+import { RECENT_ITEMS_KEY } from '@/shared/lib/storage-keys';
 import { useModalLifecycle } from '@/shared/lib/useModalLifecycle';
 import { Icon, type IconName } from '@/shared/ui/Icon';
 import CommandPalette from '@/shared/ui/CommandPalette';
@@ -136,6 +137,19 @@ function Shell(): ReactElement {
   // фокус перехода: подсветить предмет на Складе / операцию в Журнале / позицию на Продаже
   const [focus, setFocus] = useState<NavFocus>({});
   const go = (tab: string, f?: NavFocus): void => {
+    // недавние предметы для палитры команд (Ctrl+K)
+    const recentId = f?.stockItem ?? f?.sellItem;
+    if (recentId) {
+      try {
+        const raw = localStorage.getItem(RECENT_ITEMS_KEY);
+        const prev: unknown = raw ? JSON.parse(raw) : [];
+        const list = Array.isArray(prev) ? prev.filter((x): x is string => typeof x === 'string') : [];
+        const next = [recentId, ...list.filter((x) => x !== recentId)].slice(0, 5);
+        localStorage.setItem(RECENT_ITEMS_KEY, JSON.stringify(next));
+      } catch {
+        // хранилище недоступно — недавние просто не запоминаются
+      }
+    }
     setActive(tab);
     setFocus(f ?? {});
   };

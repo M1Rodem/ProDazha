@@ -36,6 +36,7 @@ export default function ItemsManagerModal({ open, onClose, onAddItem }: Props): 
   const { dragId, ghost, settling, onGripMouseDown } = drag;
 
   const [removingIds, setRemovingIds] = useState<string[]>([]);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   // подтверждение удаления при остатке на складе
   const [delTarget, setDelTarget] = useState<typeof items[number] | null>(null);
 
@@ -142,11 +143,29 @@ export default function ItemsManagerModal({ open, onClose, onAddItem }: Props): 
           </button>
         </div>
         <div className="modal-list" ref={listRef}>
+          {items.length > 0 && (
+            <div className="im-head" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span>{t.itemsManager.colItem}</span>
+              <span>{t.itemsManager.colId}</span>
+              <span className="im-head-meta">
+                <i>{t.itemsManager.colStock}</i>
+                <i>{t.itemsManager.colBuy}</i>
+                <i>{t.itemsManager.colSell}</i>
+              </span>
+              <span />
+              <span />
+            </div>
+          )}
           {items.map((it, i) => (
             <ItemRow
               key={it.id}
               item={it}
               variant="list"
+              expanded={expandedId === it.id}
+              onToggleDetails={() => setExpandedId((cur) => (cur === it.id ? null : it.id))}
               className={[
                 it.active ? '' : 'row-off',
                 dragId !== null && !settling
