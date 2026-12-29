@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import './sell.css';
 import { useApp } from '@/entities/app-state';
 import { avgBuyPrice, capitalOf } from '@/shared/lib/calc';
@@ -17,6 +17,39 @@ import type { Deal, DealChannel } from '@/entities/deal/model/types';
 import type { SellDraft } from '@/entities/app-state/model/state';
 
 const QTY_PRESETS = [1, 5, 10, 25, 50];
+
+/** Подсказка с плавным появлением и исчезновением: остаётся в DOM до конца анимации. */
+function AnimatedHint({
+  show,
+  tip,
+  className,
+  children,
+}: {
+  show: boolean;
+  tip?: string;
+  className: string;
+  children: ReactNode;
+}): ReactElement | null {
+  const [stage, setStage] = useState<'in' | 'out' | 'hidden'>(show ? 'in' : 'hidden');
+  const lastContent = useRef<ReactNode>(children);
+  useEffect(() => {
+    if (show) {
+      setStage('in');
+      return;
+    }
+    setStage((s) => (s === 'hidden' ? 'hidden' : 'out'));
+    const id = window.setTimeout(() => setStage('hidden'), 230);
+    return () => window.clearTimeout(id);
+  }, [show]);
+  if (show) lastContent.current = children;
+  if (stage === 'hidden') return null;
+  const em = (
+    <em className={`${className} ${stage === 'out' ? 'hint-out' : 'hint-anim'}`}>
+      {show ? children : lastContent.current}
+    </em>
+  );
+  return tip ? <Tooltip text={tip}>{em}</Tooltip> : em;
+}
 
 interface Props {
   go(tab: string, focus?: NavFocus): void;
@@ -354,11 +387,9 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
                 {t.sell.allStock}
               </button>
             </div>
-            {overStock && (
-              <em className="hint warn-inline hint-anim">
-                {t.sell.overStockTransit(item?.stock ?? 0)}
-              </em>
-            )}
+            <AnimatedHint show={overStock} className="hint warn-inline">
+              {t.sell.overStockTransit(item?.stock ?? 0)}
+            </AnimatedHint>
           </div>
 
           <div className="fld">
@@ -422,13 +453,13 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
             {amountAuto && item && item.sell > 0 && (
               <em className="hint muted">{t.sell.autoFromStock(moneyCur(item.sell, cur))}</em>
             )}
-            {item && item.buy > 0 && qty > 0 && (
-              <Tooltip text={t.sell.tipBreakEven}>
-                <em className="hint accent hint-anim">
-                  {t.sell.breakEvenHint(moneyDecimal(cost), moneyDecimal(costUnit))}
-                </em>
-              </Tooltip>
-            )}
+            <AnimatedHint
+              show={Boolean(item && item.buy > 0 && qty > 0)}
+              tip={t.sell.tipBreakEven}
+              className="hint accent"
+            >
+              {t.sell.breakEvenHint(moneyDecimal(cost), moneyDecimal(costUnit))}
+            </AnimatedHint>
             <div className="sell-quick">
               <Tooltip title={t.sell.repeatLast} text={t.sell.tipRepeat}>
                 <button className="btn chip-btn" disabled={!lastSale} onClick={repeatLast}>
@@ -530,7 +561,12 @@ export default function SellPage({ go, focusItem, onFocused }: Props): ReactElem
       </div>
 
       <div className="card">
-        <div className="card-title">{t.sell.recentTitle}</div>
+        <div className="card-head">
+          <div className="card-title">{t.sell.recentTitle}</div>
+          <button className="btn" onClick={() => go('journal')}>
+            <Icon name="book" size={14} /> {t.common.openInJournal}
+          </button>
+        </div>
         {sales.length === 0 ? (
           <div className="empty">{t.sell.recentEmpty}</div>
         ) : (

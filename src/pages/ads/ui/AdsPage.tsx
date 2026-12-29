@@ -105,9 +105,9 @@ export default function Ads(): ReactElement {
         </div>
 
         {mode === 'line' && (
-          <div className="ads-mode ads-layout" key="line">
-            <div className="ads-params">
-              <label className="fld">
+          <div className="ads-line" key="line">
+            <div className="ads-line-grid">
+              <label className="fld ads-header-fld">
                 <span>{t.ads.header}</span>
                 <input
                   className="in"
@@ -115,59 +115,61 @@ export default function Ads(): ReactElement {
                   onChange={(e) => dispatch({ type: 'updateSettings', patch: { adsHeader: e.target.value } })}
                 />
               </label>
-              <div className="two-flds">
-                <div className="fld">
-                  <span>{t.ads.source}</span>
-                  <Select
-                    value={settings.adsSource}
-                    options={[
-                      { value: 'buy', label: t.ads.sourceBuy },
-                      { value: 'sell', label: t.ads.sourceSell },
-                      { value: 'net', label: t.ads.sourceNet },
-                    ]}
-                    onChange={(v) =>
-                      dispatch({ type: 'updateSettings', patch: { adsSource: v as AdsSource } })
-                    }
-                  />
-                </div>
-                <div className="fld">
-                  <span>{t.ads.rounding}</span>
-                  <Select
-                    value={settings.adsRound}
-                    options={[
-                      { value: 'thousand', label: t.ads.roundThousand },
-                      { value: 'hundred', label: t.ads.roundHundred },
-                      { value: 'exact', label: t.ads.roundExact },
-                    ]}
-                    onChange={(v) =>
-                      dispatch({ type: 'updateSettings', patch: { adsRound: v as AdsRound } })
-                    }
-                  />
-                </div>
-                <label className="fld">
-                  <span>{t.ads.repeats}</span>
-                  <input
-                    className="in"
-                    type="number"
-                    min={1}
-                    max={10}
-                    value={settings.adsRepeats}
-                    onChange={(e) =>
-                      dispatch({
-                        type: 'updateSettings',
-                        patch: { adsRepeats: Math.max(1, Math.min(10, Number(e.target.value) || 1)) },
-                      })
-                    }
-                  />
-                </label>
+              <div className="fld">
+                <span>{t.ads.source}</span>
+                <Select
+                  value={settings.adsSource}
+                  options={[
+                    { value: 'buy', label: t.ads.sourceBuy },
+                    { value: 'sell', label: t.ads.sourceSell },
+                    { value: 'net', label: t.ads.sourceNet },
+                  ]}
+                  onChange={(v) =>
+                    dispatch({ type: 'updateSettings', patch: { adsSource: v as AdsSource } })
+                  }
+                />
               </div>
-              <div className="hint muted">{t.ads.lineHint}</div>
+              <div className="fld">
+                <span>{t.ads.rounding}</span>
+                <Select
+                  value={settings.adsRound}
+                  options={[
+                    { value: 'thousand', label: t.ads.roundThousand },
+                    { value: 'hundred', label: t.ads.roundHundred },
+                    { value: 'exact', label: t.ads.roundExact },
+                  ]}
+                  onChange={(v) =>
+                    dispatch({ type: 'updateSettings', patch: { adsRound: v as AdsRound } })
+                  }
+                />
+              </div>
+              <label className="fld">
+                <span>{t.ads.repeats}</span>
+                <input
+                  className="in"
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={settings.adsRepeats}
+                  onChange={(e) =>
+                    dispatch({
+                      type: 'updateSettings',
+                      patch: { adsRepeats: Math.max(1, Math.min(10, Number(e.target.value) || 1)) },
+                    })
+                  }
+                />
+              </label>
             </div>
             <div className="ads-result">
               <div className="ads-result-head">
-                <span className="ads-result-label">{t.ads.resultLabel}</span>
+                <div className="ads-result-title">
+                  <span className="ads-result-label">{t.ads.resultLabel}</span>
+                  <span className="hint muted ads-chars">
+                    {lineAd.length} {t.ads.chars}
+                  </span>
+                </div>
                 <button
-                  className={`btn ads-result-copy ${copied === '__line' ? 'pulse' : ''}`}
+                  className={`btn btn-accent ads-result-copy ${copied === '__line' ? 'pulse' : ''}`}
                   onClick={() => void copy(lineAd, '__line')}
                 >
                   <Icon name="copy" size={14} /> {copied === '__line' ? t.ads.copied : t.ads.copyAll}
@@ -176,9 +178,7 @@ export default function Ads(): ReactElement {
               <div className="ads-result-field">
                 <pre className="ad-text big">{lineAd}</pre>
               </div>
-              <div className="hint muted ads-chars">
-                {lineAd.length} {t.ads.chars}
-              </div>
+              <div className="hint muted ads-line-hint">{t.ads.lineHint}</div>
             </div>
           </div>
         )}

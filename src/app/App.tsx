@@ -209,7 +209,7 @@ function Shell(): ReactElement {
       lastEvent = null;
       if (!e) return;
       const el = (e.target as HTMLElement | null)?.closest?.(
-        '.card, .stat, .topbar-goal, .ii-avg, .ii-stats, .ray, .ad-card, .day-card, .data-action, .bk-row',
+        '.card, .stat, .topbar-goal, .ii-avg, .ii-stats, .ray, .ad-card, .day-card, .bk-row, .support-card',
       ) as HTMLElement | null;
       if (!el) return;
       const hit = cache.get(el);

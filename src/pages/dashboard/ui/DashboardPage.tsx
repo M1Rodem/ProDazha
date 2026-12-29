@@ -108,14 +108,12 @@ export default function DashboardPage({ go }: Props): ReactElement {
     return pts;
   }, [deals, settings.startCapital, t, period]);
 
-  // сегодняшний оборот: деньги и прибыль за день
+  // прибыль за сегодня + сравнение со вчера
   const dayStart = new Date();
   dayStart.setHours(0, 0, 0, 0);
   const today = deals.filter((d) => d.ts >= dayStart.getTime());
   const todaySells = today.filter((d) => d.kind === 'sell');
   const todayProfit = todaySells.reduce((s, d) => s + d.profit, 0);
-  const todayTurnover = todaySells.reduce((s, d) => s + d.price * d.qty, 0);
-  // прибыль за вчера → процент изменения за день
   const dayStartTs = dayStart.getTime();
   const yestSells = deals.filter(
     (d) => d.kind === 'sell' && d.ts >= dayStartTs - 86_400_000 && d.ts < dayStartTs,
@@ -123,15 +121,13 @@ export default function DashboardPage({ go }: Props): ReactElement {
   const yestProfit = yestSells.reduce((s, d) => s + d.profit, 0);
   const profitVsYest =
     yestProfit > 0 ? Math.round(((todayProfit - yestProfit) / yestProfit) * 100) : null;
-  const todayTurnoverStr = t.dashboard.todayTurnover(moneyCur(todayTurnover, cur));
-  const todaySub =
-    profitVsYest !== null
-      ? `${todayTurnoverStr} · ${t.dashboard.todayVsYesterday(`${profitVsYest >= 0 ? '+' : '−'}${Math.abs(profitVsYest)}`)}`
-      : yestSells.length === 0
-        ? `${todayTurnoverStr} · ${t.dashboard.todayNoYesterday}`
-        : todayTurnoverStr;
   const todayBuysCount = today.filter((d) => d.kind === 'buy').length;
   const todaySellsCount = todaySells.length;
+  // короткая подпись в одну строку: процент ко вчера, а если сравнить не с чем — счётчик сделок
+  const todaySub =
+    profitVsYest !== null
+      ? t.dashboard.todayVsYesterday(`${profitVsYest >= 0 ? '+' : '−'}${Math.abs(profitVsYest)}`)
+      : t.dashboard.dealsTodaySub(todayBuysCount, todaySellsCount);
 
   const recent = deals.filter((d) => d.kind !== 'other' && d.kind !== 'inventory').slice(0, 6);
   const topMargin = useMemo(
@@ -220,7 +216,7 @@ export default function DashboardPage({ go }: Props): ReactElement {
                 </>
               }
               value={moneyCur(todayProfit, cur)}
-              sub={`${todaySub} · ${t.dashboard.dealsTodaySub(todayBuysCount, todaySellsCount)}`}
+              sub={todaySub}
             />
           </div>
         </Tooltip>

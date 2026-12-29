@@ -358,6 +358,7 @@ export default function StockPage({ go, focusItem, onFocused }: Props): ReactEle
                   </Tooltip>
                 </span>
               </span>
+              <span className="stock-slash" aria-hidden="true">/</span>
               <span className="stock-avg">
                 <span className="stock-avg-label">{t.stock.avgPrice}</span>
                 <ClickNum raw={r.avg}>
