@@ -6,7 +6,7 @@ import { useI18n, getLang } from '@/shared/i18n';
 import { moneyCur, dt, uid } from '@/shared/lib/format';
 import { toast } from '@/shared/lib/toast';
 import { backupNow } from '@/shared/lib/backups';
-import { JOURNAL_FILTERS_KEY } from '@/shared/lib/storage-keys';
+import { JOURNAL_CHART_KEY, JOURNAL_FILTERS_KEY } from '@/shared/lib/storage-keys';
 import { armUndo } from '@/shared/lib/undo';
 import { useFocusScroll } from '@/shared/lib/useFocusScroll';
 import { consumeJournalExport } from '@/shared/lib/journalExport';
@@ -76,8 +76,21 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
   const [clearOpen, setClearOpen] = useState(false);
   // период кривой профита
   const [period, setPeriod] = useState<Period>('all');
-  // график профита: компактный, сворачивается кнопкой
-  const [chartOpen, setChartOpen] = useState(true);
+  // график профита: состояние (свёрнут/раскрыт) сохраняется между вкладками и перезапусками
+  const [chartOpen, setChartOpen] = useState(() => {
+    try {
+      return localStorage.getItem(JOURNAL_CHART_KEY) !== '0';
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(JOURNAL_CHART_KEY, chartOpen ? '1' : '0');
+    } catch {
+      /* хранилище недоступно — состояние живёт до перезапуска */
+    }
+  }, [chartOpen]);
   // фильтры журнала (запоминаются между запусками)
   const [filters, setFilters] = useState<Filters>(loadFilters);
   const { typeF, channelF, itemF, dayF } = filters;
@@ -343,15 +356,17 @@ export default function JournalPage({ focusDeal, onFocused }: Props): ReactEleme
                 </button>
               </div>
             </div>
-            {chartOpen && (
-              <LineChart
-                key={period}
-                points={cumPoints}
-                currency={cur}
-                height={190}
-                valueLabel={t.journal.thProfit}
-              />
-            )}
+            <div className="chart-body">
+              <div className="chart-body-inner">
+                <LineChart
+                  key={period}
+                  points={cumPoints}
+                  currency={cur}
+                  height={190}
+                  valueLabel={t.journal.thProfit}
+                />
+              </div>
+            </div>
           </div>
 
           {/* 3. фильтры — в одну строку */}

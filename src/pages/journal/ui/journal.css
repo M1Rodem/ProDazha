@@ -1,21 +1,23 @@
 /* ── Журнал: сводка, кривая на всю ширину, фильтры в строку, таблица с липкой шапкой ── */
 .journal-page { display: block; }
 
-/* горизонтальная сводка */
+/* сводка: Профит слева · Операции строго по центру · Комиссия справа */
 .journal-summary {
-  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
   margin-bottom: 12px; padding: 11px 16px;
 }
 .js-item {
-  display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1 1 auto;
+  display: flex; align-items: baseline; gap: 10px; min-width: 0;
   padding: 0 18px;
-  border-left: 1px solid var(--border-soft);
 }
-.js-item:first-child { border-left: none; padding-left: 0; }
-.js-item:last-child { justify-content: flex-end; padding-right: 0; }
+.js-item:first-child { justify-self: start; padding-left: 0; }
+.js-item-ops { justify-self: center; border-left: 1px solid var(--border-soft); border-right: 1px solid var(--border-soft); }
+.js-item:last-child { justify-self: end; padding-right: 0; }
 @media (max-width: 900px) {
-  .journal-summary { flex-direction: column; align-items: stretch; gap: 7px; }
-  .js-item { border-left: none; padding: 0; justify-content: space-between; }
+  .journal-summary { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
+  .js-item { border: none; padding: 0; justify-content: space-between; }
   .js-item + .js-item { border-top: 1px solid var(--border-soft); padding-top: 7px; }
 }
 .js-label { color: var(--muted); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
@@ -33,6 +35,19 @@
 .journal-chart-toggle { width: 26px; height: 26px; border-radius: 7px; }
 .journal-chart-toggle svg { transition: transform 0.18s ease; }
 .journal-chart-toggle.open svg { transform: rotate(180deg); }
+
+/* плавное раскрытие/свёртывание кривой: grid-rows 0fr ↔ 1fr + фейд */
+.chart-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+}
+.journal-chart.open .chart-body { grid-template-rows: 1fr; opacity: 1; }
+.chart-body-inner { overflow: hidden; min-height: 0; }
+.journal-chart.open .chart-body-inner { padding-top: 6px; }
 
 /* фильтры — одна строка, без обрезки выпадающих списков: wrap вместо overflow */
 .journal-filters {
