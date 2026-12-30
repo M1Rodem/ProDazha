@@ -9,7 +9,7 @@
 Скачать установщик: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11  ![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total) ![Version](https://img.shields.io/badge/version-1.1.2-2e7df6)
 
 [![CloudTips](https://img.shields.io/badge/CloudTips-Поддержать-2e7df6?style=for-the-badge)](https://pay.cloudtips.ru/p/da619142)
-[![Boosty](https://img.shields.io/badge/Boosty-Поддержать-f26522?style=for-the-badge)](https://boosty.to/mrtokotoko)
+[![Boosty](https://img.shields.io/badge/Boosty-Поддержать-f26522?style=for-the-badge)](https://boosty.to/m1rodem)
 [![GitHub](https://img.shields.io/badge/GitHub-звёзды_и_отзывы-181717?style=for-the-badge&logo=github)](https://github.com/M1Rodem/ProDazha)
 
 ---
@@ -223,7 +223,7 @@ ProDazha бесплатна, и весь функционал, который е
 проект.
 
 [![CloudTips](https://img.shields.io/badge/CloudTips-для_России,_СБП_или_карта-2e7df6?style=for-the-badge)](https://pay.cloudtips.ru/p/da619142)
-[![Boosty](https://img.shields.io/badge/Boosty-разово_или_подписка-f26522?style=for-the-badge)](https://boosty.to/mrtokotoko)
+[![Boosty](https://img.shields.io/badge/Boosty-разово_или_подписка-f26522?style=for-the-badge)](https://boosty.to/m1rodem)
 [![GitHub](https://img.shields.io/badge/GitHub-звёзды_и_отзывы-181717?style=for-the-badge&logo=github)](https://github.com/M1Rodem/ProDazha)
 
 Те же кнопки есть внутри приложения: розовая в сайдбаре и блок «Поддержать разработчика»
