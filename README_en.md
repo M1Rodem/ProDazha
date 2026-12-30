@@ -9,7 +9,7 @@ data never leaves the machine: this is a local desktop app, not a website with a
 Download the installer: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11 ![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total) ![Version](https://img.shields.io/badge/version-1.1.2-2e7df6)
 
 [![CloudTips](https://img.shields.io/badge/CloudTips-Support-2e7df6?style=for-the-badge)](https://pay.cloudtips.ru/p/da619142)
-[![Boosty](https://img.shields.io/badge/Boosty-Support-f26522?style=for-the-badge)](https://boosty.to/mrtokotoko)
+[![Boosty](https://img.shields.io/badge/Boosty-Support-f26522?style=for-the-badge)](https://boosty.to/m1rodem)
 [![GitHub](https://img.shields.io/badge/GitHub-stars_&_feedback-181717?style=for-the-badge&logo=github)](https://github.com/M1Rodem/ProDazha)
 
 ---
@@ -222,7 +222,7 @@ ProDazha is free, and everything currently in it is free too. If the app saved y
 time, you can toss a coin — it really helps keep the project going.
 
 [![CloudTips](https://img.shields.io/badge/CloudTips-Russia,_SBP_or_card-2e7df6?style=for-the-badge)](https://pay.cloudtips.ru/p/da619142)
-[![Boosty](https://img.shields.io/badge/Boosty-one_time_or_subscription-f26522?style=for-the-badge)](https://boosty.to/mrtokotoko)
+[![Boosty](https://img.shields.io/badge/Boosty-one_time_or_subscription-f26522?style=for-the-badge)](https://boosty.to/m1rodem)
 [![GitHub](https://img.shields.io/badge/GitHub-stars_&_feedback-181717?style=for-the-badge&logo=github)](https://github.com/M1Rodem/ProDazha)
 
 The same buttons are inside the app: the pink one in the sidebar and the "Support the
