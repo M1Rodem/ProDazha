@@ -186,19 +186,19 @@ Radiation, Artifact, Blood, Other Side. Twenty combinations, the whole interface
 
 | Dark · Amber | Dark · Radiation |
 | --- | --- |
-| ![Dark amber](docs/screenshots/Theams/Eu/dark+yantar.png) | ![Dark radiation](docs/screenshots/Theams/Eu/dark+rad.png) |
+| ![Dark amber](docs/screenshots/themes/Eu/dark+yantar.png) | ![Dark radiation](docs/screenshots/themes/Eu/dark+rad.png) |
 
 | Emission · Blood | Emission · Radiation |
 | --- | --- |
-| ![Emission blood](docs/screenshots/Theams/Eu/vibros+blood.png) | ![Emission radiation](docs/screenshots/Theams/Eu/vibros+rad.png) |
+| ![Emission blood](docs/screenshots/themes/Eu/vibros+blood.png) | ![Emission radiation](docs/screenshots/themes/Eu/vibros+rad.png) |
 
 | Light · Blood | Light · Other Side |
 | --- | --- |
-| ![Light blood](docs/screenshots/Theams/Eu/svetlaya+blood.png) | ![Light other side](docs/screenshots/Theams/Eu/svetlaya+iznanka.png) |
+| ![Light blood](docs/screenshots/themes/Eu/svetlaya+blood.png) | ![Light other side](docs/screenshots/themes/Eu/svetlaya+iznanka.png) |
 
 | Snow · Artifact | Snow · Other Side |
 | --- | --- |
-| ![Snow artifact](docs/screenshots/Theams/Eu/snow+art.png) | ![Snow other side](docs/screenshots/Theams/Eu/Snow+iznanka.png) |
+| ![Snow artifact](docs/screenshots/themes/Eu/snow+art.png) | ![Snow other side](docs/screenshots/themes/Eu/Snow+iznanka.png) |
 
 ---
 

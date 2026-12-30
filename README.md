@@ -186,19 +186,19 @@
 
 | Тёмная · Янтарь | Тёмная · Радиация |
 | --- | --- |
-| ![Тёмная янтарь](docs/screenshots/Theams/Ru/dark+yantar.png) | ![Тёмная радиация](docs/screenshots/Theams/Ru/dark+rad.png) |
+| ![Тёмная янтарь](docs/screenshots/themes/Ru/dark+yantar.png) | ![Тёмная радиация](docs/screenshots/themes/Ru/dark+rad.png) |
 
 | Выброс · Кровь | Выброс · Радиация |
 | --- | --- |
-| ![Выброс кровь](docs/screenshots/Theams/Ru/Vibros+blood.png) | ![Выброс радиация](docs/screenshots/Theams/Ru/vibros+rad.png) |
+| ![Выброс кровь](docs/screenshots/themes/Ru/Vibros+blood.png) | ![Выброс радиация](docs/screenshots/themes/Ru/vibros+rad.png) |
 
 | Светлая · Кровь | Светлая · Изнанка |
 | --- | --- |
-| ![Светлая кровь](docs/screenshots/Theams/Ru/svetlaya+blood.png) | ![Светлая изнанка](docs/screenshots/Theams/Ru/svetlaya+iznanka.png) |
+| ![Светлая кровь](docs/screenshots/themes/Ru/svetlaya+blood.png) | ![Светлая изнанка](docs/screenshots/themes/Ru/svetlaya+iznanka.png) |
 
 | Снежная · Артефакт | Снежная · Изнанка |
 | --- | --- |
-| ![Снежная артефакт](docs/screenshots/Theams/Ru/Snow+art.png) | ![Снежная изнанка](docs/screenshots/Theams/Ru/Snow+iznanka.png) |
+| ![Снежная артефакт](docs/screenshots/themes/Ru/Snow+art.png) | ![Снежная изнанка](docs/screenshots/themes/Ru/Snow+iznanka.png) |
 
 ---
 
