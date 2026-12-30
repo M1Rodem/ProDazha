@@ -6,26 +6,11 @@ A trade terminal for reselling in STALZONE — works for any items, not just gif
 stock, selling, journal and ads — everything in one window, everything on your PC. Your
 data never leaves the machine: this is a local desktop app, not a website with an account.
 
-Download the installer: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11 ![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total) ![Version](https://img.shields.io/badge/version-1.1.2-2e7df6)
+Download the installer: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11 ![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total) ![Version](https://img.shields.io/badge/version-1.1.3-2e7df6)
 
 [![CloudTips](https://img.shields.io/badge/CloudTips-Support-2e7df6?style=for-the-badge)](https://pay.cloudtips.ru/p/da619142)
 [![Boosty](https://img.shields.io/badge/Boosty-Support-f26522?style=for-the-badge)](https://boosty.to/m1rodem)
 [![GitHub](https://img.shields.io/badge/GitHub-stars_&_feedback-181717?style=for-the-badge&logo=github)](https://github.com/M1Rodem/ProDazha)
-
----
-
-## What's new in 1.1.2
-
-- **Motion:** smooth transitions, directed tutorial steps, tactile feedback in Selling,
-  Buying, Stock and the Calculator, KPI count-ups and toast pause on hover.
-- **Performance:** instant tooltips with no sticking, heavy count-ups removed from large
-  pages and redundant transform layers gone — no blur or lag.
-- **Themes:** the 4 base themes and 5 accents are back — 20 combinations, the whole
-  interface recolors.
-- **Settings:** a new "App" tab — minimize to tray, auto backups, badges, smooth animations
-  and the support button in the sidebar.
-- **UX fixes:** Journal (centered Operation column, smooth curve and saved state), Stock,
-  Buying, Selling, Calculator and the All items table.
 
 ---
 

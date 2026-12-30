@@ -6,26 +6,11 @@
 подарков. Закупка, склад, продажа, журнал и объявления — всё в одном окне, всё на твоём
 компьютере. Данные никуда не уходят: это локальное приложение, а не сайт с аккаунтом.
 
-Скачать установщик: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11  ![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total) ![Version](https://img.shields.io/badge/version-1.1.2-2e7df6)
+Скачать установщик: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11  ![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total) ![Version](https://img.shields.io/badge/version-1.1.3-2e7df6)
 
 [![CloudTips](https://img.shields.io/badge/CloudTips-Поддержать-2e7df6?style=for-the-badge)](https://pay.cloudtips.ru/p/da619142)
 [![Boosty](https://img.shields.io/badge/Boosty-Поддержать-f26522?style=for-the-badge)](https://boosty.to/m1rodem)
 [![GitHub](https://img.shields.io/badge/GitHub-звёзды_и_отзывы-181717?style=for-the-badge&logo=github)](https://github.com/M1Rodem/ProDazha)
-
----
-
-## Что нового в 1.1.2
-
-- **Анимации:** плавные переходы, направленные шаги обучения, тактильные отклики Продажи,
-  Скупки, Склада и Калькулятора, count-up KPI и пауза тостов при наведении.
-- **Производительность:** мгновенные инфокарточки без залипания, убраны тяжёлые count-up
-  на больших страницах и лишние transform-слои — без размытия и лагов.
-- **Темы:** возвращены 4 базовые темы и 5 акцентов — 20 сочетаний, интерфейс перекрашивается
-  целиком.
-- **Настройки:** новая вкладка «Приложение» — сворачивание в трей, автобэкап, бейджи,
-  плавные анимации и кнопка поддержки в сайдбаре.
-- **UX-правки:** Журнал (строка «Операции» по центру, плавная кривая и сохранение её состояния),
-  Склад, Скупка, Продажа, Калькулятор и таблица «Все предметы».
 
 ---
 
