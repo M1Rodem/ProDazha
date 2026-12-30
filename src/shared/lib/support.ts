@@ -17,6 +17,6 @@ export const SUPPORT_LINKS: SupportLink[] = [
   {
     id: 'boosty',
     label: 'Boosty',
-    url: 'https://boosty.to/mrtokotoko',
+    url: 'https://boosty.to/m1rodem',
   },
 ];
