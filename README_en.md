@@ -6,11 +6,26 @@ A trade terminal for reselling in STALZONE — works for any items, not just gif
 stock, selling, journal and ads — everything in one window, everything on your PC. Your
 data never leaves the machine: this is a local desktop app, not a website with an account.
 
-Download the installer: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11 ![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total)
+Download the installer: [Releases](https://github.com/M1Rodem/ProDazha/releases) · Windows 10/11 ![Downloads](https://img.shields.io/github/downloads/M1Rodem/ProDazha/total) ![Version](https://img.shields.io/badge/version-1.1.2-2e7df6)
 
 [![CloudTips](https://img.shields.io/badge/CloudTips-Support-2e7df6?style=for-the-badge)](https://pay.cloudtips.ru/p/da619142)
 [![Boosty](https://img.shields.io/badge/Boosty-Support-f26522?style=for-the-badge)](https://boosty.to/mrtokotoko)
 [![GitHub](https://img.shields.io/badge/GitHub-stars_&_feedback-181717?style=for-the-badge&logo=github)](https://github.com/M1Rodem/ProDazha)
+
+---
+
+## What's new in 1.1.2
+
+- **Motion:** smooth transitions, directed tutorial steps, tactile feedback in Selling,
+  Buying, Stock and the Calculator, KPI count-ups and toast pause on hover.
+- **Performance:** instant tooltips with no sticking, heavy count-ups removed from large
+  pages and redundant transform layers gone — no blur or lag.
+- **Themes:** the 4 base themes and 5 accents are back — 20 combinations, the whole
+  interface recolors.
+- **Settings:** a new "App" tab — minimize to tray, auto backups, badges, smooth animations
+  and the support button in the sidebar.
+- **UX fixes:** Journal (centered Operation column, smooth curve and saved state), Stock,
+  Buying, Selling, Calculator and the All items table.
 
 ---
 
@@ -25,7 +40,7 @@ Download the installer: [Releases](https://github.com/M1Rodem/ProDazha/releases)
 | Auction | Live prices and demand hints — coming later as a paid part |
 | Journal | All operations, filters, profit curve, edit and repeat a deal, CSV export |
 | Ads | Chat line `BUYING … 16.000|8.000|4.000` and templates per item |
-| Settings | Items, look, data and About — four tabs with search |
+| Settings | Items, app, look, data and About — five tabs with search |
 
 Input understands the in-game chat format: `12k`, `1.5kk`, `16.000`, even `12000*3`. On the
 Buying screen, `Ctrl+V` parses a seller's message like "Huge gift 12k x3" and fills the rows.
@@ -114,6 +129,13 @@ adding. Items are added only here.
 
 ![Settings items](docs/screenshots/EU/10.settings.png)
 
+### Settings: app
+
+Minimize to tray on close, auto backups every 10 minutes, icon badges, smooth animations
+and the "Support the developer" button in the sidebar — every switch has a hint.
+
+![Settings app](docs/screenshots/EU/10.1.settings.png)
+
 ### Settings: look
 
 Currency, theme and accent. Switches instantly, with a smooth interface recolor.
@@ -122,8 +144,8 @@ Currency, theme and accent. Switches instantly, with a smooth interface recolor.
 
 ### Settings: data
 
-Config to file and back, data folder, reset, minimize to tray and auto backups: the last 5
-copies are kept, a new one drops the oldest.
+Config to file and back, data folder and reset. Auto backups keep the last 5 copies, a new
+one drops the oldest.
 
 ![Settings data](docs/screenshots/EU/10.3.settings.png)
 
